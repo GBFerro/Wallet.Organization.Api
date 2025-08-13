@@ -1,0 +1,22 @@
+﻿using System.ComponentModel.DataAnnotations;
+using Wallet.Organization.Domain.Enum.v1;
+
+namespace Wallet.Organization.Domain.Entities.v1;
+
+public class Payment
+{
+    [Key]
+    public Guid Id { get; set; }
+
+    public Guid BankInfoId { get; set; }
+
+    public decimal Amount { get; set; }
+
+    public string Currency { get; set; }
+
+    public PaymentMethodEnum Method { get; set; }
+
+    public Bank BankInfo { get; set; }
+
+    public Transaction Transaction { get; set; }
+}
