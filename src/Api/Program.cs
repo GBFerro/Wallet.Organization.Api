@@ -1,7 +1,12 @@
 using MediatR;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Wallet.Organization.Api.Controller;
+using Wallet.Organization.Api.Infrastructure;
 using Wallet.Organization.CrossCutting.Configuration;
+using Wallet.Organization.Domain.Command.v1.CreateTransaction;
+using Wallet.Organization.Domain.Interfaces.v1.Postgres;
+using Wallet.Organization.Infrastructure.Data.Postgres;
+using Wallet.Organization.Infrastructure.Data.Query.Query.v1.SearchTransaction;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,25 +28,45 @@ builder.Services.AddDbContextPool<AppDbContext>(
     )
 );
 
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblies(typeof(CreateTransactionHandler).Assembly, typeof(SearchTransactionHandler).Assembly));
+builder.Services.Configure<ApiBehaviorOptions>(options => options.SuppressInferBindingSourcesForParameters = true);
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+builder.Services.AddScoped<IPostgresDataSource, PostgresDataSource>();
 
 builder.Services.AddEndpointsApiExplorer();
 
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+    {
+        Title = "Wallet Organization API",
+        Version = "v1"
+    });
+
+    c.CustomSchemaIds(type => type.FullName);
+
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+});
+
+builder.Services.AddControllers();
 
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(c =>
+        {
+            c.SwaggerEndpoint("/swagger/v1/swagger.json", "Wallet Organization API V1");
+        }
+    );
 }
-;
 
 app.UseHttpsRedirection();
 
 app.UseCors("Origins");
-
-app.MapTransactionEndpoints();
-
+app.MapControllers();
 app.Run();

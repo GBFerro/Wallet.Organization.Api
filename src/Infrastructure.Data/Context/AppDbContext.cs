@@ -1,13 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Wallet.Organization.Domain.Entities.v1;
+using Wallet.Organization.Domain.Enum.v1;
 
 public sealed class AppDbContext : DbContext
 {
-    protected readonly IConfiguration Configuration;
-
-    public AppDbContext(IConfiguration configuration, DbContextOptions<AppDbContext> options) : base(options)
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
-        Configuration = configuration;
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -31,6 +29,23 @@ public sealed class AppDbContext : DbContext
             .Entity<Payment>()
             .Property(p => p.Currency)
             .HasDefaultValue("BRL");
+    }
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        base.ConfigureConventions(configurationBuilder);
+
+        configurationBuilder
+            .Properties<TransactionEnum>()
+            .HaveConversion<string>();
+
+        configurationBuilder
+            .Properties<PaymentMethodEnum>()
+            .HaveConversion<string>();
+
+        configurationBuilder
+            .Properties<CardEnum>()
+            .HaveConversion<string>();
     }
 
     public DbSet<Transaction> Transaction { get; set; }

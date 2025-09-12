@@ -1,6 +1,5 @@
-﻿namespace Wallet.Organization.Api.Infrastructure
+﻿namespace Wallet.Organization.Api.Infrastructure;
+
+public class Bootstrapper
 {
-    public class Bootstrapper
-    {
-    }
 }
