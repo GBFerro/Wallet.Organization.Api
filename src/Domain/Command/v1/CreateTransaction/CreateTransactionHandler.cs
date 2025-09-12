@@ -1,0 +1,47 @@
+﻿using MediatR;
+using Wallet.Organization.Domain.Entities.v1;
+using Wallet.Organization.Domain.Interfaces.v1.Postgres;
+
+namespace Wallet.Organization.Domain.Command.v1.CreateTransaction;
+
+public class CreateTransactionHandler : IRequestHandler<CreateTransactionCommand, CreateTransactionResponse>
+{
+    private readonly IPostgresDataSource _postgresDataSource;
+
+    public CreateTransactionHandler(IPostgresDataSource postgresDataSource)
+    {
+        _postgresDataSource = postgresDataSource;
+    }
+
+    public async Task<CreateTransactionResponse> Handle(
+        CreateTransactionCommand request,
+        CancellationToken cancellationToken
+    )
+    {
+        var transaction = await _postgresDataSource.CreateTransaction(MapTransaction(request));
+
+        return (CreateTransactionResponse)transaction;
+    }
+
+    private Transaction MapTransaction(CreateTransactionCommand request) =>
+        new()
+        {
+            Id = request.Id,
+            Description = request.Description,
+            Date = request.Date,
+            Type = request.Type,
+            Payment = new()
+            {
+                Id = request.Payment.Id,
+                Amount = request.Payment.Amount,
+                Currency = request.Payment.Currency,
+                Method = request.Payment.Method,
+                BankInfo = new()
+                {
+                    Id = request.Payment.BankInfo.Id,
+                    Name = request.Payment.BankInfo.Name,
+                    Card = request.Payment.BankInfo.Card
+                }
+            }
+        };
+}
