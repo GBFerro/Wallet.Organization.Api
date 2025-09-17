@@ -1,26 +1,34 @@
 ﻿using MediatR;
-using Wallet.Organization.Domain.Shared.v1;
+using Wallet.Organization.Domain.Enum.v1;
+using static Wallet.Organization.Domain.Command.v1.CreateTransaction.CreateTransactionCommand;
 
 namespace Wallet.Organization.Domain.Command.v1.UpdateTransaction;
 
-public sealed partial class UpdateTransactionCommand : BaseInput, IRequest<Unit>
+public sealed partial class UpdateTransactionCommand : IRequest<Unit>
 {
+    public Guid Id { get; set; }
+
     public string Description { get; set; }
-    public DateTime Date { get; set; }
-    public string Type { get; set; }
+
+    public TransactionEnum Type { get; set; }
+
+    public DateOnly Date { get; set; }
+
     public PaymentCommand Payment { get; set; }
     public sealed class PaymentCommand
     {
-        public Guid Id { get; set; }
         public decimal Amount { get; set; }
-        public string Currency { get; set; }
-        public string Method { get; set; }
-        public BankInfoCommand BankInfo { get; set; }
+
+        public string Currency { get; set; } = "BRL";
+
+        public PaymentMethodEnum Method { get; set; }
+
+        public BankCommand BankInfo { get; set; }
     }
     public sealed class BankInfoCommand
     {
-        public Guid Id { get; set; }
         public string Name { get; set; }
-        public string Card { get; set; }
+
+        public CardEnum Card { get; set; }
     }
 }

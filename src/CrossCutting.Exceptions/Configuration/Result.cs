@@ -35,10 +35,21 @@ public class Result<T>
         Warnings = warnings;
     }
 
+    public Result()
+    {
+    }
+
     public static Result<T> Success(T data) => new(data);
     public static Result<T> Success(T data, List<Warning> warnings) => new(data, warnings);
     public static Result<T> Failure(List<Error> errors) => new(errors);
     public static Result<T> Failure(Error error) => new([error]);
+
+    public static Result<T> Failure(List<Error> errors, List<Warning> warnings = null) => new()
+    {
+        Data = default(T),
+        Errors = errors,
+        Warnings = warnings ?? new List<Warning>()
+    };
 
     public void AddWarning(Warning warning) => Warnings.Add(warning);
     public void AddError(Error error) => Errors.Add(error);

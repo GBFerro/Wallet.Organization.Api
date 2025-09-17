@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Wallet.Organization.Api.Infrastructure;
 using Wallet.Organization.CrossCutting.Configuration;
+using Wallet.Organization.CrossCutting.Exceptions.Configuration;
+using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 using Wallet.Organization.Domain.Command.v1.CreateTransaction;
 using Wallet.Organization.Domain.Interfaces.v1.Postgres;
 using Wallet.Organization.Infrastructure.Data.Postgres;
@@ -31,7 +33,9 @@ builder.Services.AddDbContextPool<AppDbContext>(
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblies(typeof(CreateTransactionHandler).Assembly, typeof(SearchTransactionHandler).Assembly));
 builder.Services.Configure<ApiBehaviorOptions>(options => options.SuppressInferBindingSourcesForParameters = true);
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+
 builder.Services.AddScoped<IPostgresDataSource, PostgresDataSource>();
+builder.Services.AddScoped<INotificationContext, NotificationContext>();
 
 builder.Services.AddEndpointsApiExplorer();
 
@@ -43,7 +47,10 @@ builder.Services.AddSwaggerGen(c =>
         Version = "v1"
     });
 
-    c.CustomSchemaIds(type => type.FullName);
+    c.CustomSchemaIds(type =>
+    {
+        return type.FullName.Replace("+", ".");
+    });
 
     var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
@@ -51,7 +58,10 @@ builder.Services.AddSwaggerGen(c =>
         c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
 });
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options =>
+{
+    options.Filters.Add<ResultActionFilter>();
+});
 
 var app = builder.Build();
 
@@ -64,6 +74,7 @@ if (app.Environment.IsDevelopment())
         }
     );
 }
+
 
 app.UseHttpsRedirection();
 

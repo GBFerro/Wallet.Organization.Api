@@ -10,7 +10,7 @@ public interface IPostgresDataSource
 
     Task<Transaction> CreateTransaction(Transaction transactionCommand);
 
-    Task<bool> UpdateTransaction(Guid id, Transaction transactionCommand);
+    Task UpdateTransaction(Guid id, Transaction transactionCommand);
 
-    Task<bool> DeleteTransaction(Guid id, CancellationToken cancellationToken);
+    Task DeleteTransaction(Guid id);
 }

@@ -15,14 +15,14 @@ public sealed class AppDbContext : DbContext
             .Entity<Transaction>()
             .HasOne(t => t.Payment)
             .WithOne(t => t.Transaction)
-            .HasForeignKey<Transaction>(t => t.PaymentId)
+            .HasForeignKey<Payment>(p => p.TransactionId)
             .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder
             .Entity<Payment>()
             .HasOne(p => p.BankInfo)
             .WithOne(p => p.Payment)
-            .HasForeignKey<Payment>(p => p.BankInfoId)
+            .HasForeignKey<Bank>(p => p.PaymentId)
             .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder
@@ -48,7 +48,7 @@ public sealed class AppDbContext : DbContext
             .HaveConversion<string>();
     }
 
-    public DbSet<Transaction> Transaction { get; set; }
-    public DbSet<Payment> Payment { get; set; }
-    public DbSet<Bank> Bank { get; set; }
+    public DbSet<Transaction> Transactions { get; set; }
+    public DbSet<Payment> Payments { get; set; }
+    public DbSet<Bank> Banks { get; set; }
 }

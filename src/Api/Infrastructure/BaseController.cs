@@ -7,7 +7,6 @@ namespace Wallet.Organization.Api.Infrastructure;
 
 [ApiController]
 [Route("api/[controller]")]
-[ResultActionFilter]
 public abstract class BaseController : ControllerBase
 {
     private IMediator _mediator;

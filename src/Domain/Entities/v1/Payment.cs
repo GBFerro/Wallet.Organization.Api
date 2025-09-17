@@ -8,7 +8,7 @@ public class Payment
     [Key]
     public Guid Id { get; set; }
 
-    public Guid BankInfoId { get; set; }
+    public Guid TransactionId { get; set; }
 
     public decimal Amount { get; set; }
 

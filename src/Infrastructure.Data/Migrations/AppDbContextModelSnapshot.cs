@@ -39,7 +39,10 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Bank");
+                    b.HasIndex("PaymentId")
+                        .IsUnique();
+
+                    b.ToTable("Banks");
                 });
 
             modelBuilder.Entity("Wallet.Organization.Domain.Entities.v1.Payment", b =>
@@ -51,9 +54,6 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
                     b.Property<decimal>("Amount")
                         .HasColumnType("numeric");
 
-                    b.Property<Guid>("BankInfoId")
-                        .HasColumnType("uuid");
-
                     b.Property<string>("Currency")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("text")
@@ -63,12 +63,15 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<Guid>("TransactionId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("BankInfoId")
+                    b.HasIndex("TransactionId")
                         .IsUnique();
 
-                    b.ToTable("Payment");
+                    b.ToTable("Payments");
                 });
 
             modelBuilder.Entity("Wallet.Organization.Domain.Entities.v1.Transaction", b =>
@@ -83,51 +86,45 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("text");
 
-                    b.Property<Guid>("PaymentId")
-                        .HasColumnType("uuid");
-
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("PaymentId")
-                        .IsUnique();
+                    b.ToTable("Transactions");
+                });
 
-                    b.ToTable("Transaction");
+            modelBuilder.Entity("Wallet.Organization.Domain.Entities.v1.Bank", b =>
+                {
+                    b.HasOne("Wallet.Organization.Domain.Entities.v1.Payment", "Payment")
+                        .WithOne("BankInfo")
+                        .HasForeignKey("Wallet.Organization.Domain.Entities.v1.Bank", "PaymentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Payment");
                 });
 
             modelBuilder.Entity("Wallet.Organization.Domain.Entities.v1.Payment", b =>
                 {
-                    b.HasOne("Wallet.Organization.Domain.Entities.v1.Bank", "BankInfo")
+                    b.HasOne("Wallet.Organization.Domain.Entities.v1.Transaction", "Transaction")
                         .WithOne("Payment")
-                        .HasForeignKey("Wallet.Organization.Domain.Entities.v1.Payment", "BankInfoId")
+                        .HasForeignKey("Wallet.Organization.Domain.Entities.v1.Payment", "TransactionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("Transaction");
+                });
+
+            modelBuilder.Entity("Wallet.Organization.Domain.Entities.v1.Payment", b =>
+                {
                     b.Navigation("BankInfo");
                 });
 
             modelBuilder.Entity("Wallet.Organization.Domain.Entities.v1.Transaction", b =>
                 {
-                    b.HasOne("Wallet.Organization.Domain.Entities.v1.Payment", "Payment")
-                        .WithOne("Transaction")
-                        .HasForeignKey("Wallet.Organization.Domain.Entities.v1.Transaction", "PaymentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.Navigation("Payment");
-                });
-
-            modelBuilder.Entity("Wallet.Organization.Domain.Entities.v1.Bank", b =>
-                {
-                    b.Navigation("Payment");
-                });
-
-            modelBuilder.Entity("Wallet.Organization.Domain.Entities.v1.Payment", b =>
-                {
-                    b.Navigation("Transaction");
                 });
 #pragma warning restore 612, 618
         }

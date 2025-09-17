@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.Net;
 using Wallet.Organization.Api.Infrastructure;
 using Wallet.Organization.Domain.Command.v1.CreateTransaction;
+using Wallet.Organization.Domain.Command.v1.DeleteTransaction;
 using Wallet.Organization.Domain.Command.v1.UpdateTransaction;
 using Wallet.Organization.Infrastructure.Data.Query.Query.v1.SearchTransaction;
 
@@ -37,7 +38,18 @@ public class TransactionController : BaseController
         typeof(Unit),
         (int)HttpStatusCode.Accepted
     )]
-    public async Task<IActionResult> UpdateTransaction(UpdateTransactionCommand input)
+    public async Task<IActionResult> UpdateTransaction([FromRoute] Guid id, [FromBody] UpdateTransactionCommand input)
+    {
+        input.Id = id;
+        return await SendAsync(input, HttpStatusCode.Accepted);
+    }
+
+    [HttpDelete("{id}")]
+    [ProducesResponseType(
+        typeof(Unit),
+        (int)HttpStatusCode.Accepted
+    )]
+    public async Task<IActionResult> DeleteTransaction([FromRoute] DeleteTransactionCommand input)
     {
         return await SendAsync(input, HttpStatusCode.Accepted);
     }

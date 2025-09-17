@@ -19,6 +19,8 @@ public class CreateTransactionHandler : IRequestHandler<CreateTransactionCommand
     )
     {
         var transaction = await _postgresDataSource.CreateTransaction(MapTransaction(request));
+        if (transaction is null)
+            return null;
 
         return (CreateTransactionResponse)transaction;
     }
