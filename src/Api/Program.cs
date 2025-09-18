@@ -34,7 +34,8 @@ builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblies(typeof(Cre
 builder.Services.Configure<ApiBehaviorOptions>(options => options.SuppressInferBindingSourcesForParameters = true);
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 
-builder.Services.AddScoped<IPostgresDataSource, PostgresDataSource>();
+builder.Services.AddScoped<ITransactionDataSource, TransactionDataSource>();
+builder.Services.AddScoped<IForecastDataSource, ForecastDataSource>();
 builder.Services.AddScoped<INotificationContext, NotificationContext>();
 
 builder.Services.AddEndpointsApiExplorer();

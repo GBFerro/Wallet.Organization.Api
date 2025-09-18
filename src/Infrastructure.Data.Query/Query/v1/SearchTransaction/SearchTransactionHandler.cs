@@ -5,9 +5,9 @@ namespace Wallet.Organization.Infrastructure.Data.Query.Query.v1.SearchTransacti
 
 public class SearchTransactionHandler : IRequestHandler<SearchTransactionQuery, IEnumerable<SearchTransactionResponse>>
 {
-    private readonly IPostgresDataSource _postgresDataSource;
+    private readonly ITransactionDataSource _postgresDataSource;
 
-    public SearchTransactionHandler(IPostgresDataSource postgresDataSource)
+    public SearchTransactionHandler(ITransactionDataSource postgresDataSource)
     {
         _postgresDataSource = postgresDataSource;
     }

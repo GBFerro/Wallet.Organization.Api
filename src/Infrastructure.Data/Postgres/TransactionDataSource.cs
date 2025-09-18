@@ -6,12 +6,12 @@ using Wallet.Organization.Domain.Entities.v1;
 using Wallet.Organization.Domain.Interfaces.v1.Postgres;
 
 namespace Wallet.Organization.Infrastructure.Data.Postgres;
-public class PostgresDataSource : IPostgresDataSource
+public class TransactionDataSource : ITransactionDataSource
 {
     private readonly AppDbContext _context;
     private readonly INotificationContext _notificationContext;
 
-    public PostgresDataSource(
+    public TransactionDataSource(
         AppDbContext appContext,
         INotificationContext notificationContext
     )

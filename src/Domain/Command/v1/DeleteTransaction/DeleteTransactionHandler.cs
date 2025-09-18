@@ -5,9 +5,9 @@ namespace Wallet.Organization.Domain.Command.v1.DeleteTransaction;
 
 public class DeleteTransactionHandler : IRequestHandler<DeleteTransactionCommand, Unit>
 {
-    private readonly IPostgresDataSource _postgresDataSource;
+    private readonly ITransactionDataSource _postgresDataSource;
 
-    public DeleteTransactionHandler(IPostgresDataSource postgresDataSource)
+    public DeleteTransactionHandler(ITransactionDataSource postgresDataSource)
     {
         _postgresDataSource = postgresDataSource;
     }

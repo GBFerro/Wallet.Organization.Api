@@ -7,11 +7,11 @@ namespace Wallet.Organization.Domain.Command.v1.UpdateTransaction;
 
 public class UpdateTransactionHandler : IRequestHandler<UpdateTransactionCommand, Unit>
 {
-    private readonly IPostgresDataSource _postgresDataSource;
+    private readonly ITransactionDataSource _postgresDataSource;
     private readonly INotificationContext _notificationContext;
 
     public UpdateTransactionHandler(
-        IPostgresDataSource postgresDataSource,
+        ITransactionDataSource postgresDataSource,
         INotificationContext notificationContext
     )
     {

@@ -6,9 +6,9 @@ namespace Wallet.Organization.Domain.Command.v1.CreateTransaction;
 
 public class CreateTransactionHandler : IRequestHandler<CreateTransactionCommand, CreateTransactionResponse>
 {
-    private readonly IPostgresDataSource _postgresDataSource;
+    private readonly ITransactionDataSource _postgresDataSource;
 
-    public CreateTransactionHandler(IPostgresDataSource postgresDataSource)
+    public CreateTransactionHandler(ITransactionDataSource postgresDataSource)
     {
         _postgresDataSource = postgresDataSource;
     }

@@ -2,7 +2,7 @@
 
 namespace Wallet.Organization.Domain.Interfaces.v1.Postgres;
 
-public interface IPostgresDataSource
+public interface ITransactionDataSource
 {
     Task<IEnumerable<Transaction>> SearchTransactions();
 
