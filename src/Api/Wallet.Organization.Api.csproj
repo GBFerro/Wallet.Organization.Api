@@ -25,4 +25,8 @@
     <ProjectReference Include="..\Infrastructure.Data\Wallet.Organization.Infrastructure.Data.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Infrastructure\Extensions\" />
+  </ItemGroup>
+
 </Project>

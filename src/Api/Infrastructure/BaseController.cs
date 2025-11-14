@@ -6,7 +6,6 @@ using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 namespace Wallet.Organization.Api.Infrastructure;
 
 [ApiController]
-[Route("api/[controller]")]
 public abstract class BaseController : ControllerBase
 {
     private IMediator _mediator;

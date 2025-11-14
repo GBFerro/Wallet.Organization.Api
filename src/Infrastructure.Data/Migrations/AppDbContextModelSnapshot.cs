@@ -59,6 +59,12 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
                         .HasColumnType("text")
                         .HasDefaultValue("BRL");
 
+                    b.Property<int>("Frequency")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Installment")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Method")
                         .IsRequired()
                         .HasColumnType("text");

@@ -6,10 +6,10 @@ using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 
 namespace Wallet.Organization.Api.Infrastructure;
 
-public class ResultActionFilter : ActionFilterAttribute
+public class ResultActionAttribute : ActionFilterAttribute
 {
     private readonly INotificationContext _notificationContext;
-    public ResultActionFilter(INotificationContext notificationContext)
+    public ResultActionAttribute(INotificationContext notificationContext)
     {
         _notificationContext = notificationContext;
     }
