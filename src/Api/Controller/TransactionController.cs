@@ -18,20 +18,16 @@ public class TransactionController : BaseController
         typeof(CreateTransactionResponse),
         (int)HttpStatusCode.Created
     )]
-    public async Task<IActionResult> CreateTransaction([FromBody] CreateTransactionCommand input)
-    {
-        return await SendAsync(input, HttpStatusCode.Created);
-    }
+    public async Task<IActionResult> CreateTransaction([FromBody] CreateTransactionCommand input) =>
+        await SendAsync(input, HttpStatusCode.Created);
 
     [HttpGet]
     [ProducesResponseType(
         typeof(IEnumerable<SearchTransactionResponse>),
         (int)HttpStatusCode.OK
     )]
-    public async Task<IActionResult> SearchTransaction()
-    {
-        return await SendAsync(new SearchTransactionQuery(), HttpStatusCode.OK);
-    }
+    public async Task<IActionResult> SearchTransaction() =>
+        await SendAsync(new SearchTransactionQuery(), HttpStatusCode.OK);
 
     [HttpPut("{id}")]
     [ProducesResponseType(
@@ -49,8 +45,6 @@ public class TransactionController : BaseController
         typeof(Unit),
         (int)HttpStatusCode.Accepted
     )]
-    public async Task<IActionResult> DeleteTransaction([FromRoute] DeleteTransactionCommand input)
-    {
-        return await SendAsync(input, HttpStatusCode.Accepted);
-    }
+    public async Task<IActionResult> DeleteTransaction([FromRoute] DeleteTransactionCommand input) =>
+        await SendAsync(input, HttpStatusCode.Accepted);
 }

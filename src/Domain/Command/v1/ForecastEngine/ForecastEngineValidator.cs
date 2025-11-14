@@ -2,6 +2,6 @@
 
 namespace Wallet.Organization.Domain.Command.v1.ForecastEngine;
 
-public class ForecastEngineValidator : AbstractValidator<ForecastEngineCommand>
+public class ForecastEngineValidator : AbstractValidator<ForecastCommand>
 {
 }

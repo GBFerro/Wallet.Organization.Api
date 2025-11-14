@@ -36,14 +36,16 @@ public class CreateTransactionHandler : IRequestHandler<CreateTransactionCommand
             {
                 Id = request.Payment.Id,
                 Amount = request.Payment.Amount,
+                Frequency = request.Payment.Frequency,
+                Installment = request.Payment.Installment,
                 Currency = request.Payment.Currency,
                 Method = request.Payment.Method,
-                BankInfo = new()
+                BankInfo = request.Payment.BankInfo is not null ? new()
                 {
                     Id = request.Payment.BankInfo.Id,
                     Name = request.Payment.BankInfo.Name,
                     Card = request.Payment.BankInfo.Card
-                }
+                } : null
             }
         };
 }

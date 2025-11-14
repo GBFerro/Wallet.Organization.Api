@@ -26,9 +26,13 @@ public sealed partial record CreateTransactionCommand : IRequest<CreateTransacti
 
         public string Currency { get; set; } = "BRL";
 
+        public RecurrenceEnum Frequency { get; set; }
+
+        public int? Installment { get; set; }
+
         public PaymentMethodEnum Method { get; set; }
 
-        public BankCommand BankInfo { get; set; }
+        public BankCommand? BankInfo { get; set; }
     }
 
     public sealed class BankCommand

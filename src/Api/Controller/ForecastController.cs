@@ -11,10 +11,10 @@ public class ForecastController : BaseController
 {
     [HttpGet]
     [ProducesResponseType(
-        typeof(ForecastEngineResponse),
+        typeof(ForecastResponse),
         (int)HttpStatusCode.OK
     )]
-    public async Task<IActionResult> SearchTransaction([FromQuery] ForecastEngineCommand input)
+    public async Task<IActionResult> GetForecast([FromQuery] ForecastCommand input)
     {
         return await SendAsync(input, HttpStatusCode.OK);
     }

@@ -1,6 +1,6 @@
 ﻿namespace Wallet.Organization.Domain.Command.v1.ForecastEngine;
 
-public sealed partial class ForecastEngineResponse
+public sealed partial class ForecastResponse
 {
     public DateOnly StartDate { get; set; }
 

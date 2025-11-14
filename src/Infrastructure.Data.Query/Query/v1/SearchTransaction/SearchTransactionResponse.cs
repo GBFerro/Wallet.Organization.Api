@@ -22,6 +22,8 @@ public sealed partial record SearchTransactionResponse
                 Amount = entity.Payment.Amount,
                 Currency = entity.Payment.Currency,
                 Method = entity.Payment.Method,
+                Frequency = entity.Payment.Frequency,
+                Installment = entity.Payment.Installment,
                 BankInfo = new BankResponse
                 {
                     Id = entity.Payment.BankInfo.Id,
@@ -50,6 +52,10 @@ public sealed partial record SearchTransactionResponse
         public decimal Amount { get; set; }
 
         public string Currency { get; set; }
+
+        public RecurrenceEnum Frequency { get; set; }
+
+        public int? Installment { get; set; }
 
         public PaymentMethodEnum Method { get; set; }
 

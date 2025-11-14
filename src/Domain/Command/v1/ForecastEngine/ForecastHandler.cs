@@ -4,17 +4,17 @@ using Wallet.Organization.Domain.Interfaces.v1.Postgres;
 
 namespace Wallet.Organization.Domain.Command.v1.ForecastEngine;
 
-public class ForecastEngineHandler : IRequestHandler<ForecastEngineCommand, ForecastEngineResponse>
+public class ForecastHandler : IRequestHandler<ForecastCommand, ForecastResponse>
 {
     private readonly DateOnly START_DATE = DateOnly.FromDateTime(DateTime.Now);
     private readonly IForecastDataSource _forecastDataSource;
 
-    public ForecastEngineHandler(IForecastDataSource forecastDataSource)
+    public ForecastHandler(IForecastDataSource forecastDataSource)
     {
         _forecastDataSource = forecastDataSource;
     }
 
-    public async Task<ForecastEngineResponse> Handle(ForecastEngineCommand request, CancellationToken cancellationToken)
+    public async Task<ForecastResponse> Handle(ForecastCommand request, CancellationToken cancellationToken)
     {
         var endDate = request.Period switch
         {
@@ -22,9 +22,14 @@ public class ForecastEngineHandler : IRequestHandler<ForecastEngineCommand, Fore
             PeriodEnum.Year => START_DATE.AddYears(1),
             PeriodEnum.ThisSemester => START_DATE.Month < 6 ? new DateOnly(START_DATE.Year, 6, 31) : new DateOnly(START_DATE.Year, 12, 31),
             PeriodEnum.Semester => START_DATE.AddMonths(6),
-            //PeriodEnum.ThisQuarter => START_DATE.AddYears(1),
+            PeriodEnum.ThisQuarter => START_DATE.Month < 4
+                ? new DateOnly(START_DATE.Year, 4, 31) : START_DATE.Month < 8
+                ? new DateOnly(START_DATE.Year, 8, 31) : new DateOnly(START_DATE.Year, 12, 31),
             PeriodEnum.Quarter => START_DATE.AddMonths(4),
-            //PeriodEnum.ThisTrimester => START_DATE.AddMonths(2),
+            PeriodEnum.ThisTrimester => START_DATE.Month < 3
+                ? new DateOnly(START_DATE.Year, 3, 31) : START_DATE.Month < 6
+                ? new DateOnly(START_DATE.Year, 6, 31) : START_DATE.Month < 9
+                ? new DateOnly(START_DATE.Year, 9, 31) : new DateOnly(START_DATE.Year, 12, 31),
             PeriodEnum.Trimester => START_DATE.AddMonths(3),
             _ => START_DATE
         };
