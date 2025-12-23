@@ -1,6 +1,6 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using System.ComponentModel.DataAnnotations;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 
 namespace Wallet.Organization.Api.Infrastructure;
@@ -23,7 +23,7 @@ public class GlobalExceptionFilter : IExceptionFilter
             {
                 error = result.Errors[0].Message,
                 code = result.Errors[0].Code,
-                StackTrace = context.Exception.StackTrace
+                stackTrace = context.Exception.StackTrace
             }
         )
         {

@@ -11,6 +11,12 @@ public sealed class AppDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<User>()
+            .HasMany(u => u.Transactions)
+            .WithOne(t => t.User)
+            .HasForeignKey(t => t.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         modelBuilder
             .Entity<Transaction>()
             .HasOne(t => t.Payment)
@@ -51,4 +57,5 @@ public sealed class AppDbContext : DbContext
     public DbSet<Transaction> Transactions { get; set; }
     public DbSet<Payment> Payments { get; set; }
     public DbSet<Bank> Banks { get; set; }
+    public DbSet<User> User { get; set; }
 }

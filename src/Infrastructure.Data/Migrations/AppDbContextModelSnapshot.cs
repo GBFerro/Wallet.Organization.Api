@@ -32,6 +32,7 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("Name")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<Guid>("PaymentId")
@@ -55,6 +56,7 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
                         .HasColumnType("numeric");
 
                     b.Property<string>("Currency")
+                        .IsRequired()
                         .ValueGeneratedOnAdd()
                         .HasColumnType("text")
                         .HasDefaultValue("BRL");
@@ -90,15 +92,43 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
                         .HasColumnType("date");
 
                     b.Property<string>("Description")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
+                    b.HasIndex("UserId");
+
                     b.ToTable("Transactions");
+                });
+
+            modelBuilder.Entity("Wallet.Organization.Domain.Entities.v1.User", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("User");
                 });
 
             modelBuilder.Entity("Wallet.Organization.Domain.Entities.v1.Bank", b =>
@@ -123,6 +153,17 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
                     b.Navigation("Transaction");
                 });
 
+            modelBuilder.Entity("Wallet.Organization.Domain.Entities.v1.Transaction", b =>
+                {
+                    b.HasOne("Wallet.Organization.Domain.Entities.v1.User", "User")
+                        .WithMany("Transactions")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Wallet.Organization.Domain.Entities.v1.Payment", b =>
                 {
                     b.Navigation("BankInfo");
@@ -130,7 +171,13 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("Wallet.Organization.Domain.Entities.v1.Transaction", b =>
                 {
-                    b.Navigation("Payment");
+                    b.Navigation("Payment")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Wallet.Organization.Domain.Entities.v1.User", b =>
+                {
+                    b.Navigation("Transactions");
                 });
 #pragma warning restore 612, 618
         }

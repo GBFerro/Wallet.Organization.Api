@@ -8,6 +8,7 @@ builder.Services
     .AddDatabase(builder.Configuration)
     .AddMediatRHandlers()
     .AddPipelineBehaviors()
+    .AddDependencyInjection()
     .AddDataSources()
     .AddNotificationContext()
     .AddSwaggerDocumentation()

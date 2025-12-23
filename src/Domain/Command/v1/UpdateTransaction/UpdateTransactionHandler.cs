@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 using Wallet.Organization.Domain.Entities.v1;
 using Wallet.Organization.Domain.Interfaces.v1.Postgres;

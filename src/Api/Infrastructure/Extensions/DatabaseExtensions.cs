@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Wallet.Organization.CrossCutting.Configuration;
+using Wallet.Organization.Domain.Models.v1.AppSettings;
 
 namespace Wallet.Organization.Api.Infrastructure.Extensions;
 
@@ -14,7 +14,7 @@ public static class DatabaseExtensions
             ?.ConnectionString;
 
         if (string.IsNullOrWhiteSpace(postgresConn))
-            throw new ApplicationException("Postgres connection string not found in AppSettings.");
+            throw new InvalidOperationException("Postgres connection string not found in AppSettings.");
 
         services.AddDbContextPool<AppDbContext>(options =>
             options.UseNpgsql(postgresConn));

@@ -6,4 +6,8 @@
     <Nullable>disable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Domain\Wallet.Organization.Domain.csproj" />
+  </ItemGroup>
+
 </Project>

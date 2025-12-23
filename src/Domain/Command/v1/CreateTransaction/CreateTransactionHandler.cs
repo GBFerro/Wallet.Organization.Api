@@ -1,10 +1,10 @@
-﻿using MediatR;
+using MediatR;
 using Wallet.Organization.Domain.Entities.v1;
 using Wallet.Organization.Domain.Interfaces.v1.Postgres;
 
 namespace Wallet.Organization.Domain.Command.v1.CreateTransaction;
 
-public class CreateTransactionHandler : IRequestHandler<CreateTransactionCommand, CreateTransactionResponse>
+public class CreateTransactionHandler : IRequestHandler<CreateTransactionCommand, CreateTransactionResponse?>
 {
     private readonly ITransactionDataSource _postgresDataSource;
 
@@ -13,7 +13,7 @@ public class CreateTransactionHandler : IRequestHandler<CreateTransactionCommand
         _postgresDataSource = postgresDataSource;
     }
 
-    public async Task<CreateTransactionResponse> Handle(
+    public async Task<CreateTransactionResponse?> Handle(
         CreateTransactionCommand request,
         CancellationToken cancellationToken
     )
