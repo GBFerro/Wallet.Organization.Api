@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Wallet.Organization.CrossCutting.Configuration.Security;
 using Wallet.Organization.Domain.Interfaces.v1.Security;
 
@@ -7,7 +8,11 @@ public static class DependencyInjectionExtension
 {
     public static IServiceCollection AddDependencyInjection(this IServiceCollection services)
     {
+        services.AddSingleton<IAuthorizationMiddlewareResultHandler, CustomAuthorizationResultHandler>();
+
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
+        services.AddSingleton<IJwtService, JwtService>();
+
         return services;
     }
 }

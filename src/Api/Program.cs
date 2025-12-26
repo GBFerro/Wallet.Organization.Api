@@ -6,17 +6,22 @@ builder.Services
     .AddApiCors()
     .AddAppSettings(builder.Configuration)
     .AddDatabase(builder.Configuration)
+    .AddAuthentication(builder.Configuration)
+    .AddAuthorizationPolicy()
     .AddMediatRHandlers()
     .AddPipelineBehaviors()
     .AddDependencyInjection()
     .AddDataSources()
-    .AddNotificationContext()
+    .AddContext()
     .AddSwaggerDocumentation()
-    .AddApiControllers();
+    .AddApiControllers()
+    .AddHttpContextAccessor();
 
 var app = builder.Build();
 
 app.UseSwaggerDocumentation();
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseHttpsRedirection();
 
 app.UseCors("Origins");
