@@ -6,4 +6,6 @@ public interface IAuthDataSource
     Task<bool> IsEmailRegisteredAsync(string email);
 
     Task<User> SignUpAsync(User user);
+
+    Task<User> FindUserByEmail(string email);
 }

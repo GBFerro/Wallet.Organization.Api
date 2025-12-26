@@ -24,7 +24,7 @@ public class AuthDataSource : IAuthDataSource
     {
         try
         {
-            return await _context.User.AnyAsync(x => x.Email == email);
+            return await _context.Users.AnyAsync(x => x.Email == email);
         }
         catch (Exception)
         {
@@ -37,12 +37,28 @@ public class AuthDataSource : IAuthDataSource
     {
         try
         {
-            var entry = await _context.User
+            var entry = await _context.Users
                 .AddAsync(user);
 
             await _context.SaveChangesAsync();
 
             return entry.Entity;
+        }
+        catch (Exception err)
+        {
+            _notificationContext.AddError(new Error(HttpStatusCode.InternalServerError, "An error occurred in the database"));
+            throw;
+        }
+    }
+
+    public async Task<User> FindUserByEmail(string email)
+    {
+        try
+        {
+            var user = await _context.Users
+                .SingleOrDefaultAsync(u => u.Email.Equals(email));
+
+            return user;
         }
         catch (Exception err)
         {

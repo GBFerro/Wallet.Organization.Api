@@ -9,4 +9,7 @@ public class AppSettings
 
     [JsonPropertyName("Security")]
     public Security Security { get; set; }
+
+    [JsonPropertyName("JwtConfig")]
+    public JwtConfig JwtConfig { get; set; }
 }

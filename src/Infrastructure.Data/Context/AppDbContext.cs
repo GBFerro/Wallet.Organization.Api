@@ -57,5 +57,5 @@ public sealed class AppDbContext : DbContext
     public DbSet<Transaction> Transactions { get; set; }
     public DbSet<Payment> Payments { get; set; }
     public DbSet<Bank> Banks { get; set; }
-    public DbSet<User> User { get; set; }
+    public DbSet<User> Users { get; set; }
 }

@@ -1,25 +1,24 @@
 using System.ComponentModel.DataAnnotations;
+using Wallet.Organization.Domain.Enum.v1;
 
 namespace Wallet.Organization.Domain.Entities.v1;
 
 public class User
 {
-    public User(string email, string passwordHash)
-    {
-        Id = Guid.NewGuid();
-        Email = email;
-        PasswordHash = passwordHash;
-        CreatedAt = DateTime.UtcNow;
-    }
-
     [Key]
-    public Guid Id { get; private set; }
+    public Guid Id { get; set; }
 
-    public string Email { get; private set; } = null!;
+    public string Email { get; set; }
 
-    public string PasswordHash { get; private set; } = null!;
+    public string PasswordHash { get; set; }
 
-    public DateTime CreatedAt { get; private set; }
+    public string Username { get; set; }
+
+    public RoleEnum Role { get; set; }
+
+    public DateTime CreatedAt { get; set; }
+
+    public string Salt { get; set; }
 
     public IEnumerable<Transaction> Transactions { get; set; }
 }

@@ -14,11 +14,24 @@ public class PasswordHasher : IPasswordHasher
         _appSettings = appSettings;
     }
 
-    public string Hash(string password)
+    public string Hash(string password, ref byte[] salt)
+    {
+        salt = GenerateSalt(_appSettings.Security.KeySize);
+        return HashCode(password, salt);
+    }
+
+    private static byte[] GenerateSalt(int keySize)
+        => RandomNumberGenerator.GetBytes(keySize);
+
+    public bool VerifyPassword(string password, string passwordHashed, byte[] salt)
+    {
+        var hash = HashCode(password, salt);
+        return hash.Equals(passwordHashed);
+    }
+
+    private string HashCode(string password, byte[] salt)
     {
         HashAlgorithmName hashAlgorithm = HashAlgorithmName.SHA512;
-
-        var salt = GenerateSalt(_appSettings.Security.KeySize);
 
         var hash = Rfc2898DeriveBytes.Pbkdf2(
             Encoding.UTF8.GetBytes(password),
@@ -30,7 +43,4 @@ public class PasswordHasher : IPasswordHasher
 
         return Convert.ToHexString(hash);
     }
-
-    private static byte[] GenerateSalt(int keySize)
-        => RandomNumberGenerator.GetBytes(keySize);
 }
