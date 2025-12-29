@@ -20,5 +20,5 @@ public class User
 
     public string Salt { get; set; }
 
-    public IEnumerable<Transaction> Transactions { get; set; }
+    public ICollection<Transaction> Transactions { get; set; }
 }

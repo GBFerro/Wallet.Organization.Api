@@ -9,7 +9,7 @@ namespace Wallet.Organization.Api.Controller;
 
 [Route("api/forecast")]
 [ApiController]
-[Authorize(Policy = Policies.Admin)]
+[Authorize(Policy = Policies.UserOrAdmin)]
 public class ForecastController : BaseController
 {
     [HttpGet]

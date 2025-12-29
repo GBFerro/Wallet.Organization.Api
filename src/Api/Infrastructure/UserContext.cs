@@ -13,8 +13,8 @@ public sealed class UserContext : IUserContext
     private ClaimsPrincipal? User =>
         _httpContextAccessor.HttpContext?.User;
 
-    public string? UserId =>
-        User?.FindFirstValue(ClaimTypes.NameIdentifier);
+    public Guid? UserId =>
+        Guid.Parse(User?.FindFirstValue(ClaimTypes.NameIdentifier));
 
     public string? Email =>
         User?.FindFirstValue(ClaimTypes.Email);
@@ -22,6 +22,6 @@ public sealed class UserContext : IUserContext
     public string Username =>
         User?.FindFirstValue(ClaimTypes.Name);
 
-    public string SessionId =>
-        User?.FindFirstValue("sessionId");
+    public Guid? SessionId =>
+        Guid.Parse(User?.FindFirstValue("sessionId"));
 }

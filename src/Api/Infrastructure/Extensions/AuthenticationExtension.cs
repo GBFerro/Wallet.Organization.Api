@@ -68,6 +68,10 @@ public static class AuthenticationExtension
             opt.AddPolicy(
                 Policies.User,
                 policy => policy.RequireRole(nameof(RoleEnum.User)));
+
+            opt.AddPolicy(
+                Policies.UserOrAdmin,
+                policy => policy.RequireRole(nameof(RoleEnum.User), nameof(RoleEnum.Admin)));
         });
         return services;
     }

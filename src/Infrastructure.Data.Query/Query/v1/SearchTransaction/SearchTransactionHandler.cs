@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Wallet.Organization.Domain.Interfaces.v1.Postgres;
 
 namespace Wallet.Organization.Infrastructure.Data.Query.Query.v1.SearchTransaction;
@@ -7,7 +7,9 @@ public class SearchTransactionHandler : IRequestHandler<SearchTransactionQuery, 
 {
     private readonly ITransactionDataSource _postgresDataSource;
 
-    public SearchTransactionHandler(ITransactionDataSource postgresDataSource)
+    public SearchTransactionHandler(
+        ITransactionDataSource postgresDataSource
+    )
     {
         _postgresDataSource = postgresDataSource;
     }

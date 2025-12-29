@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 using Wallet.Organization.Domain.Entities.v1;
+using Wallet.Organization.Domain.Interfaces.v1.Context;
 using Wallet.Organization.Domain.Interfaces.v1.Postgres;
 
 namespace Wallet.Organization.Infrastructure.Data.Postgres;
@@ -10,23 +11,26 @@ public class TransactionDataSource : ITransactionDataSource
 {
     private readonly AppDbContext _context;
     private readonly INotificationContext _notificationContext;
+    private readonly IUserContext _userContext;
 
     public TransactionDataSource(
         AppDbContext appContext,
-        INotificationContext notificationContext
+        INotificationContext notificationContext,
+        IUserContext userContext
     )
     {
         _context = appContext;
         _notificationContext = notificationContext;
+        _userContext = userContext;
     }
 
     public async Task<Transaction> CreateTransaction(Transaction transactionCommand)
     {
         try
         {
-            var entry = await _context.Transactions
-                .AddAsync(transactionCommand);
+            transactionCommand.UserId = (Guid)_userContext.UserId;
 
+            var entry = await _context.Transactions.AddAsync(transactionCommand);
             await _context.SaveChangesAsync();
 
             return entry.Entity;
@@ -59,7 +63,8 @@ public class TransactionDataSource : ITransactionDataSource
         try
         {
             var transaction = await _context.Transactions
-                .FindAsync(id);
+                .SingleOrDefaultAsync(t => t.Id.Equals(id));
+
             return transaction;
         }
         catch (Exception err)
