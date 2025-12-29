@@ -1,5 +1,6 @@
-﻿using MediatR;
+using MediatR;
 using Wallet.Organization.Domain.Enum.v1;
+using Wallet.Organization.Domain.Interfaces.v1.Context;
 using Wallet.Organization.Domain.Interfaces.v1.Postgres;
 
 namespace Wallet.Organization.Domain.Command.v1.ForecastEngine;
@@ -9,7 +10,10 @@ public class ForecastHandler : IRequestHandler<ForecastCommand, ForecastResponse
     private readonly DateOnly START_DATE = DateOnly.FromDateTime(DateTime.Now);
     private readonly IForecastDataSource _forecastDataSource;
 
-    public ForecastHandler(IForecastDataSource forecastDataSource)
+    public ForecastHandler(
+        IForecastDataSource forecastDataSource,
+        IUserContext userContext
+    )
     {
         _forecastDataSource = forecastDataSource;
     }

@@ -13,7 +13,7 @@ namespace Wallet.Organization.Api.Controller;
 
 [Route("api/transactions")]
 [ApiController]
-[Authorize(Policy = Policies.User)]
+[Authorize(Policy = Policies.UserOrAdmin)]
 public class TransactionController : BaseController
 {
     [HttpPost]

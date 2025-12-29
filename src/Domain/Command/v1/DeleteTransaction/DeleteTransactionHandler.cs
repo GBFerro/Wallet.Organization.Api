@@ -1,4 +1,5 @@
-﻿using MediatR;
+using MediatR;
+using Wallet.Organization.Domain.Interfaces.v1.Context;
 using Wallet.Organization.Domain.Interfaces.v1.Postgres;
 
 namespace Wallet.Organization.Domain.Command.v1.DeleteTransaction;
@@ -7,7 +8,7 @@ public class DeleteTransactionHandler : IRequestHandler<DeleteTransactionCommand
 {
     private readonly ITransactionDataSource _postgresDataSource;
 
-    public DeleteTransactionHandler(ITransactionDataSource postgresDataSource)
+    public DeleteTransactionHandler(ITransactionDataSource postgresDataSource, IUserContext userContext)
     {
         _postgresDataSource = postgresDataSource;
     }

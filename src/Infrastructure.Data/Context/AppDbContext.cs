@@ -1,11 +1,18 @@
 using Microsoft.EntityFrameworkCore;
 using Wallet.Organization.Domain.Entities.v1;
 using Wallet.Organization.Domain.Enum.v1;
+using Wallet.Organization.Domain.Interfaces.v1.Context;
 
 public sealed class AppDbContext : DbContext
 {
-    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
+    private readonly IUserContext _userContext;
+
+    public AppDbContext(
+        DbContextOptions<AppDbContext> options,
+        IUserContext userContext
+    ) : base(options)
     {
+        _userContext = userContext;
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -19,6 +26,9 @@ public sealed class AppDbContext : DbContext
 
         modelBuilder
             .Entity<Transaction>()
+            .HasQueryFilter(t =>
+                t.UserId.Equals(_userContext.UserId)
+            )
             .HasOne(t => t.Payment)
             .WithOne(t => t.Transaction)
             .HasForeignKey<Payment>(p => p.TransactionId)

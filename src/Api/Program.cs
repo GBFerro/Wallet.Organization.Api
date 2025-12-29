@@ -4,6 +4,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services
     .AddApiCors()
+    .AddHttpContextAccessor()
     .AddAppSettings(builder.Configuration)
     .AddDatabase(builder.Configuration)
     .AddAuthentication(builder.Configuration)
@@ -14,8 +15,7 @@ builder.Services
     .AddDataSources()
     .AddContext()
     .AddSwaggerDocumentation()
-    .AddApiControllers()
-    .AddHttpContextAccessor();
+    .AddApiControllers();
 
 var app = builder.Build();
 
