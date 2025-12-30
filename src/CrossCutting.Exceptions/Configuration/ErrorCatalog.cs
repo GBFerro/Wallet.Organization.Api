@@ -1,6 +1,6 @@
-﻿namespace Wallet.Organization.CrossCutting.Exceptions.Configuration;
+namespace Wallet.Organization.CrossCutting.Exceptions.Configuration;
 
-public record ErrorCatalog
+public static class ErrorCatalog
 {
     public const string Unexpected = "global.error.unexpected";
     public const string InternalServer = "global.error.internal-server";

@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 using Wallet.Organization.Domain.Entities.v1;
 using Wallet.Organization.Domain.Interfaces.v1.Context;
@@ -42,12 +41,6 @@ public class TransactionDataSource : DataSourceBase, ITransactionDataSource
             var entry = await _context.Transactions
                 .Include(t => t.Payment.BankInfo).AsNoTracking().ToListAsync();
 
-            if (entry is null)
-            {
-                _notificationContext.AddError(Error.NotFound(ErrorCatalog.TransactionNotFound));
-                return null;
-            }
-
             return entry;
         });
     }
@@ -58,12 +51,6 @@ public class TransactionDataSource : DataSourceBase, ITransactionDataSource
         {
             var transaction = await _context.Transactions
                 .SingleOrDefaultAsync(t => t.Id.Equals(id));
-
-            if (transaction is null)
-            {
-                _notificationContext.AddError(Error.NotFound(ErrorCatalog.TransactionNotFound));
-                return null;
-            }
 
             return transaction;
         });
@@ -88,9 +75,9 @@ public class TransactionDataSource : DataSourceBase, ITransactionDataSource
 
             if (entry is null)
             {
-                _notificationContext.AddError(Error.NotFound(ErrorCatalog.TransactionNotFound));
                 return;
             }
+
             entry.Type = transactionCommand.Type;
             entry.Description = transactionCommand.Description;
             entry.Date = transactionCommand.Date;

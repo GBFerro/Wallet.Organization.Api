@@ -69,7 +69,7 @@ public class ResultActionAttribute : ActionFilterAttribute
             else
             {
                 var httpStatusCode = (HttpStatusCode)statusCode;
-                var error = new Error(httpStatusCode, _errorMessageProvider.GetMessage("Error.Unexpected"));
+                var error = new Error(httpStatusCode, _errorMessageProvider.GetMessage(ErrorCatalog.Unexpected));
                 var failureResult = Result<object>.Failure(new List<Error> { error });
                 context.Result = new ObjectResult(failureResult) { StatusCode = statusCode };
             }
