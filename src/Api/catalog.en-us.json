@@ -1,13 +1,13 @@
 {
-  "Error.Unexpected": "An unexpected error occurred. Please try again later.",
-  "Error.Internal": "Something went wrong while processing your request.",
-  "Error.ServiceUnavailable": "The service is temporarily unavailable. Please try again later.",
+  "global.error.unexpected": "An unexpected error occurred. Please try again later.",
+  "global.error.internal": "Something went wrong while processing your request.",
+  "global.error.service-unavailable": "The service is temporarily unavailable. Please try again later.",
 
-  "Error.Auth.Unauthorized": "You are not authorized to perform this action.",
-  "Error.Auth.Forbidden": "You do not have permission to access this resource.",
-  "Error.Auth.InvalidCredentials": "The provided credentials are invalid.",
+  "error.auth.unauthorized": "You are not authorized to perform this action.",
+  "error.auth.forbidden": "You do not have permission to access this resource.",
+  "error.auth.invalid-credentials": "The provided credentials are invalid.",
 
-  "Error.External.Timeout": "The operation timed out. Please try again.",
-  "Error.External.Failure": "An external service failed to process the request.",
-  "Error.External.Unreachable": "Unable to reach a required service at this time."
+  "error.external.timeout": "The operation timed out. Please try again.",
+  "error.external.failure": "An external service failed to process the request.",
+  "error.external.unreachable": "Unable to reach a required service at this time."
 }
