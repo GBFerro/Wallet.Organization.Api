@@ -8,7 +8,7 @@ public static class DependencyInjectionExtension
 {
     public static IServiceCollection AddDependencyInjection(this IServiceCollection services)
     {
-        services.AddSingleton<IAuthorizationMiddlewareResultHandler, CustomAuthorizationResultHandler>();
+        services.AddSingleton<IAuthorizationMiddlewareResultHandler, AuthorizationResultHandler>();
 
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddSingleton<IJwtService, JwtService>();

@@ -1,0 +1,27 @@
+{
+  "global.error.unexpected": "An unexpected error occurred. Please try again later.",
+  "global.error.internal-server": "There was a problem processing your request.",
+  "global.error.service-unavailable": "The service is temporarily unavailable. Please try again later.",
+  "global.error.forbidden": "User without permission.",
+  "global.error.generic": "An error occurred on the server.",
+  "global.error.bad-request": "Invalid data.",
+  "global.error.conflict": "A conflict occurred while processing the request.",
+  "global.error.not-found": "Resource not found.",
+  "global.error.unauthorized": "User without valid credentials.",
+  "global.error.unprocessable-entity": "The request cannot be processed.",
+  "global.error.not-implemented": "Functionality not implemented.",
+  "global.error.session-expired": "Your session has expired. Please log in again.",
+  "global.error.datasource.unexpected": "Unable to obtain the necessary data. Please try again.",
+
+  "error.auth.unauthorized": "You are not authenticated.",
+  "error.auth.forbidden": "You do not have permission to access this resource.",
+  "error.auth.user-not-registered": "The user is not registered.",
+  "error.auth.invalid-credentials": "Unable to log in. Please check your email and password and try again.",
+  "error.auth.email-already-exists": "This email is already registered.",
+
+  "error.transaction.not-found": "The transaction {0} does not exist.",
+
+  "error.external.timeout": "The operation timed out. Please try again.",
+  "error.external.failure": "An external service failed to process the request.",
+  "error.external.unreachable": "A required service could not be accessed at this time."
+}

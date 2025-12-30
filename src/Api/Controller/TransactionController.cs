@@ -1,13 +1,13 @@
-using System.Net;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Net;
 using Wallet.Organization.Api.Infrastructure;
 using Wallet.Organization.Domain.Command.v1.CreateTransaction;
 using Wallet.Organization.Domain.Command.v1.DeleteTransaction;
 using Wallet.Organization.Domain.Command.v1.UpdateTransaction;
+using Wallet.Organization.Domain.Query.v1.SearchTransaction;
 using Wallet.Organization.Domain.Shared.v1.Constants;
-using Wallet.Organization.Infrastructure.Data.Query.Query.v1.SearchTransaction;
 
 namespace Wallet.Organization.Api.Controller;
 

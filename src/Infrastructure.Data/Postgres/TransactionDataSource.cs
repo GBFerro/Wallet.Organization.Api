@@ -1,32 +1,29 @@
-using System.Net;
 using Microsoft.EntityFrameworkCore;
-using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 using Wallet.Organization.Domain.Entities.v1;
 using Wallet.Organization.Domain.Interfaces.v1.Context;
 using Wallet.Organization.Domain.Interfaces.v1.Postgres;
+using Wallet.Organization.Infrastructure.Data.Shared;
 
 namespace Wallet.Organization.Infrastructure.Data.Postgres;
-public class TransactionDataSource : ITransactionDataSource
+public class TransactionDataSource : DataSourceBase, ITransactionDataSource
 {
     private readonly AppDbContext _context;
-    private readonly INotificationContext _notificationContext;
     private readonly IUserContext _userContext;
 
     public TransactionDataSource(
         AppDbContext appContext,
         INotificationContext notificationContext,
         IUserContext userContext
-    )
+    ) : base(notificationContext)
     {
         _context = appContext;
-        _notificationContext = notificationContext;
         _userContext = userContext;
     }
 
     public async Task<Transaction> CreateTransaction(Transaction transactionCommand)
     {
-        try
+        return await ExecuteAsync(async () =>
         {
             transactionCommand.UserId = (Guid)_userContext.UserId;
 
@@ -34,65 +31,43 @@ public class TransactionDataSource : ITransactionDataSource
             await _context.SaveChangesAsync();
 
             return entry.Entity;
-        }
-        catch (Exception err)
-        {
-            _notificationContext.AddError(new Error(HttpStatusCode.InternalServerError, "An error occurred while creating the transaction"));
-            throw;
-        }
+        });
     }
 
     public async Task<IEnumerable<Transaction>> SearchTransactions()
     {
-        try
+        return await ExecuteAsync(async () =>
         {
-            var entry = _context.Transactions
-                .Include(t => t.Payment.BankInfo);
+            var entry = await _context.Transactions
+                .Include(t => t.Payment.BankInfo).AsNoTracking().ToListAsync();
 
-            return [.. entry.AsNoTracking()];
-        }
-        catch (Exception err)
-        {
-            _notificationContext.AddError(new Error(HttpStatusCode.InternalServerError, "An error occurred while searching all transactions"));
-            throw;
-        }
+            return entry;
+        });
     }
 
     public async Task<Transaction> SearchTransactionById(Guid id)
     {
-        try
+        return await ExecuteAsync(async () =>
         {
             var transaction = await _context.Transactions
                 .SingleOrDefaultAsync(t => t.Id.Equals(id));
 
             return transaction;
-        }
-        catch (Exception err)
-        {
-            _notificationContext.AddError(new Error(HttpStatusCode.InternalServerError, "An error occurred while searching the transaction"));
-            throw;
-        }
+        });
     }
 
     public async Task DeleteTransaction(Guid id)
     {
-        try
-        {
-            await _context.Transactions
-                .Where(t => t.Id.Equals(id))
-                .Include(t => t.Payment.BankInfo)
-                .ExecuteDeleteAsync();
-        }
-        catch (Exception err)
-        {
-            _notificationContext.AddError(new Error(HttpStatusCode.InternalServerError, "An error occurred while searching the transaction"));
-            throw;
-        }
+        await ExecuteAsync(() => _context.Transactions
+            .Where(t => t.Id.Equals(id))
+            .Include(t => t.Payment.BankInfo)
+            .ExecuteDeleteAsync()
+        );
     }
 
     public async Task UpdateTransaction(Guid id, Transaction transactionCommand)
     {
-        try
+        await ExecuteAsync(async () =>
         {
             var entry = await _context.Transactions
                 .Include(t => t.Payment.BankInfo)
@@ -100,9 +75,9 @@ public class TransactionDataSource : ITransactionDataSource
 
             if (entry is null)
             {
-                _notificationContext.AddError(Error.NotFound);
                 return;
             }
+
             entry.Type = transactionCommand.Type;
             entry.Description = transactionCommand.Description;
             entry.Date = transactionCommand.Date;
@@ -115,11 +90,6 @@ public class TransactionDataSource : ITransactionDataSource
             entry.Payment.BankInfo.Name = transactionCommand.Payment.BankInfo.Name;
 
             await _context.SaveChangesAsync();
-        }
-        catch (Exception err)
-        {
-            _notificationContext.AddError(new Error(HttpStatusCode.InternalServerError, "An error occurred while updating the transaction"));
-            throw;
-        }
+        });
     }
 }

@@ -24,13 +24,14 @@ public class SignUpHandler : IRequestHandler<SignUpCommand, SignUpResponse?>
         _authDataSource = authDataSource;
         _notificationContext = notificationContext;
     }
+
     public async Task<SignUpResponse?> Handle(SignUpCommand request, CancellationToken cancellationToken)
     {
         byte[] salt = Array.Empty<byte>();
 
-        if (!await ValidateUser(request))
+        if (await _authDataSource.IsEmailRegisteredAsync(request.Email))
         {
-            _notificationContext.AddError(Error.Conflict);
+            _notificationContext.AddError(Error.Conflict(ErrorCatalog.AuthEmailAlreadyExists));
             return null;
         }
 
@@ -49,15 +50,5 @@ public class SignUpHandler : IRequestHandler<SignUpCommand, SignUpResponse?>
         var user = await _authDataSource.SignUpAsync(newUser);
 
         return new SignUpResponse();
-    }
-
-    private async Task<bool> ValidateUser(SignUpCommand request)
-    {
-        if (await _authDataSource.IsEmailRegisteredAsync(request.Email))
-        {
-            return false;
-        }
-
-        return true;
     }
 }

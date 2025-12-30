@@ -14,7 +14,9 @@ public static class DatabaseExtensions
             ?.ConnectionString;
 
         if (string.IsNullOrWhiteSpace(postgresConn))
+        {
             throw new InvalidOperationException("Postgres connection string not found in AppSettings.");
+        }
 
         services.AddDbContext<AppDbContext>(options =>
             options.UseNpgsql(postgresConn)

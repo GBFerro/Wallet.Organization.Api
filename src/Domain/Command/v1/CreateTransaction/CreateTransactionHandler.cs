@@ -1,6 +1,5 @@
 using MediatR;
 using Wallet.Organization.Domain.Entities.v1;
-using Wallet.Organization.Domain.Interfaces.v1.Context;
 using Wallet.Organization.Domain.Interfaces.v1.Postgres;
 
 namespace Wallet.Organization.Domain.Command.v1.CreateTransaction;
@@ -8,15 +7,12 @@ namespace Wallet.Organization.Domain.Command.v1.CreateTransaction;
 public class CreateTransactionHandler : IRequestHandler<CreateTransactionCommand, CreateTransactionResponse?>
 {
     private readonly ITransactionDataSource _postgresDataSource;
-    private readonly IUserContext _userContext;
 
     public CreateTransactionHandler(
-        ITransactionDataSource postgresDataSource,
-        IUserContext userContext
+        ITransactionDataSource postgresDataSource
     )
     {
         _postgresDataSource = postgresDataSource;
-        _userContext = userContext;
     }
 
     public async Task<CreateTransactionResponse?> Handle(
@@ -26,7 +22,9 @@ public class CreateTransactionHandler : IRequestHandler<CreateTransactionCommand
     {
         var transaction = await _postgresDataSource.CreateTransaction(MapTransaction(request));
         if (transaction is null)
+        {
             return null;
+        }
 
         return (CreateTransactionResponse)transaction;
     }

@@ -4,6 +4,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services
     .AddApiCors()
+    .AddErrorCatalog()
     .AddHttpContextAccessor()
     .AddAppSettings(builder.Configuration)
     .AddDatabase(builder.Configuration)

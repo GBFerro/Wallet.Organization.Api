@@ -24,7 +24,6 @@
     <ProjectReference Include="..\CrossCutting.Configuration\Wallet.Organization.CrossCutting.Configuration.csproj" />
     <ProjectReference Include="..\CrossCutting.Exceptions\Wallet.Organization.CrossCutting.Exceptions.csproj" />
     <ProjectReference Include="..\Domain\Wallet.Organization.Domain.csproj" />
-    <ProjectReference Include="..\Infrastructure.Data.Query\Wallet.Organization.Infrastructure.Data.Query.csproj" />
     <ProjectReference Include="..\Infrastructure.Data\Wallet.Organization.Infrastructure.Data.csproj" />
   </ItemGroup>
 

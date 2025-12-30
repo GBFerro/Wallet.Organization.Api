@@ -8,11 +8,12 @@ using Wallet.Organization.Domain.Shared.v1.Constants;
 
 namespace Wallet.Organization.Api.Infrastructure.Extensions;
 
-public static class AuthenticationExtension
+public static class AuthenticationExtensions
 {
     public static IServiceCollection AddAuthentication(this IServiceCollection services, IConfiguration builder)
     {
         var appSettings = builder.Get<AppSettings>();
+        var errorCatalog = new ErrorMessageProvider("catalog.pt-br.json");
         services
             .AddAuthentication(opt =>
             {
@@ -44,7 +45,7 @@ public static class AuthenticationExtension
                             context.Response.StatusCode = StatusCodes.Status401Unauthorized;
                             context.Response.ContentType = "application/json";
 
-                            return context.Response.WriteAsJsonAsync(Result.Failure(Error.Unauthorized));
+                            return context.Response.WriteAsJsonAsync(Result.Failure(Error.Unauthorized(errorCatalog.GetMessage(ErrorCatalog.AuthUnauthorized))));
                         }
                     };
                 }
