@@ -55,7 +55,7 @@ public sealed partial record SearchTransactionResponse
 
         public required string Currency { get; set; }
 
-        public RecurrenceEnum Frequency { get; set; }
+        public FrequencyEnum Frequency { get; set; }
 
         public int? Installment { get; set; }
 

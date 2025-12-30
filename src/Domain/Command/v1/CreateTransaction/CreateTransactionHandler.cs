@@ -29,7 +29,7 @@ public class CreateTransactionHandler : IRequestHandler<CreateTransactionCommand
         return (CreateTransactionResponse)transaction;
     }
 
-    private Transaction MapTransaction(CreateTransactionCommand request) =>
+    public static Transaction MapTransaction(CreateTransactionCommand request) =>
         new()
         {
             Description = request.Description,

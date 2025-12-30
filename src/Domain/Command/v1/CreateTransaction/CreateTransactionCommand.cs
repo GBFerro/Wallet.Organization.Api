@@ -20,7 +20,7 @@ public sealed partial record CreateTransactionCommand : IRequest<CreateTransacti
 
         public string Currency { get; set; } = "BRL";
 
-        public RecurrenceEnum Frequency { get; set; }
+        public FrequencyEnum Frequency { get; set; }
 
         public int? Installment { get; set; }
 

@@ -48,7 +48,7 @@ public class ForecastDataSource : DataSourceBase, IForecastDataSource
 
         var expandedRecurrentTransactions = ExpandRecurrentTransactions(
             _context.Transactions
-                .Where(t => !t.Payment.Frequency.Equals(RecurrenceEnum.OneTime) && !t.Payment.Frequency.Equals(RecurrenceEnum.None))
+                .Where(t => !t.Payment.Frequency.Equals(FrequencyEnum.OneTime) && !t.Payment.Frequency.Equals(FrequencyEnum.None))
                 .Include(t => t.Payment)
                 .ToList(),
             startDate,
@@ -148,7 +148,7 @@ public class ForecastDataSource : DataSourceBase, IForecastDataSource
         });
     }
 
-    private static IEnumerable<DateOnly> GenerateRecurringDates(DateOnly start, DateOnly end, RecurrenceEnum recurrence)
+    private static IEnumerable<DateOnly> GenerateRecurringDates(DateOnly start, DateOnly end, FrequencyEnum recurrence)
     {
         var dates = new List<DateOnly>();
         var current = start;
@@ -158,10 +158,10 @@ public class ForecastDataSource : DataSourceBase, IForecastDataSource
             dates.Add(current);
             current = recurrence switch
             {
-                RecurrenceEnum.Daily => current.AddDays(1),
-                RecurrenceEnum.Weekly => current.AddDays(7),
-                RecurrenceEnum.Monthly => current.AddMonths(1),
-                RecurrenceEnum.Yearly => current.AddYears(1),
+                FrequencyEnum.Daily => current.AddDays(1),
+                FrequencyEnum.Weekly => current.AddDays(7),
+                FrequencyEnum.Monthly => current.AddMonths(1),
+                FrequencyEnum.Yearly => current.AddYears(1),
                 _ => current
             };
         }

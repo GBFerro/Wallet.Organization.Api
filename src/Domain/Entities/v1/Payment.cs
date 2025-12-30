@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using Wallet.Organization.Domain.Enum.v1;
 
 namespace Wallet.Organization.Domain.Entities.v1;
@@ -12,7 +12,7 @@ public class Payment
 
     public decimal Amount { get; set; }
 
-    public RecurrenceEnum Frequency { get; set; }
+    public FrequencyEnum Frequency { get; set; }
 
     public int? Installment { get; set; }
 
