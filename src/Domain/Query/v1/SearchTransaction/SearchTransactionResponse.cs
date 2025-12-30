@@ -1,14 +1,16 @@
-﻿using Wallet.Organization.Domain.Entities.v1;
+using Wallet.Organization.Domain.Entities.v1;
 using Wallet.Organization.Domain.Enum.v1;
 
-namespace Wallet.Organization.Infrastructure.Data.Query.Query.v1.SearchTransaction;
+namespace Wallet.Organization.Domain.Query.v1.SearchTransaction;
 
 public sealed partial record SearchTransactionResponse
 {
     public static implicit operator SearchTransactionResponse(Transaction entity)
     {
         if (entity is null)
+        {
             return null;
+        }
 
         return new SearchTransactionResponse
         {
@@ -37,13 +39,13 @@ public sealed partial record SearchTransactionResponse
 
     public Guid Id { get; set; }
 
-    public string Description { get; set; }
+    public required string Description { get; set; }
 
     public DateOnly Date { get; set; }
 
     public TransactionEnum Type { get; set; }
 
-    public PaymentResponse Payment { get; set; }
+    public required PaymentResponse Payment { get; set; }
 
     public sealed record PaymentResponse
     {
@@ -51,7 +53,7 @@ public sealed partial record SearchTransactionResponse
 
         public decimal Amount { get; set; }
 
-        public string Currency { get; set; }
+        public required string Currency { get; set; }
 
         public RecurrenceEnum Frequency { get; set; }
 
@@ -59,14 +61,14 @@ public sealed partial record SearchTransactionResponse
 
         public PaymentMethodEnum Method { get; set; }
 
-        public BankResponse BankInfo { get; set; }
+        public required BankResponse BankInfo { get; set; }
     }
 
     public sealed record BankResponse
     {
         public Guid Id { get; set; }
 
-        public string Name { get; set; }
+        public required string Name { get; set; }
 
         public CardEnum Card { get; set; }
     }

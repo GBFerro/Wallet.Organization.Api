@@ -1,6 +1,5 @@
 using MediatR;
 using Wallet.Organization.Domain.Interfaces.v1.Postgres;
-using Wallet.Organization.Infrastructure.Data.Query.Query.v1.SearchTransaction;
 
 namespace Wallet.Organization.Domain.Query.v1.SearchTransaction;
 

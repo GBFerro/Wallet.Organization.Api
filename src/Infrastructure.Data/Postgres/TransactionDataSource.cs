@@ -39,8 +39,8 @@ public class TransactionDataSource : DataSourceBase, ITransactionDataSource
     {
         return await ExecuteAsync(async () =>
         {
-            var entry = _context.Transactions
-                .Include(t => t.Payment.BankInfo).AsNoTracking();
+            var entry = await _context.Transactions
+                .Include(t => t.Payment.BankInfo).AsNoTracking().ToListAsync();
 
             if (entry is null)
             {
@@ -48,15 +48,15 @@ public class TransactionDataSource : DataSourceBase, ITransactionDataSource
                 return null;
             }
 
-            return await entry.ToListAsync();
+            return entry;
         });
     }
 
     public async Task<Transaction> SearchTransactionById(Guid id)
     {
-        return await ExecuteAsync(() =>
+        return await ExecuteAsync(async () =>
         {
-            var transaction = _context.Transactions
+            var transaction = await _context.Transactions
                 .SingleOrDefaultAsync(t => t.Id.Equals(id));
 
             if (transaction is null)
