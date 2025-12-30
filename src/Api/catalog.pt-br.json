@@ -1,0 +1,27 @@
+{
+  "global.error.unexpected": "Ocorreu um erro inesperado. Tente novamente mais tarde.",
+  "global.error.internal-server": "Ocorreu um problema ao processar sua solicitação.",
+  "global.error.service-unavailable": "O serviço está temporariamente indisponível. Tente novamente mais tarde.",
+  "global.error.forbidden": "Usuário sem permissão.",
+  "global.error.generic": "Ocorreu um erro no servidor.",
+  "global.error.bad-request": "Dado inválido.",
+  "global.error.conflict": "Ocorreu um conflito ao processar a solicitação.",
+  "global.error.not-found": "Recurso não encontrado.",
+  "global.error.unauthorized": "Usuário sem credenciais válidas.",
+  "global.error.unprocessable-entity": "A requisição não pode ser processada.",
+  "global.error.not-implemented": "Funcionalidade não implementada.",
+  "global.error.session-expired": "Sua sessão expirou. Por favor, faça o login novamente.",
+  "global.error.datasource.unexpected": "Não foi possível obter os dados necessários. Por favor, tente novamente.",
+
+  "error.auth.unauthorized": "Você não está autenticado.",
+  "error.auth.forbidden": "Você não tem permissão para acessar este recurso.",
+  "error.auth.user-not-registered": "O usuário não está cadastrado.",
+  "error.auth.invalid-credentials": "Não foi possível realizar o login. Por favor, verifique o email e a senha e tente novamente.",
+  "error.auth.email-already-exists": "Este e-mail já está cadastrado.",
+
+  "error.transaction.not-found": "A transação {0} não existe.",
+
+  "error.external.timeout": "A operação excedeu o tempo limite. Tente novamente.",
+  "error.external.failure": "Um serviço externo falhou ao processar a solicitação.",
+  "error.external.unreachable": "Não foi possível acessar um serviço necessário no momento."
+}

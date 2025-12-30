@@ -1,7 +1,7 @@
-using System.Net;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Net;
 using Wallet.Organization.Api.Infrastructure;
 using Wallet.Organization.Domain.Command.v1.CreateTransaction;
 using Wallet.Organization.Domain.Command.v1.DeleteTransaction;

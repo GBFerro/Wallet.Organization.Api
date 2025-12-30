@@ -1,31 +1,27 @@
+using MediatR;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using MediatR;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 using Wallet.Organization.Domain.Entities.v1;
 using Wallet.Organization.Domain.Interfaces.v1.Postgres;
 using Wallet.Organization.Domain.Interfaces.v1.Security;
-using Wallet.Organization.Domain.Models.v1.AppSettings;
 
 namespace Wallet.Organization.Domain.Command.v1.SignIn;
 public class SignInHandler : IRequestHandler<SignInCommand, SignInResponse?>
 {
-    private readonly AppSettings _appSettings;
     private readonly IAuthDataSource _authDataSource;
     private readonly IJwtService _jwtService;
     private readonly INotificationContext _notificationContext;
     private readonly IPasswordHasher _passwordHasher;
 
     public SignInHandler(
-        AppSettings appSettings,
         IAuthDataSource authDataSource,
         INotificationContext notificationContext,
         IPasswordHasher passwordHasher,
         IJwtService jwtService
     )
     {
-        _appSettings = appSettings;
         _authDataSource = authDataSource;
         _notificationContext = notificationContext;
         _passwordHasher = passwordHasher;
@@ -39,7 +35,7 @@ public class SignInHandler : IRequestHandler<SignInCommand, SignInResponse?>
         if (user is not User)
         {
             _notificationContext.AddError(
-                Error.NotFound
+                Error.BadRequest(ErrorCatalog.AuthUserNotRegistered)
             );
             return null;
         }
@@ -47,7 +43,7 @@ public class SignInHandler : IRequestHandler<SignInCommand, SignInResponse?>
         if (!_passwordHasher.VerifyPassword(request.Password, user.PasswordHash, Convert.FromHexString(user.Salt)))
         {
             _notificationContext.AddError(
-                Error.Unauthorized
+                Error.BadRequest(ErrorCatalog.AuthInvalidCredentials)
             );
             return null;
         }

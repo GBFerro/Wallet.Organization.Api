@@ -5,25 +5,31 @@ using Wallet.Organization.Domain.Command.v1.ForecastEngine;
 using Wallet.Organization.Domain.Entities.v1;
 using Wallet.Organization.Domain.Enum.v1;
 using Wallet.Organization.Domain.Interfaces.v1.Postgres;
+using Wallet.Organization.Infrastructure.Data.Shared;
 using static Wallet.Organization.Domain.Command.v1.ForecastEngine.ForecastResponse;
 
 namespace Wallet.Organization.Infrastructure.Data.Postgres;
 
-public class ForecastDataSource : IForecastDataSource
+public class ForecastDataSource : DataSourceBase, IForecastDataSource
 {
     private readonly AppDbContext _context;
-    private readonly INotificationContext _notificationContext;
 
     public ForecastDataSource(
         AppDbContext appContext,
         INotificationContext notificationContext
-    )
+    ) : base(notificationContext)
     {
         _context = appContext;
-        _notificationContext = notificationContext;
     }
 
     public async Task<ForecastResponse> GetForecastData(DateOnly startDate, DateOnly endDate)
+    {
+        return await ExecuteAsync(
+            async () => await GetForecastDataInternal(startDate, endDate)
+        );
+    }
+
+    private async Task<ForecastResponse> GetForecastDataInternal(DateOnly startDate, DateOnly endDate)
     {
         var transactions = _context.Transactions
             .Where(t => t.Date >= startDate && t.Date <= endDate)
@@ -142,7 +148,7 @@ public class ForecastDataSource : IForecastDataSource
         });
     }
 
-    private IEnumerable<DateOnly> GenerateRecurringDates(DateOnly start, DateOnly end, RecurrenceEnum recurrence)
+    private static IEnumerable<DateOnly> GenerateRecurringDates(DateOnly start, DateOnly end, RecurrenceEnum recurrence)
     {
         var dates = new List<DateOnly>();
         var current = start;
@@ -163,7 +169,7 @@ public class ForecastDataSource : IForecastDataSource
         return dates.Distinct();
     }
 
-    private IEnumerable<DateOnly> GenerateInstallmentDates(DateOnly start, DateOnly end, int installment)
+    private static IEnumerable<DateOnly> GenerateInstallmentDates(DateOnly start, DateOnly end, int installment)
     {
 
         var dates = new List<DateOnly>();

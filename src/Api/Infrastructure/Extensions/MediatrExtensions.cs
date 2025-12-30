@@ -1,5 +1,5 @@
 using Wallet.Organization.Domain.Command.v1.CreateTransaction;
-using Wallet.Organization.Infrastructure.Data.Query.Query.v1.SearchTransaction;
+using Wallet.Organization.Domain.Query.v1.SearchTransaction;
 
 namespace Wallet.Organization.Api.Infrastructure.Extensions;
 

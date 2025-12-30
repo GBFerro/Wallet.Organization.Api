@@ -13,7 +13,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Domain\Wallet.Organization.Domain.csproj" />
-    <ProjectReference Include="..\Infrastructure.Service\Wallet.Organization.Infrastructure.Service.csproj" />
   </ItemGroup>
 
 </Project>

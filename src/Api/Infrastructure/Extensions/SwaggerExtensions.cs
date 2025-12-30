@@ -22,8 +22,9 @@ public static class SwaggerExtensions
             var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
 
             if (File.Exists(xmlPath))
+            {
                 c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
-
+            }
 
             c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
             {

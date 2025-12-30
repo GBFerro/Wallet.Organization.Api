@@ -1,6 +1,6 @@
-using System.Net;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using System.Net;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 
@@ -9,9 +9,14 @@ namespace Wallet.Organization.Api.Infrastructure;
 public class ResultActionAttribute : ActionFilterAttribute
 {
     private readonly INotificationContext _notificationContext;
-    public ResultActionAttribute(INotificationContext notificationContext)
+    private readonly IErrorMessageProvider _errorMessageProvider;
+    public ResultActionAttribute(
+        INotificationContext notificationContext,
+        IErrorMessageProvider errorMessageProvider
+    )
     {
         _notificationContext = notificationContext;
+        _errorMessageProvider = errorMessageProvider;
     }
 
     public override void OnActionExecuted(ActionExecutedContext context)
@@ -31,8 +36,8 @@ public class ResultActionAttribute : ActionFilterAttribute
             var statusCode = (int)primaryError.Code;
 
             var failureResult = Result<object>.Failure(
-                _notificationContext.Errors,
-                _notificationContext.Warnings
+                [.. _notificationContext.Errors.Select(e => new Error(e.Code, _errorMessageProvider.GetMessage(e.Message)))],
+                [.. _notificationContext.Warnings.Select(w => new Warning(w.Code, _errorMessageProvider.GetMessage(w.Message)))]
             );
 
             context.Result = new ObjectResult(failureResult) { StatusCode = statusCode };
@@ -45,7 +50,7 @@ public class ResultActionAttribute : ActionFilterAttribute
 
             if (_notificationContext.HasWarnings)
             {
-                successResult.Warnings.AddRange(_notificationContext.Warnings);
+                successResult.Warnings.AddRange([.. _notificationContext.Warnings.Select(w => new Warning(w.Code, _errorMessageProvider.GetMessage(w.Message)))]);
             }
             context.Result = new OkObjectResult(successResult);
         }
@@ -57,14 +62,14 @@ public class ResultActionAttribute : ActionFilterAttribute
                 var successResult = Result<object>.Success(objectResult.Value);
                 if (_notificationContext.HasWarnings)
                 {
-                    successResult.Warnings.AddRange(_notificationContext.Warnings);
+                    successResult.Warnings.AddRange([.. _notificationContext.Warnings.Select(w => new Warning(w.Code, _errorMessageProvider.GetMessage(w.Message)))]);
                 }
                 context.Result = new ObjectResult(successResult) { StatusCode = statusCode };
             }
             else
             {
                 var httpStatusCode = (HttpStatusCode)statusCode;
-                var error = new Error(httpStatusCode, "Request failed");
+                var error = new Error(httpStatusCode, _errorMessageProvider.GetMessage("Error.Unexpected"));
                 var failureResult = Result<object>.Failure(new List<Error> { error });
                 context.Result = new ObjectResult(failureResult) { StatusCode = statusCode };
             }

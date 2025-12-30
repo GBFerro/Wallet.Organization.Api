@@ -1,6 +1,6 @@
-using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using System.ComponentModel.DataAnnotations;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 
 namespace Wallet.Organization.Api.Infrastructure;
@@ -11,9 +11,9 @@ public class GlobalExceptionFilter : IExceptionFilter
     {
         var error = context.Exception switch
         {
-            ValidationException => Error.BadRequest,
-            UnauthorizedAccessException => Error.Unauthorized,
-            _ => Error.InternalServerError
+            ValidationException => Error.BadRequest(),
+            UnauthorizedAccessException => Error.Unauthorized(),
+            _ => Error.InternalServerError()
         };
 
         var result = Result<object>.Failure(new List<Error> { error });
