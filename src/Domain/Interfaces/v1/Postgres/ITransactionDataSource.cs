@@ -4,13 +4,13 @@ namespace Wallet.Organization.Domain.Interfaces.v1.Postgres;
 
 public interface ITransactionDataSource
 {
-    Task<IEnumerable<Transaction>> SearchTransactions();
+    Task<IEnumerable<Transaction>> SearchTransactionsAsync();
 
-    Task<Transaction> SearchTransactionById(Guid id);
+    Task<Transaction> SearchTransactionByIdAsync(Guid id);
 
-    Task<Transaction> CreateTransaction(Transaction transactionCommand);
+    Task<Transaction> CreateTransactionAsync(Transaction transactionCommand);
 
-    Task UpdateTransaction(Guid id, Transaction transactionCommand);
+    Task<bool> UpdateTransactionAsync(Guid id, Transaction transactionCommand);
 
-    Task DeleteTransaction(Guid id);
+    Task<bool> DeleteTransactionAsync(Guid id);
 }

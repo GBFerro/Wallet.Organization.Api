@@ -22,7 +22,8 @@ public static class ErrorCatalog
     public const string AuthInvalidCredentials = "error.auth.invalid-credentials";
     public const string AuthEmailAlreadyExists = "error.auth.email-already-exists";
 
-    public const string TransactionNotFound = "error.transaction.not-found";
+    public const string TransactionsNotFound = "error.transactions.not-found";
+    public const string TransactionsEmpty = "error.transactions.empty";
 
     public const string ExternalTimeout = "error.external.timeout";
     public const string ExternalFailure = "error.external.failure";

@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 using Wallet.Organization.Domain.Entities.v1;
 using Wallet.Organization.Domain.Interfaces.v1.Postgres;
 using Wallet.Organization.Infrastructure.Data.Shared;
@@ -11,9 +10,8 @@ public class AuthDataSource : DataSourceBase, IAuthDataSource
     private readonly AppDbContext _context;
 
     public AuthDataSource(
-        AppDbContext appContext,
-        INotificationContext notificationContext
-    ) : base(notificationContext)
+        AppDbContext appContext
+    ) : base()
     {
         _context = appContext;
     }
@@ -36,7 +34,7 @@ public class AuthDataSource : DataSourceBase, IAuthDataSource
 
     }
 
-    public async Task<User> FindUserByEmail(string email)
+    public async Task<User> FindUserByEmailAsync(string email)
     {
         return await ExecuteAsync(
             () => _context.Users.SingleOrDefaultAsync(u => u.Email.Equals(email))

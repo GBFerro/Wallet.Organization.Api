@@ -19,7 +19,8 @@
   "error.auth.invalid-credentials": "Não foi possível realizar o login. Por favor, verifique o email e a senha e tente novamente.",
   "error.auth.email-already-exists": "Este e-mail já está cadastrado.",
 
-  "error.transaction.not-found": "A transação {0} não existe.",
+  "error.transactions.not-found": "A transação {0} não existe.",
+  "error.transactions.empty": "Não foram encontradas transações.",
 
   "error.external.timeout": "A operação excedeu o tempo limite. Tente novamente.",
   "error.external.failure": "Um serviço externo falhou ao processar a solicitação.",

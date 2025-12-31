@@ -1,8 +1,8 @@
-﻿using System.Net;
+using System.Net;
 
 namespace Wallet.Organization.CrossCutting.Exceptions.Configuration;
 
-public record Error(HttpStatusCode Code, string Message)
+public record struct Error(HttpStatusCode Code, string Message)
 {
     public static Error InternalServerError(string message = ErrorCatalog.InternalServer) => new(HttpStatusCode.InternalServerError, message);
     public static Error NotFound(string message = ErrorCatalog.NotFound) => new(HttpStatusCode.NotFound, message);

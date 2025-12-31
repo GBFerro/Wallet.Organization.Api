@@ -1,15 +1,26 @@
-using System.Net;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using System.Net;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
+using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 
 namespace Wallet.Organization.Api.Infrastructure;
 
 [ApiController]
-public abstract class BaseController : ControllerBase
+public class BaseController : ControllerBase
 {
-    private IMediator _mediator;
-    protected IMediator Mediator => _mediator ??= HttpContext.RequestServices.GetService<IMediator>();
+
+    private readonly IMediator _mediator;
+    private readonly IErrorMessageProvider _errorMessageProvider;
+
+    public BaseController(
+        IMediator mediator,
+        IErrorMessageProvider errorMessageProvider
+    )
+    {
+        _mediator = mediator;
+        _errorMessageProvider = errorMessageProvider;
+    }
 
     /// <summary>
     /// Sends a query/command through MediatR and returns the result directly
@@ -17,7 +28,7 @@ public abstract class BaseController : ControllerBase
     /// </summary>
     protected async Task<IActionResult> SendAsync<T>(IRequest<T> request, HttpStatusCode statusCode)
     {
-        return StatusCode((int)statusCode, await Mediator.Send(request));
+        return StatusCode((int)statusCode, await _mediator.Send(request));
     }
 
     /// <summary>
@@ -25,23 +36,25 @@ public abstract class BaseController : ControllerBase
     /// </summary>
     protected async Task<IActionResult> SendCommandAsync<T>(IRequest<T> request)
     {
-        await Mediator.Send(request);
+        await _mediator.Send(request);
         return Ok();
     }
 
     /// <summary>
     /// For operations that return Result<T>, this unwraps and handles errors automatically
     /// </summary>
-    protected async Task<IActionResult> SendResultAsync<T>(IRequest<Result<T>> request)
+    protected async Task<IActionResult> SendResultAsync<T>(IRequest<Result<T>> request, HttpStatusCode statusCode)
     {
-        var result = await Mediator.Send(request);
+        var result = await _mediator.Send(request);
 
+        result.Warnings = [.. result.Warnings.Select(warning => new Warning(warning.Code, _errorMessageProvider.GetMessage(warning.Message)))];
         if (!result.IsSuccess)
         {
             var firstError = result.Errors.FirstOrDefault();
-            return StatusCode((int)(firstError?.Code ?? HttpStatusCode.InternalServerError), result);
+            result.Errors = [.. result.Errors.Select(error => new Error(error.Code, _errorMessageProvider.GetMessage(error.Message)))];
+            return StatusCode((int)firstError.Code, result);
         }
 
-        return Ok(result.Data);
+        return StatusCode((int)statusCode, result);
     }
 }

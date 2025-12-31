@@ -1,70 +1,60 @@
-using MediatR;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
-using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 using Wallet.Organization.Domain.Entities.v1;
 using Wallet.Organization.Domain.Interfaces.v1.Postgres;
+using Wallet.Organization.Domain.Interfaces.v1.ResultMediatr;
 using Wallet.Organization.Domain.Interfaces.v1.Security;
 
 namespace Wallet.Organization.Domain.Command.v1.SignIn;
-public class SignInHandler : IRequestHandler<SignInCommand, SignInResponse?>
+public class SignInHandler : IResultHandler<SignInCommand, SignInResponse>
 {
     private readonly IAuthDataSource _authDataSource;
     private readonly IJwtService _jwtService;
-    private readonly INotificationContext _notificationContext;
     private readonly IPasswordHasher _passwordHasher;
 
     public SignInHandler(
         IAuthDataSource authDataSource,
-        INotificationContext notificationContext,
         IPasswordHasher passwordHasher,
         IJwtService jwtService
     )
     {
         _authDataSource = authDataSource;
-        _notificationContext = notificationContext;
         _passwordHasher = passwordHasher;
         _jwtService = jwtService;
     }
 
-    public async Task<SignInResponse?> Handle(SignInCommand request, CancellationToken cancellationToken)
+    public async Task<Result<SignInResponse>?> Handle(SignInCommand request, CancellationToken cancellationToken)
     {
-        var user = await _authDataSource.FindUserByEmail(request.Email);
+        var userResult = await _authDataSource.FindUserByEmailAsync(request.Email);
 
-        if (user is not User)
+        if (userResult is not User)
         {
-            _notificationContext.AddError(
-                Error.BadRequest(ErrorCatalog.AuthUserNotRegistered)
-            );
-            return null;
+            return Result<SignInResponse>.Failure(Error.BadRequest(ErrorCatalog.AuthUserNotRegistered));
         }
 
-        if (!_passwordHasher.VerifyPassword(request.Password, user.PasswordHash, Convert.FromHexString(user.Salt)))
+        if (!_passwordHasher.VerifyPassword(request.Password, userResult.PasswordHash, Convert.FromHexString(userResult.Salt)))
         {
-            _notificationContext.AddError(
-                Error.BadRequest(ErrorCatalog.AuthInvalidCredentials)
-            );
-            return null;
+            return Result<SignInResponse>.Failure(Error.BadRequest(ErrorCatalog.AuthInvalidCredentials));
         }
 
         var claims = new List<Claim> {
             new Claim(JwtRegisteredClaimNames.Email, request.Email),
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-            new Claim(ClaimTypes.Role, user.Role.ToString()),
-            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new Claim(ClaimTypes.Role, userResult.Role.ToString()),
+            new Claim(ClaimTypes.NameIdentifier, userResult.Id.ToString()),
             new Claim("sessionId", Guid.NewGuid().ToString())
         };
 
         var accessToken = _jwtService.GenerateAccessToken(claims);
         var refreshToken = _jwtService.GenerateRefreshToken();
 
-        return new SignInResponse()
+        return Result<SignInResponse>.Success(new SignInResponse()
         {
-            Email = user.Email,
-            Username = user.Username,
+            Email = userResult.Email,
+            Username = userResult.Username,
             AccessToken = accessToken,
             RefreshToken = refreshToken,
-        };
+        });
     }
 }

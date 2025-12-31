@@ -1,10 +1,11 @@
-using MediatR;
+using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Enum.v1;
 using Wallet.Organization.Domain.Interfaces.v1.Postgres;
+using Wallet.Organization.Domain.Interfaces.v1.ResultMediatr;
 
 namespace Wallet.Organization.Domain.Command.v1.ForecastEngine;
 
-public class ForecastHandler : IRequestHandler<ForecastCommand, ForecastResponse>
+public class ForecastHandler : IResultHandler<ForecastCommand, ForecastResponse>
 {
     private readonly DateOnly START_DATE = DateOnly.FromDateTime(DateTime.Now);
     private readonly IForecastDataSource _forecastDataSource;
@@ -16,7 +17,7 @@ public class ForecastHandler : IRequestHandler<ForecastCommand, ForecastResponse
         _forecastDataSource = forecastDataSource;
     }
 
-    public async Task<ForecastResponse> Handle(ForecastCommand request, CancellationToken cancellationToken)
+    public async Task<Result<ForecastResponse>> Handle(ForecastCommand request, CancellationToken cancellationToken)
     {
         var endDate = request.Period switch
         {
@@ -36,7 +37,7 @@ public class ForecastHandler : IRequestHandler<ForecastCommand, ForecastResponse
             _ => START_DATE
         };
 
-        var forecast = await _forecastDataSource.GetForecastData(START_DATE, endDate);
+        var forecast = await _forecastDataSource.GetForecastDataAsync(START_DATE, endDate);
 
         return forecast;
     }

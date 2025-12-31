@@ -11,7 +11,7 @@ public static class MediatRExtensions
         {
             cfg.RegisterServicesFromAssemblies(
                 typeof(CreateTransactionHandler).Assembly,
-                typeof(SearchTransactionHandler).Assembly
+                typeof(SearchTransactionsHandler).Assembly
             );
         });
 

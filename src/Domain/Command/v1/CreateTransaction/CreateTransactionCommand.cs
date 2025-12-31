@@ -1,17 +1,17 @@
-using MediatR;
 using Wallet.Organization.Domain.Enum.v1;
+using Wallet.Organization.Domain.Interfaces.v1.ResultMediatr;
 
 namespace Wallet.Organization.Domain.Command.v1.CreateTransaction;
 
-public sealed partial record CreateTransactionCommand : IRequest<CreateTransactionResponse>
+public sealed partial record CreateTransactionCommand : IResultRequest<CreateTransactionResponse>
 {
     public TransactionEnum Type { get; set; }
 
-    public string Description { get; set; }
+    public required string Description { get; set; }
 
     public DateOnly Date { get; set; }
 
-    public PaymentCommand Payment { get; set; }
+    public required PaymentCommand Payment { get; set; }
 
     public sealed class PaymentCommand
     {
@@ -32,7 +32,7 @@ public sealed partial record CreateTransactionCommand : IRequest<CreateTransacti
     public sealed class BankCommand
     {
 
-        public string Name { get; set; }
+        public required string Name { get; set; }
 
         public CardEnum Card { get; set; }
     }
