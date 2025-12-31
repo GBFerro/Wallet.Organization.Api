@@ -1,15 +1,16 @@
 using System.Text.Json.Serialization;
-using MediatR;
+using Wallet.Organization.Domain.Interfaces.v1.ResultMediatr;
 
 namespace Wallet.Organization.Domain.Command.v1.SignUp;
-public class SignUpCommand : IRequest<SignUpResponse?>
+
+public class SignUpCommand : IResultRequest<SignUpResponse>
 {
     [JsonPropertyName("email")]
-    public string Email { get; set; }
+    public required string Email { get; set; }
 
     [JsonPropertyName("username")]
-    public string Username { get; set; }
+    public required string Username { get; set; }
 
     [JsonPropertyName("password")]
-    public string Password { get; set; }
+    public required string Password { get; set; }
 }

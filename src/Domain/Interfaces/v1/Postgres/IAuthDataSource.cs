@@ -7,5 +7,5 @@ public interface IAuthDataSource
 
     Task<User> SignUpAsync(User user);
 
-    Task<User> FindUserByEmail(string email);
+    Task<User> FindUserByEmailAsync(string email);
 }

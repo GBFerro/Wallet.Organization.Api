@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
-using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 using Wallet.Organization.Domain.Command.v1.ForecastEngine;
 using Wallet.Organization.Domain.Entities.v1;
 using Wallet.Organization.Domain.Enum.v1;
@@ -10,19 +9,18 @@ using static Wallet.Organization.Domain.Command.v1.ForecastEngine.ForecastRespon
 
 namespace Wallet.Organization.Infrastructure.Data.Postgres;
 
-public class ForecastDataSource : DataSourceBase, IForecastDataSource
+public sealed class ForecastDataSource : DataSourceBase, IForecastDataSource
 {
     private readonly AppDbContext _context;
 
     public ForecastDataSource(
-        AppDbContext appContext,
-        INotificationContext notificationContext
-    ) : base(notificationContext)
+        AppDbContext appContext
+    ) : base()
     {
         _context = appContext;
     }
 
-    public async Task<ForecastResponse> GetForecastData(DateOnly startDate, DateOnly endDate)
+    public async Task<ForecastResponse> GetForecastDataAsync(DateOnly startDate, DateOnly endDate)
     {
         return await ExecuteAsync(
             async () => await GetForecastDataInternal(startDate, endDate)
@@ -31,16 +29,12 @@ public class ForecastDataSource : DataSourceBase, IForecastDataSource
 
     private async Task<ForecastResponse> GetForecastDataInternal(DateOnly startDate, DateOnly endDate)
     {
+        var warnings = new List<Warning>();
         var transactions = _context.Transactions
             .Where(t => t.Date >= startDate && t.Date <= endDate)
             .OrderBy(t => t.Date)
             .Include(t => t.Payment.BankInfo)
             .AsNoTracking();
-
-        if (!transactions.Any())
-        {
-            _notificationContext.AddWarning(Warning.Custom("Empty.Transactions", "There aren't transactions in the period"));
-        }
 
         var initialBalance = await _context.Transactions
             .Where(t => t.Date < startDate)

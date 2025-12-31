@@ -4,5 +4,5 @@ namespace Wallet.Organization.Domain.Interfaces.v1.Postgres;
 
 public interface IForecastDataSource
 {
-    Task<ForecastResponse> GetForecastData(DateOnly startDate, DateOnly endDate);
+    Task<ForecastResponse> GetForecastDataAsync(DateOnly startDate, DateOnly endDate);
 }

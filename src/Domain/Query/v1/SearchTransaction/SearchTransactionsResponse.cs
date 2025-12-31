@@ -3,16 +3,16 @@ using Wallet.Organization.Domain.Enum.v1;
 
 namespace Wallet.Organization.Domain.Query.v1.SearchTransaction;
 
-public sealed partial record SearchTransactionResponse
+public sealed partial record SearchTransactionsResponse
 {
-    public static implicit operator SearchTransactionResponse(Transaction entity)
+    public static implicit operator SearchTransactionsResponse(Transaction entity)
     {
         if (entity is null)
         {
             return null;
         }
 
-        return new SearchTransactionResponse
+        return new SearchTransactionsResponse
         {
             Id = entity.Id,
             Description = entity.Description,

@@ -1,10 +1,12 @@
-using MediatR;
+using System.Net;
+using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Entities.v1;
 using Wallet.Organization.Domain.Interfaces.v1.Postgres;
+using Wallet.Organization.Domain.Interfaces.v1.ResultMediatr;
 
 namespace Wallet.Organization.Domain.Command.v1.CreateTransaction;
 
-public class CreateTransactionHandler : IRequestHandler<CreateTransactionCommand, CreateTransactionResponse?>
+public class CreateTransactionHandler : IResultHandler<CreateTransactionCommand, CreateTransactionResponse>
 {
     private readonly ITransactionDataSource _postgresDataSource;
 
@@ -15,18 +17,19 @@ public class CreateTransactionHandler : IRequestHandler<CreateTransactionCommand
         _postgresDataSource = postgresDataSource;
     }
 
-    public async Task<CreateTransactionResponse?> Handle(
+    public async Task<Result<CreateTransactionResponse>> Handle(
         CreateTransactionCommand request,
         CancellationToken cancellationToken
     )
     {
-        var transaction = await _postgresDataSource.CreateTransaction(MapTransaction(request));
+        var transaction = await _postgresDataSource.CreateTransactionAsync(MapTransaction(request));
+
         if (transaction is null)
         {
-            return null;
+            return Result<CreateTransactionResponse>.Failure(Error.Custom(HttpStatusCode.UnprocessableEntity, ErrorCatalog.UnprocessableEntity));
         }
 
-        return (CreateTransactionResponse)transaction;
+        return Result<CreateTransactionResponse>.Success((CreateTransactionResponse)transaction);
     }
 
     private Transaction MapTransaction(CreateTransactionCommand request) =>

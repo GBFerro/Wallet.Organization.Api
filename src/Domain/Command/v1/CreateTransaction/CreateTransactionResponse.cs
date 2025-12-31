@@ -1,4 +1,4 @@
-﻿using Wallet.Organization.Domain.Entities.v1;
+using Wallet.Organization.Domain.Entities.v1;
 using Wallet.Organization.Domain.Enum.v1;
 
 namespace Wallet.Organization.Domain.Command.v1.CreateTransaction;
@@ -7,9 +7,6 @@ public sealed partial record CreateTransactionResponse
 {
     public static implicit operator CreateTransactionResponse(Transaction entity)
     {
-        if (entity is null)
-            return null;
-
         return new CreateTransactionResponse
         {
             Id = entity.Id,
@@ -34,13 +31,13 @@ public sealed partial record CreateTransactionResponse
 
     public Guid Id { get; set; }
 
-    public string Description { get; set; }
+    public required string Description { get; set; }
 
     public DateOnly Date { get; set; }
 
     public TransactionEnum Type { get; set; }
 
-    public PaymentResponse Payment { get; set; }
+    public required PaymentResponse Payment { get; set; }
 
     public sealed record PaymentResponse
     {
@@ -48,18 +45,18 @@ public sealed partial record CreateTransactionResponse
 
         public decimal Amount { get; set; }
 
-        public string Currency { get; set; }
+        public required string Currency { get; set; }
 
         public PaymentMethodEnum Method { get; set; }
 
-        public BankResponse BankInfo { get; set; }
+        public required BankResponse BankInfo { get; set; }
     }
 
     public sealed record BankResponse
     {
         public Guid Id { get; set; }
 
-        public string Name { get; set; }
+        public required string Name { get; set; }
 
         public CardEnum Card { get; set; }
     }

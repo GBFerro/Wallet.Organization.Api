@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 using Wallet.Organization.Domain.Entities.v1;
 using Wallet.Organization.Domain.Interfaces.v1.Context;
 using Wallet.Organization.Domain.Interfaces.v1.Postgres;
@@ -13,15 +12,14 @@ public class TransactionDataSource : DataSourceBase, ITransactionDataSource
 
     public TransactionDataSource(
         AppDbContext appContext,
-        INotificationContext notificationContext,
         IUserContext userContext
-    ) : base(notificationContext)
+    ) : base()
     {
         _context = appContext;
         _userContext = userContext;
     }
 
-    public async Task<Transaction> CreateTransaction(Transaction transactionCommand)
+    public async Task<Transaction> CreateTransactionAsync(Transaction transactionCommand)
     {
         return await ExecuteAsync(async () =>
         {
@@ -34,18 +32,23 @@ public class TransactionDataSource : DataSourceBase, ITransactionDataSource
         });
     }
 
-    public async Task<IEnumerable<Transaction>> SearchTransactions()
+    public async Task<IEnumerable<Transaction>> SearchTransactionsAsync()
     {
         return await ExecuteAsync(async () =>
         {
             var entry = await _context.Transactions
                 .Include(t => t.Payment.BankInfo).AsNoTracking().ToListAsync();
 
+            if (!entry.Any())
+            {
+                return Enumerable.Empty<Transaction>();
+            }
+
             return entry;
         });
     }
 
-    public async Task<Transaction> SearchTransactionById(Guid id)
+    public async Task<Transaction> SearchTransactionByIdAsync(Guid id)
     {
         return await ExecuteAsync(async () =>
         {
@@ -56,26 +59,28 @@ public class TransactionDataSource : DataSourceBase, ITransactionDataSource
         });
     }
 
-    public async Task DeleteTransaction(Guid id)
+    public async Task<bool> DeleteTransactionAsync(Guid id)
     {
         await ExecuteAsync(() => _context.Transactions
             .Where(t => t.Id.Equals(id))
             .Include(t => t.Payment.BankInfo)
             .ExecuteDeleteAsync()
         );
+
+        return true;
     }
 
-    public async Task UpdateTransaction(Guid id, Transaction transactionCommand)
+    public async Task<bool> UpdateTransactionAsync(Guid id, Transaction transactionCommand)
     {
-        await ExecuteAsync(async () =>
+        return await ExecuteAsync(async () =>
         {
             var entry = await _context.Transactions
                 .Include(t => t.Payment.BankInfo)
-                .FirstOrDefaultAsync(t => t.Id.Equals(id));
+                .FirstOrDefaultAsync(t => t.Id == id);
 
             if (entry is null)
             {
-                return;
+                return false;
             }
 
             entry.Type = transactionCommand.Type;
@@ -90,6 +95,8 @@ public class TransactionDataSource : DataSourceBase, ITransactionDataSource
             entry.Payment.BankInfo.Name = transactionCommand.Payment.BankInfo.Name;
 
             await _context.SaveChangesAsync();
+
+            return true;
         });
     }
 }

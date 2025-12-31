@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 using Wallet.Organization.Api.Infrastructure;
+using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 using Wallet.Organization.Domain.Command.v1.CreateTransaction;
 using Wallet.Organization.Domain.Command.v1.DeleteTransaction;
 using Wallet.Organization.Domain.Command.v1.UpdateTransaction;
@@ -16,21 +17,27 @@ namespace Wallet.Organization.Api.Controller;
 [Authorize(Policy = Policies.UserOrAdmin)]
 public class TransactionController : BaseController
 {
+    public TransactionController(
+        IMediator mediator,
+        IErrorMessageProvider errorMessageProvider
+    ) : base(mediator, errorMessageProvider)
+    { }
+
     [HttpPost]
     [ProducesResponseType(
         typeof(CreateTransactionResponse),
         (int)HttpStatusCode.Created
     )]
     public async Task<IActionResult> CreateTransaction([FromBody] CreateTransactionCommand input) =>
-        await SendAsync(input, HttpStatusCode.Created);
+        await SendResultAsync(input, HttpStatusCode.Created);
 
     [HttpGet]
     [ProducesResponseType(
-        typeof(IEnumerable<SearchTransactionResponse>),
+        typeof(IEnumerable<SearchTransactionsResponse>),
         (int)HttpStatusCode.OK
     )]
     public async Task<IActionResult> SearchTransaction() =>
-        await SendAsync(new SearchTransactionQuery(), HttpStatusCode.OK);
+        await SendResultAsync(new SearchTransactionsQuery(), HttpStatusCode.OK);
 
     [HttpPut("{id}")]
     [ProducesResponseType(
@@ -40,7 +47,7 @@ public class TransactionController : BaseController
     public async Task<IActionResult> UpdateTransaction([FromRoute] Guid id, [FromBody] UpdateTransactionCommand input)
     {
         input.Id = id;
-        return await SendAsync(input, HttpStatusCode.Accepted);
+        return await SendResultAsync(input, HttpStatusCode.Accepted);
     }
 
     [HttpDelete("{id}")]
@@ -49,5 +56,5 @@ public class TransactionController : BaseController
         (int)HttpStatusCode.Accepted
     )]
     public async Task<IActionResult> DeleteTransaction([FromRoute] DeleteTransactionCommand input) =>
-        await SendAsync(input, HttpStatusCode.Accepted);
+        await SendResultAsync(input, HttpStatusCode.Accepted);
 }

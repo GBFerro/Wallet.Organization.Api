@@ -1,38 +1,34 @@
-using MediatR;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
-using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 using Wallet.Organization.Domain.Entities.v1;
 using Wallet.Organization.Domain.Enum.v1;
 using Wallet.Organization.Domain.Interfaces.v1.Postgres;
+using Wallet.Organization.Domain.Interfaces.v1.ResultMediatr;
 using Wallet.Organization.Domain.Interfaces.v1.Security;
 
 namespace Wallet.Organization.Domain.Command.v1.SignUp;
-public class SignUpHandler : IRequestHandler<SignUpCommand, SignUpResponse?>
+public class SignUpHandler : IResultHandler<SignUpCommand, SignUpResponse>
 {
     private readonly IPasswordHasher _passwordHasher;
     private readonly IAuthDataSource _authDataSource;
-    private readonly INotificationContext _notificationContext;
-
 
     public SignUpHandler(
         IPasswordHasher passwordHasher,
-        IAuthDataSource authDataSource,
-        INotificationContext notificationContext
+        IAuthDataSource authDataSource
     )
     {
         _passwordHasher = passwordHasher;
         _authDataSource = authDataSource;
-        _notificationContext = notificationContext;
     }
 
-    public async Task<SignUpResponse?> Handle(SignUpCommand request, CancellationToken cancellationToken)
+    public async Task<Result<SignUpResponse>> Handle(SignUpCommand request, CancellationToken cancellationToken)
     {
         byte[] salt = Array.Empty<byte>();
 
-        if (await _authDataSource.IsEmailRegisteredAsync(request.Email))
+        var test = await _authDataSource.IsEmailRegisteredAsync(request.Email);
+
+        if ((await _authDataSource.IsEmailRegisteredAsync(request.Email)))
         {
-            _notificationContext.AddError(Error.Conflict(ErrorCatalog.AuthEmailAlreadyExists));
-            return null;
+            return Result<SignUpResponse>.Failure(Error.Conflict(ErrorCatalog.AuthEmailAlreadyExists));
         }
 
         var hashPassword = _passwordHasher.Hash(request.Password, ref salt);
@@ -49,6 +45,6 @@ public class SignUpHandler : IRequestHandler<SignUpCommand, SignUpResponse?>
 
         var user = await _authDataSource.SignUpAsync(newUser);
 
-        return new SignUpResponse();
+        return Result<SignUpResponse>.Success(null);
     }
 }
