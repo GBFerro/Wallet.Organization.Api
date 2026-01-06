@@ -23,10 +23,9 @@ var app = builder.Build();
 app.UseSwaggerDocumentation();
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseHttpsRedirection();
+// app.UseHttpsRedirection();
 
 app.UseCors("Origins");
 app.MapControllers();
 
 app.Run();
-
