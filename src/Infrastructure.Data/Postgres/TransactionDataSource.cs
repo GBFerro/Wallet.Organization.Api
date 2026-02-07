@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Wallet.Organization.Domain.Entities.v1;
+using Wallet.Organization.Domain.Enum.v1;
 using Wallet.Organization.Domain.Interfaces.v1.Context;
 using Wallet.Organization.Domain.Interfaces.v1.Postgres;
+using Wallet.Organization.Domain.RequestDTO.v1.Data;
 using Wallet.Organization.Infrastructure.Data.Shared;
 
 namespace Wallet.Organization.Infrastructure.Data.Postgres;
@@ -32,12 +34,40 @@ public class TransactionDataSource : DataSourceBase, ITransactionDataSource
         });
     }
 
+    public async Task<IEnumerable<Transaction>> SearchTransactionsAsync(TransactionFilters filters)
+    {
+        return await ExecuteAsync(async () =>
+        {
+            var query = _context.Transactions
+                .Include(t => t.Payment.BankInfo)
+                .AsNoTracking()
+                .AsQueryable();
+
+            if (!filters.Type.Equals(TransactionEnum.None))
+            {
+                query = query.Where(t => t.Type == filters.Type);
+            }
+
+            if (!filters.PaymentType.Equals(PaymentMethodEnum.None))
+            {
+                query = query.Where(t => t.Payment.Method == filters.PaymentType);
+            }
+
+
+            var list = await query.ToListAsync();
+
+            return list;
+        });
+    }
+
     public async Task<IEnumerable<Transaction>> SearchTransactionsAsync()
     {
         return await ExecuteAsync(async () =>
         {
             var entry = await _context.Transactions
-                .Include(t => t.Payment.BankInfo).AsNoTracking().ToListAsync();
+                .Include(t => t.Payment.BankInfo)
+                .AsNoTracking()
+                .ToListAsync();
 
             if (!entry.Any())
             {
@@ -53,6 +83,7 @@ public class TransactionDataSource : DataSourceBase, ITransactionDataSource
         return await ExecuteAsync(async () =>
         {
             var transaction = await _context.Transactions
+                .Include(t => t.Payment.BankInfo)
                 .SingleOrDefaultAsync(t => t.Id.Equals(id));
 
             return transaction;
