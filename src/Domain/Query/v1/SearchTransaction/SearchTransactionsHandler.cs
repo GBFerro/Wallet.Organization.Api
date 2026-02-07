@@ -1,4 +1,5 @@
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
+using Wallet.Organization.Domain.Entities.v1;
 using Wallet.Organization.Domain.Interfaces.v1.Postgres;
 using Wallet.Organization.Domain.Interfaces.v1.ResultMediatr;
 
@@ -18,7 +19,9 @@ public class SearchTransactionsHandler : IResultHandler<SearchTransactionsQuery,
     public async Task<Result<IEnumerable<SearchTransactionsResponse>>> Handle(SearchTransactionsQuery request, CancellationToken cancellationToken)
     {
         var warnings = new List<Warning>();
-        var transactionsResult = await _postgresDataSource.SearchTransactionsAsync();
+        IEnumerable<Transaction> transactionsResult;
+
+        transactionsResult = await _postgresDataSource.SearchTransactionsAsync(new() { PaymentType = request.PaymentType, Type = request.Type });
 
         if (transactionsResult is null || !transactionsResult.Any())
         {

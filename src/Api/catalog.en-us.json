@@ -20,6 +20,7 @@
   "error.auth.email-already-exists": "This email is already registered.",
 
   "error.transaction.not-found": "The transaction {0} does not exist.",
+  "error.transactions.empty": "There are no transactions.",
 
   "error.external.timeout": "The operation timed out. Please try again.",
   "error.external.failure": "An external service failed to process the request.",

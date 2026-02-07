@@ -8,6 +8,7 @@ using Wallet.Organization.Domain.Command.v1.CreateTransaction;
 using Wallet.Organization.Domain.Command.v1.DeleteTransaction;
 using Wallet.Organization.Domain.Command.v1.UpdateTransaction;
 using Wallet.Organization.Domain.Query.v1.SearchTransaction;
+using Wallet.Organization.Domain.Query.v1.SearchTransactionById;
 using Wallet.Organization.Domain.Shared.v1.Constants;
 
 namespace Wallet.Organization.Api.Controller;
@@ -36,8 +37,16 @@ public class TransactionController : BaseController
         typeof(IEnumerable<SearchTransactionsResponse>),
         (int)HttpStatusCode.OK
     )]
-    public async Task<IActionResult> SearchTransaction() =>
-        await SendResultAsync(new SearchTransactionsQuery(), HttpStatusCode.OK);
+    public async Task<IActionResult> SearchTransaction([FromQuery] SearchTransactionsQuery input) =>
+        await SendResultAsync(input, HttpStatusCode.OK);
+
+    [HttpGet("{id}")]
+    [ProducesResponseType(
+        typeof(SearchTransactionByIdResponse),
+        (int)HttpStatusCode.OK
+    )]
+    public async Task<IActionResult> SearchTransactionById([FromRoute] Guid id) =>
+        await SendResultAsync(new SearchTransactionByIdQuery(id), HttpStatusCode.OK);
 
     [HttpPut("{id}")]
     [ProducesResponseType(

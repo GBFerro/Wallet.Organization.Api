@@ -18,4 +18,8 @@
     <ProjectReference Include="..\CrossCutting.Exceptions\Wallet.Organization.CrossCutting.Exceptions.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="ResponseDTO\v1\" />
+  </ItemGroup>
+
 </Project>
