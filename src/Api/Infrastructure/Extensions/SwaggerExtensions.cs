@@ -68,8 +68,6 @@ public static class SwaggerExtensions
             {
                 c.SwaggerEndpoint("/swagger/v1/swagger.json", "Wallet Organization API V1");
             });
-
-            app.MapSwagger().AllowAnonymous();
         }
     }
 }
