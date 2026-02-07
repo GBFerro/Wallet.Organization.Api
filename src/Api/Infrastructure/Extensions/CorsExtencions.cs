@@ -8,7 +8,7 @@ public static class CorsExtensions
         {
             options.AddPolicy("Origins", cors =>
             {
-                cors.WithOrigins("https://localhost:50001")
+                cors.AllowAnyOrigin()
                     .AllowAnyHeader()
                     .AllowAnyMethod();
             });

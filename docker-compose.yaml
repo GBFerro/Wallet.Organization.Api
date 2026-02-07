@@ -2,27 +2,26 @@ version: "3.8"
 
 services:
   # Sua aplicação
-  # app:
-  #   image: sua-aplicacao:latest  # Substitua pela sua imagem
-  #   container_name: minha-app
-  #   ports:
-  #     - "3000:3000"  # Ajuste a porta conforme necessário
-  #   environment:
-  #     - NODE_ENV=production
-  #     - DATABASE_URL=postgresql://usuario:senha@postgres:5432/minha_db
-  #     - REDIS_URL=redis://redis:6379
-  #     - MONGODB_URL=mongodb://mongo:27017/minha_db
-  #     - RABBITMQ_URL=amqp://usuario:senha@rabbitmq:5672
-  #   depends_on:
-  #     - postgres
-  #     - redis
-  #     - mongo
-  #     - rabbitmq
-  #   networks:
-  #     - app-network
-  #   restart: unless-stopped
+  app:
+    image: Wallet.Organization.Api/20260201.1:latest
+    container_name: minha-app
+    ports:
+      - "5000:80"
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=postgresql://usuario:senha@postgres:5432/minha_db
+      - REDIS_URL=redis://redis:6379
+      - MONGODB_URL=mongodb://mongo:27017/minha_db
+      - RABBITMQ_URL=amqp://usuario:senha@rabbitmq:5672
+    depends_on:
+      - postgres
+      - redis
+      - mongo
+      - rabbitmq
+    networks:
+      - app-network
+    restart: unless-stopped
 
-  # PostgreSQL
   postgres:
     image: postgres:15-alpine
     container_name: postgres-db
@@ -38,7 +37,6 @@ services:
       - app-network
     restart: unless-stopped
 
-  # Redis
   redis:
     image: redis:7-alpine
     container_name: redis-cache
@@ -51,7 +49,6 @@ services:
     restart: unless-stopped
     command: redis-server --appendonly yes
 
-  # MongoDB
   mongo:
     image: mongo:8
     container_name: mongodb
@@ -66,7 +63,6 @@ services:
       - app-network
     restart: unless-stopped
 
-  # RabbitMQ
   rabbitmq:
     image: rabbitmq:4-alpine
     container_name: rabbitmq
@@ -74,8 +70,8 @@ services:
       RABBITMQ_DEFAULT_USER: usuario
       RABBITMQ_DEFAULT_PASS: senha
     ports:
-      - "5672:5672" # AMQP port
-      - "15672:15672" # Management UI
+      - "5672:5672"
+      - "15672:15672"
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
     networks:
