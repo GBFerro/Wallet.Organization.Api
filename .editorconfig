@@ -1,6 +1,7 @@
 root = true
 
 [*]
+charset = utf-8
 end_of_line = lf
 insert_final_newline = true
 trim_trailing_whitespace = true
@@ -9,7 +10,6 @@ indent_size = 4
 max_line_length = 80
 
 [*.{cs,js,ts,json,yml,yaml}]
-charset = utf-8
 csharp_prefer_braces = true:error
 dotnet_diagnostic.CS0168.severity = warning
 dotnet_diagnostic.CS0219.severity = warning
