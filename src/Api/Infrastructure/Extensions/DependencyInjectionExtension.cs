@@ -6,9 +6,14 @@ namespace Wallet.Organization.Api.Infrastructure.Extensions;
 
 public static class DependencyInjectionExtension
 {
-    public static IServiceCollection AddDependencyInjection(this IServiceCollection services)
+    public static IServiceCollection AddDependencyInjection(
+        this IServiceCollection services
+    )
     {
-        services.AddSingleton<IAuthorizationMiddlewareResultHandler, AuthorizationResultHandler>();
+        services.AddSingleton<
+            IAuthorizationMiddlewareResultHandler,
+            AuthorizationResultHandler
+        >();
 
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddSingleton<IJwtService, JwtService>();
