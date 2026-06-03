@@ -6,6 +6,7 @@ using Wallet.Organization.Domain.Interfaces.v1.Security;
 using Wallet.Organization.Domain.Models.v1.AppSettings;
 
 namespace Wallet.Organization.CrossCutting.Configuration.Security;
+
 public class JwtService : IJwtService
 {
     private readonly AppSettings _appSettings;
@@ -18,9 +19,7 @@ public class JwtService : IJwtService
     public string GenerateAccessToken(IEnumerable<Claim> claims)
     {
         var tokenHandler = new JwtSecurityTokenHandler();
-        var secret = Encoding.UTF8.GetBytes(
-            _appSettings.JwtConfig.SecretKey
-        );
+        var secret = Encoding.UTF8.GetBytes(_appSettings.JwtConfig.SecretKey);
 
         var tokenConfig = new SecurityTokenDescriptor()
         {
@@ -34,22 +33,21 @@ public class JwtService : IJwtService
             SigningCredentials = new SigningCredentials(
                 new SymmetricSecurityKey(secret),
                 SecurityAlgorithms.HmacSha256Signature
-            )
+            ),
         };
 
         var tokenCreated = tokenHandler.CreateToken(tokenConfig);
         return tokenHandler.WriteToken(tokenCreated);
     }
 
-    public string GenerateRefreshToken()
+    public string GenerateRefreshToken(IEnumerable<Claim> claims)
     {
         var tokenHandler = new JwtSecurityTokenHandler();
-        var secret = Encoding.UTF8.GetBytes(
-            _appSettings.JwtConfig.SecretKey
-        );
+        var secret = Encoding.UTF8.GetBytes(_appSettings.JwtConfig.SecretKey);
 
         var tokenConfig = new SecurityTokenDescriptor()
         {
+            Subject = new ClaimsIdentity(claims),
             Expires = DateTime.UtcNow.AddDays(
                 _appSettings.JwtConfig.RefreshTokenExpirationInDays
             ),
@@ -59,10 +57,46 @@ public class JwtService : IJwtService
             SigningCredentials = new SigningCredentials(
                 new SymmetricSecurityKey(secret),
                 SecurityAlgorithms.HmacSha256Signature
-            )
+            ),
         };
 
         var tokenCreated = tokenHandler.CreateToken(tokenConfig);
         return tokenHandler.WriteToken(tokenCreated);
+    }
+
+    public Dictionary<string, Claim> ValidateRefreshToken(string refreshToken)
+    {
+        var tokenHandler = new JwtSecurityTokenHandler();
+        var secret = Encoding.UTF8.GetBytes(_appSettings.JwtConfig.SecretKey);
+
+        var principal = tokenHandler.ValidateToken(
+            refreshToken,
+            new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+                ValidIssuer = _appSettings.JwtConfig.Issuer,
+                ValidAudience = _appSettings.JwtConfig.Audience,
+                IssuerSigningKey = new SymmetricSecurityKey(secret),
+                ClockSkew = TimeSpan.Zero,
+            },
+            out SecurityToken validatedToken
+        );
+
+        var jwtToken = validatedToken as JwtSecurityToken;
+
+        if (principal is { Identity.IsAuthenticated: false })
+        {
+            return null;
+        }
+
+        if (jwtToken?.Header?.Typ != "REFRESH")
+        {
+            return null;
+        }
+
+        return jwtToken.Claims.ToDictionary(c => c.Type);
     }
 }

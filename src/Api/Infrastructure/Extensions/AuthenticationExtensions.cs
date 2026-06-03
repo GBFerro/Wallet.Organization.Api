@@ -10,7 +10,10 @@ namespace Wallet.Organization.Api.Infrastructure.Extensions;
 
 public static class AuthenticationExtensions
 {
-    public static IServiceCollection AddAuthentication(this IServiceCollection services, IConfiguration builder)
+    public static IServiceCollection AddAuthentication(
+        this IServiceCollection services,
+        IConfiguration builder
+    )
     {
         var appSettings = builder.Get<AppSettings>();
         var errorCatalog = new ErrorMessageProvider("catalog.pt-br.json");
@@ -22,39 +25,52 @@ public static class AuthenticationExtensions
                 opt.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
             })
             .AddJwtBearer(opt =>
+            {
+                opt.SaveToken = true;
+                opt.TokenValidationParameters = new TokenValidationParameters
                 {
-                    opt.SaveToken = true;
-                    opt.TokenValidationParameters = new TokenValidationParameters
+                    ValidIssuer = appSettings.JwtConfig.Issuer,
+                    ValidAudience = appSettings.JwtConfig.Audience,
+                    IssuerSigningKey = new SymmetricSecurityKey(
+                        System.Text.Encoding.UTF8.GetBytes(
+                            appSettings.JwtConfig.SecretKey
+                        )
+                    ),
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ClockSkew = TimeSpan.Zero,
+                };
+
+                opt.Events = new JwtBearerEvents
+                {
+                    OnChallenge = context =>
                     {
-                        ValidIssuer = appSettings.JwtConfig.Issuer,
-                        ValidAudience = appSettings.JwtConfig.Audience,
-                        IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(appSettings.JwtConfig.SecretKey)),
-                        ValidateIssuer = true,
-                        ValidateAudience = true,
-                        ValidateLifetime = true,
-                        ValidateIssuerSigningKey = true,
-                        ClockSkew = TimeSpan.Zero
-                    };
+                        context.HandleResponse();
 
-                    opt.Events = new JwtBearerEvents
-                    {
-                        OnChallenge = context =>
-                        {
-                            context.HandleResponse();
+                        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                        context.Response.ContentType = "application/json";
 
-                            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                            context.Response.ContentType = "application/json";
-
-                            return context.Response.WriteAsJsonAsync(Result.Failure(Error.Unauthorized(errorCatalog.GetMessage(ErrorCatalog.AuthUnauthorized))));
-                        }
-                    };
-                }
-            );
+                        return context.Response.WriteAsJsonAsync(
+                            Result.Failure(
+                                Error.Unauthorized(
+                                    errorCatalog.GetMessage(
+                                        ErrorCatalog.AuthUnauthorized
+                                    )
+                                )
+                            )
+                        );
+                    },
+                };
+            });
 
         return services;
     }
 
-    public static IServiceCollection AddAuthorizationPolicy(this IServiceCollection services)
+    public static IServiceCollection AddAuthorizationPolicy(
+        this IServiceCollection services
+    )
     {
         services.AddAuthorization(opt =>
         {
@@ -64,15 +80,19 @@ public static class AuthenticationExtensions
 
             opt.AddPolicy(
                 Policies.Admin,
-                policy => policy.RequireRole(nameof(RoleEnum.Admin)));
+                policy => policy.RequireRole(nameof(RoleEnum.Admin))
+            );
 
             opt.AddPolicy(
                 Policies.User,
-                policy => policy.RequireRole(nameof(RoleEnum.User)));
+                policy => policy.RequireRole(nameof(RoleEnum.User))
+            );
 
             opt.AddPolicy(
                 Policies.UserOrAdmin,
-                policy => policy.RequireRole(nameof(RoleEnum.User), nameof(RoleEnum.Admin)));
+                policy =>
+                    policy.RequireRole(nameof(RoleEnum.User), nameof(RoleEnum.Admin))
+            );
         });
         return services;
     }
