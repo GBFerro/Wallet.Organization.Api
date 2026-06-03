@@ -7,10 +7,11 @@ public class CreateTransactionValidator : AbstractValidator<CreateTransactionCom
     public CreateTransactionValidator()
     {
         RuleFor(x => x.Description)
-            .NotEmpty().WithMessage("Description is required.")
-            .MaximumLength(250).WithMessage("Description must not exceed 250 characters.");
+            .NotEmpty()
+            .WithMessage("Description is required.")
+            .MaximumLength(250)
+            .WithMessage("Description must not exceed 250 characters.");
 
-        RuleFor(x => x.Date)
-            .NotEmpty().WithMessage("Date is required.");
+        RuleFor(x => x.Date).NotEmpty().WithMessage("Date is required.");
     }
 }

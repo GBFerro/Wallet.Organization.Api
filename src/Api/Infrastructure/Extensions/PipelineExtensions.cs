@@ -4,9 +4,14 @@ namespace Wallet.Organization.Api.Infrastructure.Extensions;
 
 public static class PipelineExtensions
 {
-    public static IServiceCollection AddPipelineBehaviors(this IServiceCollection services)
+    public static IServiceCollection AddPipelineBehaviors(
+        this IServiceCollection services
+    )
     {
-        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+        services.AddTransient(
+            typeof(IPipelineBehavior<,>),
+            typeof(ValidationBehavior<,>)
+        );
         return services;
     }
 }

@@ -12,20 +12,18 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
         {
             migrationBuilder.DropForeignKey(
                 name: "FK_Transactions_User_UserId",
-                table: "Transactions");
+                table: "Transactions"
+            );
 
-            migrationBuilder.DropPrimaryKey(
-                name: "PK_User",
-                table: "User");
+            migrationBuilder.DropPrimaryKey(name: "PK_User", table: "User");
 
-            migrationBuilder.RenameTable(
-                name: "User",
-                newName: "Users");
+            migrationBuilder.RenameTable(name: "User", newName: "Users");
 
             migrationBuilder.AddPrimaryKey(
                 name: "PK_Users",
                 table: "Users",
-                column: "Id");
+                column: "Id"
+            );
 
             migrationBuilder.AddForeignKey(
                 name: "FK_Transactions_Users_UserId",
@@ -33,7 +31,8 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
                 column: "UserId",
                 principalTable: "Users",
                 principalColumn: "Id",
-                onDelete: ReferentialAction.Cascade);
+                onDelete: ReferentialAction.Cascade
+            );
         }
 
         /// <inheritdoc />
@@ -41,20 +40,18 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
         {
             migrationBuilder.DropForeignKey(
                 name: "FK_Transactions_Users_UserId",
-                table: "Transactions");
+                table: "Transactions"
+            );
 
-            migrationBuilder.DropPrimaryKey(
-                name: "PK_Users",
-                table: "Users");
+            migrationBuilder.DropPrimaryKey(name: "PK_Users", table: "Users");
 
-            migrationBuilder.RenameTable(
-                name: "Users",
-                newName: "User");
+            migrationBuilder.RenameTable(name: "Users", newName: "User");
 
             migrationBuilder.AddPrimaryKey(
                 name: "PK_User",
                 table: "User",
-                column: "Id");
+                column: "Id"
+            );
 
             migrationBuilder.AddForeignKey(
                 name: "FK_Transactions_User_UserId",
@@ -62,7 +59,8 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
                 column: "UserId",
                 principalTable: "User",
                 principalColumn: "Id",
-                onDelete: ReferentialAction.Cascade);
+                onDelete: ReferentialAction.Cascade
+            );
         }
     }
 }

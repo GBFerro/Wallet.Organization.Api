@@ -21,17 +21,20 @@ public class Result<T>
         Warnings = warnings ?? [];
     }
 
-    public static Result<T> Success(T data, List<Warning> warnings = null)
-        => new(data, warnings);
+    public static Result<T> Success(T data, List<Warning> warnings = null) =>
+        new(data, warnings);
 
-    public static Result<T> Failure(List<Error> errors, List<Warning> warnings = null)
-        => new(errors, warnings);
+    public static Result<T> Failure(
+        List<Error> errors,
+        List<Warning> warnings = null
+    ) => new(errors, warnings);
 
-    public static Result<T> Failure(Error error)
-        => new([error]);
+    public static Result<T> Failure(Error error) => new([error]);
 
     public static implicit operator Result<T>(T data) => Success(data);
+
     public static implicit operator Result<T>(Error error) => Failure(error);
+
     public static implicit operator Result<T>(List<Error> errors) => Failure(errors);
 }
 
@@ -48,9 +51,13 @@ public class Result
     }
 
     public static Result Success(List<Warning> warnings = null) => new(null, warnings);
-    public static Result Failure(List<Error> errors, List<Warning> warnings = null) => new(errors, warnings);
+
+    public static Result Failure(List<Error> errors, List<Warning> warnings = null) =>
+        new(errors, warnings);
+
     public static Result Failure(Error error) => new([error]);
 
     public static implicit operator Result(Error error) => Failure(error);
+
     public static implicit operator Result(List<Error> errors) => Failure(errors);
 }

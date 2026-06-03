@@ -2,8 +2,8 @@ using Wallet.Organization.Api.Infrastructure.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services
-    .AddApiCors()
+builder
+    .Services.AddApiCors()
     .AddErrorCatalog()
     .AddHttpContextAccessor()
     .AddSwaggerDocumentation()

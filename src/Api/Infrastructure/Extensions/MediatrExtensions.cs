@@ -5,7 +5,9 @@ namespace Wallet.Organization.Api.Infrastructure.Extensions;
 
 public static class MediatRExtensions
 {
-    public static IServiceCollection AddMediatRHandlers(this IServiceCollection services)
+    public static IServiceCollection AddMediatRHandlers(
+        this IServiceCollection services
+    )
     {
         services.AddMediatR(cfg =>
         {

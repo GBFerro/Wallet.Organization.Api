@@ -19,8 +19,10 @@ public static class ErrorCatalog
     public const string AuthUnauthorized = "error.auth.unauthorized";
     public const string AuthForbidden = "error.auth.forbidden";
     public const string AuthUserNotRegistered = "error.auth.user-not-registered";
+    public const string AuthUserNotFound = "error.auth.user-not-found";
     public const string AuthInvalidCredentials = "error.auth.invalid-credentials";
     public const string AuthEmailAlreadyExists = "error.auth.email-already-exists";
+    public const string AuthInvalidRefreshToken = "error.auth.invalid-refresh-token";
 
     public const string TransactionsNotFound = "error.transactions.not-found";
     public const string TransactionNotFound = "error.transaction.not-found";

@@ -3,7 +3,7 @@ version: "3.8"
 services:
   # Sua aplicação
   app:
-    image: Wallet.Organization.Api/20260201.1:latest
+    image: Wallet.Organization.Api/20260209.1:latest
     container_name: minha-app
     ports:
       - "5000:80"

@@ -5,6 +5,5 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace Wallet.Organization.Domain.Command.v1.SignIn;
-public class SignInValidator
-{
-}
+
+public class SignInValidator { }

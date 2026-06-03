@@ -10,5 +10,5 @@ public enum PaymentMethodEnum
     Cash,
     CreditCard,
     DebitCard,
-    Other
+    Other,
 }

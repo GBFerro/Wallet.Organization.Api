@@ -6,12 +6,13 @@ public static class CorsExtensions
     {
         services.AddCors(options =>
         {
-            options.AddPolicy("Origins", cors =>
-            {
-                cors.AllowAnyOrigin()
-                    .AllowAnyHeader()
-                    .AllowAnyMethod();
-            });
+            options.AddPolicy(
+                "Origins",
+                cors =>
+                {
+                    cors.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod();
+                }
+            );
         });
 
         return services;

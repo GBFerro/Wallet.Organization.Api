@@ -16,7 +16,8 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
                 type: "text",
                 nullable: false,
                 oldClrType: typeof(byte[]),
-                oldType: "bytea");
+                oldType: "bytea"
+            );
         }
 
         /// <inheritdoc />
@@ -28,7 +29,8 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
                 type: "bytea",
                 nullable: false,
                 oldClrType: typeof(string),
-                oldType: "text");
+                oldType: "text"
+            );
         }
     }
 }

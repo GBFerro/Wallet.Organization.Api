@@ -9,9 +9,7 @@ public class ResultActionAttribute : ActionFilterAttribute
 {
     private readonly IErrorMessageProvider _errorMessageProvider;
 
-    public ResultActionAttribute(
-        IErrorMessageProvider errorMessageProvider
-    )
+    public ResultActionAttribute(IErrorMessageProvider errorMessageProvider)
     {
         _errorMessageProvider = errorMessageProvider;
     }
@@ -20,9 +18,14 @@ public class ResultActionAttribute : ActionFilterAttribute
     {
         if (context.Exception != null)
         {
-            var error = Error.InternalServerError(_errorMessageProvider.GetMessage(context.Exception.Message));
+            var error = Error.InternalServerError(
+                _errorMessageProvider.GetMessage(context.Exception.Message)
+            );
             var failureResult = Result<object>.Failure(error);
-            context.Result = new ObjectResult(failureResult) { StatusCode = (int)error.Code };
+            context.Result = new ObjectResult(failureResult)
+            {
+                StatusCode = (int)error.Code,
+            };
             context.ExceptionHandled = true;
             return;
         }

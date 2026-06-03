@@ -1,4 +1,5 @@
 namespace Wallet.Organization.Domain.Command.v1.SignIn;
+
 public class SignInResponse
 {
     public string AccessToken { get; set; }

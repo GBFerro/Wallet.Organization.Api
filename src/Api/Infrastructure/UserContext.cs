@@ -10,18 +10,13 @@ public sealed class UserContext : IUserContext
         _httpContextAccessor = httpContextAccessor;
     }
 
-    private ClaimsPrincipal? User =>
-        _httpContextAccessor.HttpContext?.User;
+    private ClaimsPrincipal? User => _httpContextAccessor.HttpContext?.User;
 
-    public Guid? UserId =>
-        Guid.Parse(User?.FindFirstValue(ClaimTypes.NameIdentifier));
+    public Guid? UserId => Guid.Parse(User?.FindFirstValue(ClaimTypes.NameIdentifier));
 
-    public string? Email =>
-        User?.FindFirstValue(ClaimTypes.Email);
+    public string? Email => User?.FindFirstValue(ClaimTypes.Email);
 
-    public string Username =>
-        User?.FindFirstValue(ClaimTypes.Name);
+    public string Username => User?.FindFirstValue(ClaimTypes.Name);
 
-    public Guid? SessionId =>
-        Guid.Parse(User?.FindFirstValue("sessionId"));
+    public Guid? SessionId => Guid.Parse(User?.FindFirstValue("sessionId"));
 }

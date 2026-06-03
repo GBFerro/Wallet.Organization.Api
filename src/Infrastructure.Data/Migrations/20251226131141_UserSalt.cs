@@ -15,15 +15,14 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
                 table: "Users",
                 type: "bytea",
                 nullable: false,
-                defaultValue: new byte[0]);
+                defaultValue: new byte[0]
+            );
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "Salt",
-                table: "Users");
+            migrationBuilder.DropColumn(name: "Salt", table: "Users");
         }
     }
 }

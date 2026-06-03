@@ -6,7 +6,5 @@ using System.Threading.Tasks;
 
 namespace Wallet.Organization.Domain.Mapper.v1
 {
-    public class Sample
-    {
-    }
+    public class Sample { }
 }

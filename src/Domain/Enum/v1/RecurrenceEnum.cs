@@ -11,5 +11,5 @@ public enum RecurrenceEnum
     Weekly,
     Monthly,
     Yearly,
-    Custom
+    Custom,
 }
