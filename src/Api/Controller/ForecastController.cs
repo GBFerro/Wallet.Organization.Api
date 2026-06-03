@@ -1,7 +1,7 @@
+using System.Net;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Net;
 using Wallet.Organization.Api.Infrastructure;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 using Wallet.Organization.Domain.Command.v1.ForecastEngine;
@@ -17,14 +17,11 @@ public class ForecastController : BaseController
     public ForecastController(
         IMediator mediator,
         IErrorMessageProvider errorMessageProvider
-    ) : base(mediator, errorMessageProvider)
-    { }
+    )
+        : base(mediator, errorMessageProvider) { }
 
     [HttpGet]
-    [ProducesResponseType(
-        typeof(ForecastResponse),
-        (int)HttpStatusCode.OK
-    )]
+    [ProducesResponseType(typeof(ForecastResponse), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetForecast([FromQuery] ForecastCommand input)
     {
         return await SendResultAsync(input, HttpStatusCode.OK);

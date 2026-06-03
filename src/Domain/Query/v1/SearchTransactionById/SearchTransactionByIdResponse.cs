@@ -2,6 +2,7 @@ using Wallet.Organization.Domain.Entities.v1;
 using Wallet.Organization.Domain.Enum.v1;
 
 namespace Wallet.Organization.Domain.Query.v1.SearchTransactionById;
+
 public class SearchTransactionByIdResponse
 {
     public static implicit operator SearchTransactionByIdResponse(Transaction entity)
@@ -29,12 +30,11 @@ public class SearchTransactionByIdResponse
                 {
                     Id = entity.Payment.BankInfo.Id,
                     Name = entity.Payment.BankInfo.Name,
-                    Card = entity.Payment.BankInfo.Card
-                }
-            }
+                    Card = entity.Payment.BankInfo.Card,
+                },
+            },
         };
     }
-
 
     public Guid Id { get; set; }
 

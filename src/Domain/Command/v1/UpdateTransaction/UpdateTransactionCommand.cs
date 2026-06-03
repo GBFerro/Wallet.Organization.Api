@@ -4,7 +4,8 @@ using static Wallet.Organization.Domain.Command.v1.CreateTransaction.CreateTrans
 
 namespace Wallet.Organization.Domain.Command.v1.UpdateTransaction;
 
-public sealed partial class UpdateTransactionCommand : IResultRequest<UpdateTransactionResponse>
+public sealed partial class UpdateTransactionCommand
+    : IResultRequest<UpdateTransactionResponse>
 {
     public Guid Id { get; set; }
 
@@ -15,6 +16,7 @@ public sealed partial class UpdateTransactionCommand : IResultRequest<UpdateTran
     public DateOnly Date { get; set; }
 
     public required PaymentCommand Payment { get; set; }
+
     public sealed class PaymentCommand
     {
         public decimal Amount { get; set; }
@@ -25,6 +27,7 @@ public sealed partial class UpdateTransactionCommand : IResultRequest<UpdateTran
 
         public required BankCommand BankInfo { get; set; }
     }
+
     public sealed class BankInfoCommand
     {
         public required string Name { get; set; }

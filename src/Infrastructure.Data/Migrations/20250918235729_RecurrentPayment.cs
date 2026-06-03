@@ -15,25 +15,23 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
                 table: "Payments",
                 type: "integer",
                 nullable: false,
-                defaultValue: 0);
+                defaultValue: 0
+            );
 
             migrationBuilder.AddColumn<int>(
                 name: "Installment",
                 table: "Payments",
                 type: "integer",
-                nullable: true);
+                nullable: true
+            );
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "Frequency",
-                table: "Payments");
+            migrationBuilder.DropColumn(name: "Frequency", table: "Payments");
 
-            migrationBuilder.DropColumn(
-                name: "Installment",
-                table: "Payments");
+            migrationBuilder.DropColumn(name: "Installment", table: "Payments");
         }
     }
 }

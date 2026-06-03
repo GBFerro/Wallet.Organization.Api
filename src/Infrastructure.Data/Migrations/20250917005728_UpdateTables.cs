@@ -18,12 +18,13 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     Type = table.Column<string>(type: "text", nullable: false),
                     Description = table.Column<string>(type: "text", nullable: true),
-                    Date = table.Column<DateOnly>(type: "date", nullable: false)
+                    Date = table.Column<DateOnly>(type: "date", nullable: false),
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Transactions", x => x.Id);
-                });
+                }
+            );
 
             migrationBuilder.CreateTable(
                 name: "Payments",
@@ -32,8 +33,12 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     TransactionId = table.Column<Guid>(type: "uuid", nullable: false),
                     Amount = table.Column<decimal>(type: "numeric", nullable: false),
-                    Currency = table.Column<string>(type: "text", nullable: true, defaultValue: "BRL"),
-                    Method = table.Column<string>(type: "text", nullable: false)
+                    Currency = table.Column<string>(
+                        type: "text",
+                        nullable: true,
+                        defaultValue: "BRL"
+                    ),
+                    Method = table.Column<string>(type: "text", nullable: false),
                 },
                 constraints: table =>
                 {
@@ -43,8 +48,10 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
                         column: x => x.TransactionId,
                         principalTable: "Transactions",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
+                        onDelete: ReferentialAction.Cascade
+                    );
+                }
+            );
 
             migrationBuilder.CreateTable(
                 name: "Banks",
@@ -53,7 +60,7 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     PaymentId = table.Column<Guid>(type: "uuid", nullable: false),
                     Name = table.Column<string>(type: "text", nullable: true),
-                    Card = table.Column<string>(type: "text", nullable: false)
+                    Card = table.Column<string>(type: "text", nullable: false),
                 },
                 constraints: table =>
                 {
@@ -63,33 +70,34 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
                         column: x => x.PaymentId,
                         principalTable: "Payments",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
+                        onDelete: ReferentialAction.Cascade
+                    );
+                }
+            );
 
             migrationBuilder.CreateIndex(
                 name: "IX_Banks_PaymentId",
                 table: "Banks",
                 column: "PaymentId",
-                unique: true);
+                unique: true
+            );
 
             migrationBuilder.CreateIndex(
                 name: "IX_Payments_TransactionId",
                 table: "Payments",
                 column: "TransactionId",
-                unique: true);
+                unique: true
+            );
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "Banks");
+            migrationBuilder.DropTable(name: "Banks");
 
-            migrationBuilder.DropTable(
-                name: "Payments");
+            migrationBuilder.DropTable(name: "Payments");
 
-            migrationBuilder.DropTable(
-                name: "Transactions");
+            migrationBuilder.DropTable(name: "Transactions");
         }
     }
 }

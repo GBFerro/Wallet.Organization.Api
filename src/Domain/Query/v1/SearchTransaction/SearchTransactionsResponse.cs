@@ -30,12 +30,11 @@ public sealed partial record SearchTransactionsResponse
                 {
                     Id = entity.Payment.BankInfo.Id,
                     Name = entity.Payment.BankInfo.Name,
-                    Card = entity.Payment.BankInfo.Card
-                }
-            }
+                    Card = entity.Payment.BankInfo.Card,
+                },
+            },
         };
     }
-
 
     public Guid Id { get; set; }
 

@@ -7,21 +7,22 @@ using Wallet.Organization.Domain.RequestDTO.v1.Data;
 using Wallet.Organization.Infrastructure.Data.Shared;
 
 namespace Wallet.Organization.Infrastructure.Data.Postgres;
+
 public class TransactionDataSource : DataSourceBase, ITransactionDataSource
 {
     private readonly AppDbContext _context;
     private readonly IUserContext _userContext;
 
-    public TransactionDataSource(
-        AppDbContext appContext,
-        IUserContext userContext
-    ) : base()
+    public TransactionDataSource(AppDbContext appContext, IUserContext userContext)
+        : base()
     {
         _context = appContext;
         _userContext = userContext;
     }
 
-    public async Task<Transaction> CreateTransactionAsync(Transaction transactionCommand)
+    public async Task<Transaction> CreateTransactionAsync(
+        Transaction transactionCommand
+    )
     {
         return await ExecuteAsync(async () =>
         {
@@ -34,12 +35,14 @@ public class TransactionDataSource : DataSourceBase, ITransactionDataSource
         });
     }
 
-    public async Task<IEnumerable<Transaction>> SearchTransactionsAsync(TransactionFilters filters)
+    public async Task<IEnumerable<Transaction>> SearchTransactionsAsync(
+        TransactionFilters filters
+    )
     {
         return await ExecuteAsync(async () =>
         {
-            var query = _context.Transactions
-                .Include(t => t.Payment.BankInfo)
+            var query = _context
+                .Transactions.Include(t => t.Payment.BankInfo)
                 .AsNoTracking()
                 .AsQueryable();
 
@@ -53,7 +56,6 @@ public class TransactionDataSource : DataSourceBase, ITransactionDataSource
                 query = query.Where(t => t.Payment.Method == filters.PaymentType);
             }
 
-
             var list = await query.ToListAsync();
 
             return list;
@@ -64,8 +66,8 @@ public class TransactionDataSource : DataSourceBase, ITransactionDataSource
     {
         return await ExecuteAsync(async () =>
         {
-            var entry = await _context.Transactions
-                .Include(t => t.Payment.BankInfo)
+            var entry = await _context
+                .Transactions.Include(t => t.Payment.BankInfo)
                 .AsNoTracking()
                 .ToListAsync();
 
@@ -82,8 +84,8 @@ public class TransactionDataSource : DataSourceBase, ITransactionDataSource
     {
         return await ExecuteAsync(async () =>
         {
-            var transaction = await _context.Transactions
-                .Include(t => t.Payment.BankInfo)
+            var transaction = await _context
+                .Transactions.Include(t => t.Payment.BankInfo)
                 .SingleOrDefaultAsync(t => t.Id.Equals(id));
 
             return transaction;
@@ -92,21 +94,25 @@ public class TransactionDataSource : DataSourceBase, ITransactionDataSource
 
     public async Task<bool> DeleteTransactionAsync(Guid id)
     {
-        await ExecuteAsync(() => _context.Transactions
-            .Where(t => t.Id.Equals(id))
-            .Include(t => t.Payment.BankInfo)
-            .ExecuteDeleteAsync()
+        await ExecuteAsync(() =>
+            _context
+                .Transactions.Where(t => t.Id.Equals(id))
+                .Include(t => t.Payment.BankInfo)
+                .ExecuteDeleteAsync()
         );
 
         return true;
     }
 
-    public async Task<bool> UpdateTransactionAsync(Guid id, Transaction transactionCommand)
+    public async Task<bool> UpdateTransactionAsync(
+        Guid id,
+        Transaction transactionCommand
+    )
     {
         return await ExecuteAsync(async () =>
         {
-            var entry = await _context.Transactions
-                .Include(t => t.Payment.BankInfo)
+            var entry = await _context
+                .Transactions.Include(t => t.Payment.BankInfo)
                 .FirstOrDefaultAsync(t => t.Id == id);
 
             if (entry is null)

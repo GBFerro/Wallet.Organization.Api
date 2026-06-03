@@ -4,8 +4,7 @@ using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 
 namespace Wallet.Organization.Api.Infrastructure;
 
-public sealed class AuthorizationResultHandler
-    : IAuthorizationMiddlewareResultHandler
+public sealed class AuthorizationResultHandler : IAuthorizationMiddlewareResultHandler
 {
     private readonly AuthorizationMiddlewareResultHandler _defaultHandler = new();
 
@@ -13,7 +12,8 @@ public sealed class AuthorizationResultHandler
         RequestDelegate next,
         HttpContext context,
         AuthorizationPolicy policy,
-        PolicyAuthorizationResult authorizeResult)
+        PolicyAuthorizationResult authorizeResult
+    )
     {
         var errorCatalog = new ErrorMessageProvider("catalog.pt-br.json");
         if (authorizeResult.Forbidden)
@@ -21,7 +21,11 @@ public sealed class AuthorizationResultHandler
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
             context.Response.ContentType = "application/json";
 
-            await context.Response.WriteAsJsonAsync(Result.Failure(Error.Forbidden(errorCatalog.GetMessage(ErrorCatalog.AuthForbidden))));
+            await context.Response.WriteAsJsonAsync(
+                Result.Failure(
+                    Error.Forbidden(errorCatalog.GetMessage(ErrorCatalog.AuthForbidden))
+                )
+            );
 
             return;
         }

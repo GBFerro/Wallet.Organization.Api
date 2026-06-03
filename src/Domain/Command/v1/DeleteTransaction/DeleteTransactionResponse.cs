@@ -1,4 +1,5 @@
 namespace Wallet.Organization.Domain.Command.v1.DeleteTransaction;
+
 public class DeleteTransactionResponse
 {
     public bool Deleted { get; set; }

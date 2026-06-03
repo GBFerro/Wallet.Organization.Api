@@ -7,9 +7,9 @@ public static class ErrorCatalogExtensions
 {
     public static IServiceCollection AddErrorCatalog(this IServiceCollection services)
     {
-        services.AddSingleton<IErrorMessageProvider>(
-            _ => new ErrorMessageProvider("catalog.pt-br.json")
-        );
+        services.AddSingleton<IErrorMessageProvider>(_ => new ErrorMessageProvider(
+            "catalog.pt-br.json"
+        ));
 
         return services;
     }

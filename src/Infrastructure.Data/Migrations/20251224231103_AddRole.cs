@@ -15,26 +15,24 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
                 table: "User",
                 type: "integer",
                 nullable: false,
-                defaultValue: 0);
+                defaultValue: 0
+            );
 
             migrationBuilder.AddColumn<string>(
                 name: "Username",
                 table: "User",
                 type: "text",
                 nullable: false,
-                defaultValue: "");
+                defaultValue: ""
+            );
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "Role",
-                table: "User");
+            migrationBuilder.DropColumn(name: "Role", table: "User");
 
-            migrationBuilder.DropColumn(
-                name: "Username",
-                table: "User");
+            migrationBuilder.DropColumn(name: "Username", table: "User");
         }
     }
 }

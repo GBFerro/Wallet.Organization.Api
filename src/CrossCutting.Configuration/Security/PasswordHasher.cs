@@ -20,8 +20,8 @@ public class PasswordHasher : IPasswordHasher
         return HashCode(password, salt);
     }
 
-    private static byte[] GenerateSalt(int keySize)
-        => RandomNumberGenerator.GetBytes(keySize);
+    private static byte[] GenerateSalt(int keySize) =>
+        RandomNumberGenerator.GetBytes(keySize);
 
     public bool VerifyPassword(string password, string passwordHashed, byte[] salt)
     {

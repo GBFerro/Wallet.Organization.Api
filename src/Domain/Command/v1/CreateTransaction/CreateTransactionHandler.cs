@@ -6,13 +6,12 @@ using Wallet.Organization.Domain.Interfaces.v1.ResultMediatr;
 
 namespace Wallet.Organization.Domain.Command.v1.CreateTransaction;
 
-public class CreateTransactionHandler : IResultHandler<CreateTransactionCommand, CreateTransactionResponse>
+public class CreateTransactionHandler
+    : IResultHandler<CreateTransactionCommand, CreateTransactionResponse>
 {
     private readonly ITransactionDataSource _postgresDataSource;
 
-    public CreateTransactionHandler(
-        ITransactionDataSource postgresDataSource
-    )
+    public CreateTransactionHandler(ITransactionDataSource postgresDataSource)
     {
         _postgresDataSource = postgresDataSource;
     }
@@ -22,14 +21,23 @@ public class CreateTransactionHandler : IResultHandler<CreateTransactionCommand,
         CancellationToken cancellationToken
     )
     {
-        var transaction = await _postgresDataSource.CreateTransactionAsync(MapTransaction(request));
+        var transaction = await _postgresDataSource.CreateTransactionAsync(
+            MapTransaction(request)
+        );
 
         if (transaction is null)
         {
-            return Result<CreateTransactionResponse>.Failure(Error.Custom(HttpStatusCode.UnprocessableEntity, ErrorCatalog.UnprocessableEntity));
+            return Result<CreateTransactionResponse>.Failure(
+                Error.Custom(
+                    HttpStatusCode.UnprocessableEntity,
+                    ErrorCatalog.UnprocessableEntity
+                )
+            );
         }
 
-        return Result<CreateTransactionResponse>.Success((CreateTransactionResponse)transaction);
+        return Result<CreateTransactionResponse>.Success(
+            (CreateTransactionResponse)transaction
+        );
     }
 
     private Transaction MapTransaction(CreateTransactionCommand request) =>
@@ -45,11 +53,13 @@ public class CreateTransactionHandler : IResultHandler<CreateTransactionCommand,
                 Installment = request.Payment.Installment,
                 Currency = request.Payment.Currency,
                 Method = request.Payment.Method,
-                BankInfo = request.Payment.BankInfo is not null ? new()
-                {
-                    Name = request.Payment.BankInfo.Name,
-                    Card = request.Payment.BankInfo.Card
-                } : null
-            }
+                BankInfo = request.Payment.BankInfo is not null
+                    ? new()
+                    {
+                        Name = request.Payment.BankInfo.Name,
+                        Card = request.Payment.BankInfo.Card,
+                    }
+                    : null,
+            },
         };
 }

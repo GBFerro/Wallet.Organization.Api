@@ -1,6 +1,6 @@
+using System.Net;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using System.Net;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 
@@ -9,7 +9,6 @@ namespace Wallet.Organization.Api.Infrastructure;
 [ApiController]
 public class BaseController : ControllerBase
 {
-
     private readonly IMediator _mediator;
     private readonly IErrorMessageProvider _errorMessageProvider;
 
@@ -26,7 +25,10 @@ public class BaseController : ControllerBase
     /// Sends a query/command through MediatR and returns the result directly
     /// The ResultActionFilter will automatically wrap it in Result pattern
     /// </summary>
-    protected async Task<IActionResult> SendAsync<T>(IRequest<T> request, HttpStatusCode statusCode)
+    protected async Task<IActionResult> SendAsync<T>(
+        IRequest<T> request,
+        HttpStatusCode statusCode
+    )
     {
         return StatusCode((int)statusCode, await _mediator.Send(request));
     }
@@ -43,15 +45,30 @@ public class BaseController : ControllerBase
     /// <summary>
     /// For operations that return Result<T>, this unwraps and handles errors automatically
     /// </summary>
-    protected async Task<IActionResult> SendResultAsync<T>(IRequest<Result<T>> request, HttpStatusCode statusCode)
+    protected async Task<IActionResult> SendResultAsync<T>(
+        IRequest<Result<T>> request,
+        HttpStatusCode statusCode
+    )
     {
         var result = await _mediator.Send(request);
 
-        result.Warnings = [.. result.Warnings.Select(warning => new Warning(warning.Code, _errorMessageProvider.GetMessage(warning.Message)))];
+        result.Warnings =
+        [
+            .. result.Warnings.Select(warning => new Warning(
+                warning.Code,
+                _errorMessageProvider.GetMessage(warning.Message)
+            )),
+        ];
         if (!result.IsSuccess)
         {
             var firstError = result.Errors.FirstOrDefault();
-            result.Errors = [.. result.Errors.Select(error => new Error(error.Code, _errorMessageProvider.GetMessage(error.Message)))];
+            result.Errors =
+            [
+                .. result.Errors.Select(error => new Error(
+                    error.Code,
+                    _errorMessageProvider.GetMessage(error.Message)
+                )),
+            ];
             return StatusCode((int)firstError.Code, result);
         }
 

@@ -9,5 +9,5 @@ public enum TransactionEnum
     Income,
     Expense,
     Investment,
-    Other
+    Other,
 }

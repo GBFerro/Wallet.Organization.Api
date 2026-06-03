@@ -4,7 +4,10 @@ namespace Wallet.Organization.Api.Infrastructure.Extensions;
 
 public static class AppSettingsExtensions
 {
-    public static IServiceCollection AddAppSettings(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddAppSettings(
+        this IServiceCollection services,
+        IConfiguration configuration
+    )
     {
         var appSettings = configuration.Get<AppSettings>();
         services.AddSingleton(appSettings);

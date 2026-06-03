@@ -10,8 +10,9 @@ public class ErrorMessageProvider : IErrorMessageProvider
     public ErrorMessageProvider(string filePath)
     {
         var json = File.ReadAllText(filePath);
-        _messages = JsonSerializer.Deserialize<Dictionary<string, string>>(json)
-                    ?? new Dictionary<string, string>();
+        _messages =
+            JsonSerializer.Deserialize<Dictionary<string, string>>(json)
+            ?? new Dictionary<string, string>();
     }
 
     public string GetMessage(string errorCode)
