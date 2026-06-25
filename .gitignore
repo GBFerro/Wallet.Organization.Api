@@ -361,3 +361,17 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# ============================================================
+# Kimchi (AI coding agent harness)
+# ============================================================
+# Commit: .kimchi/config.json, .kimchi/agents/*.md, .kimchi/skills/**, .kimchi/ferments/**, AGENTS.md, CLAUDE.md
+# Ignore: personal/local overrides + transient session state
+.kimchi/sessions/
+.kimchi/agents/*.local.md
+.kimchi/*.local.json
+AGENTS.local.md
+CLAUDE.local.md
+# Per-directory overrides (kimchi walks up the tree from cwd)
+**/AGENTS.local.md
+**/CLAUDE.local.md
