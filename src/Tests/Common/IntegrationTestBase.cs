@@ -39,8 +39,8 @@ public abstract class IntegrationTestBase : IAsyncLifetime
         }
 
         Factory = new ApiFactory(Postgres.ConnectionString!);
-        _ = Factory.CreateClient();
         await Factory.InitializeDatabaseAsync();
+        _ = Factory.CreateClient();
         await TruncateAsync();
     }
 
@@ -76,7 +76,7 @@ public abstract class IntegrationTestBase : IAsyncLifetime
         await conn.OpenAsync();
         await using var cmd = conn.CreateCommand();
         cmd.CommandText =
-            $"TRUNCATE {string.Join(", ", TruncateTables)} RESTART IDENTITY CASCADE;";
+            $"TRUNCATE {string.Join(", ", TruncateTables.Select(t => $"\"{t}\""))} RESTART IDENTITY CASCADE;";
         await cmd.ExecuteNonQueryAsync();
     }
 }
