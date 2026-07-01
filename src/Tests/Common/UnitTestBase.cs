@@ -1,9 +1,3 @@
-// Marker for tests that target Program via WebApplicationFactory<Program>.
-// Program in src/Api is internal; this partial declaration exposes it to the test assembly.
-namespace Wallet.Organization.Tests.Common;
-
-public partial class Program;
-
 /// <summary>
 ///     Base class for pure unit tests. No I/O, no DB, no HTTP.
 ///     Convention reminder (per AGENTS.md):
