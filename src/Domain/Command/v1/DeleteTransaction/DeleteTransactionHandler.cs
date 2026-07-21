@@ -18,7 +18,7 @@ public class DeleteTransactionHandler(
         var deleted = await transactionDataSource.DeleteTransactionAsync(request.Id);
 
         return Result<DeleteTransactionResponse>.Success(
-            (DeleteTransactionResponse)deleted
+            DeleteTransactionResponse.FromEntity(deleted)
         );
     }
 }

@@ -1,4 +1,4 @@
-using Wallet.Organization.Domain.Interfaces.v1.Postgres;
+using Wallet.Organization.Domain.Interfaces.v1.DataSource;
 using Wallet.Organization.Infrastructure.Data.Postgres;
 
 namespace Wallet.Organization.Api.Infrastructure.Extensions;

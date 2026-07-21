@@ -29,11 +29,11 @@ public class CreateTransactionHandler(ITransactionDataSource transactionDataSour
         }
 
         return Result<CreateTransactionResponse>.Success(
-            (CreateTransactionResponse)transaction
+            CreateTransactionResponse.FromEntity(transaction)
         );
     }
 
-    private Transaction MapTransaction(CreateTransactionCommand request) =>
+    private static Transaction MapTransaction(CreateTransactionCommand request) =>
         new()
         {
             Description = request.Description,

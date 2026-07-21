@@ -4,7 +4,7 @@ using Moq;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Command.v1.RefreshToken;
 using Wallet.Organization.Domain.Interfaces.v1.Context;
-using Wallet.Organization.Domain.Interfaces.v1.Postgres;
+using Wallet.Organization.Domain.Interfaces.v1.DataSource;
 using Wallet.Organization.Domain.Interfaces.v1.Security;
 
 namespace Wallet.Organization.Tests.Unit.Domain.Command.v1.RefreshToken;

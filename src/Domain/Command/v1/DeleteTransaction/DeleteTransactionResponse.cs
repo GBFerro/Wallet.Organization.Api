@@ -4,7 +4,7 @@ public class DeleteTransactionResponse
 {
     public bool Deleted { get; set; }
 
-    public static implicit operator DeleteTransactionResponse(bool deleted)
+    public static DeleteTransactionResponse FromEntity(bool deleted)
     {
         return new DeleteTransactionResponse() { Deleted = deleted };
     }
