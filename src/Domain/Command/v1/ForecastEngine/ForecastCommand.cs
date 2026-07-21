@@ -5,5 +5,5 @@ namespace Wallet.Organization.Domain.Command.v1.ForecastEngine;
 
 public class ForecastCommand : IResultRequest<ForecastResponse>
 {
-    public PeriodEnum Period { get; set; }
+    public Period Period { get; set; }
 }

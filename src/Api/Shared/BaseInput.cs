@@ -1,7 +1,7 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Wallet.Organization.Domain.Shared.v1;
+namespace Wallet.Organization.Api.Shared;
 
 public class BaseInput<T, TResponse> : IRequest<TResponse>
     where T : class
@@ -11,5 +11,5 @@ public class BaseInput<T, TResponse> : IRequest<TResponse>
     public Guid Id { get; set; }
 
     [FromBody]
-    public T Body { get; set; }
+    public T? Body { get; set; }
 }

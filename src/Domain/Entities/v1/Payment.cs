@@ -12,13 +12,13 @@ public class Payment
 
     public decimal Amount { get; set; }
 
-    public RecurrenceEnum Frequency { get; set; }
+    public RecurrenceType Frequency { get; set; }
 
     public int? Installment { get; set; }
 
     public string Currency { get; set; }
 
-    public PaymentMethodEnum Method { get; set; }
+    public PaymentMethodType Method { get; set; }
 
     public Bank? BankInfo { get; set; }
 

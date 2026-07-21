@@ -108,7 +108,7 @@ public sealed class DeleteTransactionTests : IntegrationTestBase
         var transactionId = await SeedTransactionAsync(
             otherId,
             "Foreign row",
-            type: TransactionEnum.Income
+            type: TransactionType.Income
         );
 
         var client = CreateAuthenticatedClient(callerId);
@@ -180,7 +180,7 @@ public sealed class DeleteTransactionTests : IntegrationTestBase
     private async Task<Guid> SeedTransactionAsync(
         Guid userId,
         string description,
-        TransactionEnum type = TransactionEnum.Expense
+        TransactionType type = TransactionType.Expense
     )
     {
         using var seedScope = NewScope();
@@ -197,12 +197,12 @@ public sealed class DeleteTransactionTests : IntegrationTestBase
                 {
                     Amount = 100m,
                     Currency = "BRL",
-                    Frequency = RecurrenceEnum.OneTime,
-                    Method = PaymentMethodEnum.Pix,
+                    Frequency = RecurrenceType.OneTime,
+                    Method = PaymentMethodType.Pix,
                     BankInfo = new Bank
                     {
                         Name = "Seed Bank",
-                        Card = CardEnum.Physical,
+                        Card = CardType.Physical,
                     },
                 };
             }

@@ -34,7 +34,7 @@ public sealed class SearchTransactionByIdTests : IntegrationTestBase
         var transactionId = await SeedTransactionAsync(
             userId,
             description: "Lookup row",
-            type: TransactionEnum.Income,
+            type: TransactionType.Income,
             amount: 333m
         );
 
@@ -54,7 +54,7 @@ public sealed class SearchTransactionByIdTests : IntegrationTestBase
 
         body.Data!.Id.Should().Be(transactionId);
         body.Data.Description.Should().Be("Lookup row");
-        body.Data.Type.Should().Be(TransactionEnum.Income);
+        body.Data.Type.Should().Be(TransactionType.Income);
     }
 
     [SkippableFact]
@@ -99,7 +99,7 @@ public sealed class SearchTransactionByIdTests : IntegrationTestBase
         var transactionId = await SeedTransactionAsync(
             otherId,
             "Foreign row",
-            type: TransactionEnum.Expense
+            type: TransactionType.Expense
         );
 
         var client = CreateAuthenticatedClient(callerId);
@@ -132,7 +132,7 @@ public sealed class SearchTransactionByIdTests : IntegrationTestBase
         var transactionId = await SeedTransactionAsync(
             userId,
             "Protected row",
-            type: TransactionEnum.Expense
+            type: TransactionType.Expense
         );
 
         var client = CreateClient();
@@ -156,7 +156,7 @@ public sealed class SearchTransactionByIdTests : IntegrationTestBase
     private async Task<Guid> SeedTransactionAsync(
         Guid userId,
         string description,
-        TransactionEnum type,
+        TransactionType type,
         decimal amount = 100m
     )
     {
@@ -174,12 +174,12 @@ public sealed class SearchTransactionByIdTests : IntegrationTestBase
                 {
                     Amount = amount,
                     Currency = "BRL",
-                    Frequency = RecurrenceEnum.OneTime,
-                    Method = PaymentMethodEnum.Pix,
+                    Frequency = RecurrenceType.OneTime,
+                    Method = PaymentMethodType.Pix,
                     BankInfo = new Bank
                     {
                         Name = "Seed Bank",
-                        Card = CardEnum.Physical,
+                        Card = CardType.Physical,
                     },
                 };
             }
@@ -206,7 +206,7 @@ public sealed class SearchTransactionByIdTests : IntegrationTestBase
     {
         public Guid Id { get; set; }
         public string Description { get; set; } = string.Empty;
-        public TransactionEnum Type { get; set; }
+        public TransactionType Type { get; set; }
         public DateOnly Date { get; set; }
     }
 

@@ -3,7 +3,7 @@
 namespace Wallet.Organization.Domain.Enum.v1;
 
 [JsonConverter(typeof(JsonStringEnumConverter))]
-public enum PeriodEnum
+public enum Period
 {
     None = -1,
     ThisYear,

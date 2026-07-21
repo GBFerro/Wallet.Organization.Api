@@ -42,16 +42,16 @@ public class TransactionDataSource : DataSourceBase, ITransactionDataSource
         return await ExecuteAsync(async () =>
         {
             var query = _context
-                .Transactions.Include(t => t.Payment.BankInfo)
+                .Transactions.Include<Transaction, Bank>(t => t.Payment.BankInfo)
                 .AsNoTracking()
                 .AsQueryable();
 
-            if (!filters.Type.Equals(TransactionEnum.None))
+            if (!filters.Type.Equals(TransactionType.None))
             {
                 query = query.Where(t => t.Type == filters.Type);
             }
 
-            if (!filters.PaymentType.Equals(PaymentMethodEnum.None))
+            if (!filters.PaymentType.Equals(PaymentMethodType.None))
             {
                 query = query.Where(t => t.Payment.Method == filters.PaymentType);
             }
@@ -67,7 +67,7 @@ public class TransactionDataSource : DataSourceBase, ITransactionDataSource
         return await ExecuteAsync(async () =>
         {
             var entry = await _context
-                .Transactions.Include(t => t.Payment.BankInfo)
+                .Transactions.Include<Transaction, Bank>(t => t.Payment.BankInfo)
                 .AsNoTracking()
                 .ToListAsync();
 
@@ -94,14 +94,15 @@ public class TransactionDataSource : DataSourceBase, ITransactionDataSource
 
     public async Task<bool> DeleteTransactionAsync(Guid id)
     {
-        await ExecuteAsync(() =>
-            _context
+        return await ExecuteAsync(async () =>
+        {
+            var deletedCount = await _context
                 .Transactions.Where(t => t.Id.Equals(id))
                 .Include(t => t.Payment.BankInfo)
-                .ExecuteDeleteAsync()
-        );
+                .ExecuteDeleteAsync();
 
-        return true;
+            return deletedCount > 0;
+        });
     }
 
     public async Task<bool> UpdateTransactionAsync(

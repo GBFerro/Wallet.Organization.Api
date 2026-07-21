@@ -39,7 +39,7 @@ public class SignUpHandler : IResultHandler<SignUpCommand, SignUpResponse>
         {
             Email = request.Email,
             PasswordHash = hashPassword,
-            Role = RoleEnum.User,
+            Role = Role.User,
             CreatedAt = DateTime.UtcNow,
             Id = Guid.NewGuid(),
             Salt = Convert.ToHexString(salt),

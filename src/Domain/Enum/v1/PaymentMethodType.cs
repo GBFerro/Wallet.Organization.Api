@@ -3,12 +3,12 @@
 namespace Wallet.Organization.Domain.Enum.v1;
 
 [JsonConverter(typeof(JsonStringEnumConverter))]
-public enum CardEnum
+public enum PaymentMethodType
 {
     None = -1,
-    Physical,
-    Virtual,
-    Prepaid,
-    NonStop,
-    Ticket,
+    Pix,
+    Cash,
+    CreditCard,
+    DebitCard,
+    Other,
 }

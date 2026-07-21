@@ -50,11 +50,11 @@ public sealed class AppDbContext : DbContext
     {
         base.ConfigureConventions(configurationBuilder);
 
-        configurationBuilder.Properties<TransactionEnum>().HaveConversion<string>();
+        configurationBuilder.Properties<TransactionType>().HaveConversion<string>();
 
-        configurationBuilder.Properties<PaymentMethodEnum>().HaveConversion<string>();
+        configurationBuilder.Properties<PaymentMethodType>().HaveConversion<string>();
 
-        configurationBuilder.Properties<CardEnum>().HaveConversion<string>();
+        configurationBuilder.Properties<CardType>().HaveConversion<string>();
     }
 
     public DbSet<Transaction> Transactions { get; set; }

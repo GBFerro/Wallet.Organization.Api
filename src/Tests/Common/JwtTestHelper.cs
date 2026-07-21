@@ -19,7 +19,7 @@ public sealed class JwtTestHelper
     public string MintAccessToken(
         Guid userId,
         string email,
-        RoleEnum role,
+        Role role,
         Guid? sessionId = null
     )
     {

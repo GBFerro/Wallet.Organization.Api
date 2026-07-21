@@ -3,7 +3,7 @@
 namespace Wallet.Organization.Domain.Enum.v1;
 
 [JsonConverter(typeof(JsonStringEnumConverter))]
-public enum RecurrenceEnum
+public enum RecurrenceType
 {
     None = -1,
     OneTime,

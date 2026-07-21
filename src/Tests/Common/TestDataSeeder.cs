@@ -13,7 +13,7 @@ public static class TestDataSeeder
         IPasswordHasher passwordHasher,
         string? email = null,
         string? username = null,
-        RoleEnum role = RoleEnum.User,
+        Role role = Role.User,
         string password = "Test@1234"
     )
     {
@@ -49,7 +49,7 @@ public static class TestDataSeeder
         var transaction = new Transaction
         {
             Id = Guid.NewGuid(),
-            Type = TransactionEnum.None,
+            Type = TransactionType.None,
             UserId = userId,
             Description = "Seeded test transaction",
             Date = DateOnly.FromDateTime(DateTime.UtcNow),
