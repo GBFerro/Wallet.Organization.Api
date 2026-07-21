@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Wallet.Organization.Domain.Models.v1.AppSettings;
+using Wallet.Organization.Infrastructure.Data.Context;
 
 namespace Wallet.Organization.Api.Infrastructure.Extensions;
 
@@ -13,7 +14,7 @@ public static class DatabaseExtensions
         var appSettings = configuration.Get<AppSettings>();
 
         var postgresConn = appSettings
-            .DatabaseConnections.FirstOrDefault(x => x.DatabaseType == "Postgres")
+            ?.DatabaseConnections.FirstOrDefault(x => x.DatabaseType == "Postgres")
             ?.ConnectionString;
 
         if (string.IsNullOrWhiteSpace(postgresConn))
