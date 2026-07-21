@@ -3,7 +3,7 @@ using Wallet.Organization.Domain.Enum.v1;
 
 namespace Wallet.Organization.Domain.Entities.v1;
 
-public class User
+public sealed class User
 {
     [Key]
     public Guid Id { get; set; }
