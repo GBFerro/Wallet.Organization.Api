@@ -2,35 +2,24 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Entities.v1;
-using Wallet.Organization.Domain.Interfaces.v1.Postgres;
+using Wallet.Organization.Domain.Interfaces.v1.DataSource;
 using Wallet.Organization.Domain.Interfaces.v1.ResultMediatr;
 using Wallet.Organization.Domain.Interfaces.v1.Security;
 
 namespace Wallet.Organization.Domain.Command.v1.SignIn;
 
-public class SignInHandler : IResultHandler<SignInCommand, SignInResponse>
+public class SignInHandler(
+    IAuthDataSource authDataSource,
+    IPasswordHasher passwordHasher,
+    IJwtService jwtService
+) : IResultHandler<SignInCommand, SignInResponse>
 {
-    private readonly IAuthDataSource _authDataSource;
-    private readonly IJwtService _jwtService;
-    private readonly IPasswordHasher _passwordHasher;
-
-    public SignInHandler(
-        IAuthDataSource authDataSource,
-        IPasswordHasher passwordHasher,
-        IJwtService jwtService
-    )
-    {
-        _authDataSource = authDataSource;
-        _passwordHasher = passwordHasher;
-        _jwtService = jwtService;
-    }
-
     public async Task<Result<SignInResponse>?> Handle(
         SignInCommand request,
         CancellationToken cancellationToken
     )
     {
-        var userResult = await _authDataSource.FindUserByEmailAsync(request.Email);
+        var userResult = await authDataSource.FindUserByEmailAsync(request.Email);
 
         if (userResult is not User)
         {
@@ -40,7 +29,7 @@ public class SignInHandler : IResultHandler<SignInCommand, SignInResponse>
         }
 
         if (
-            !_passwordHasher.VerifyPassword(
+            !passwordHasher.VerifyPassword(
                 request.Password,
                 userResult.PasswordHash,
                 Convert.FromHexString(userResult.Salt)
@@ -55,21 +44,21 @@ public class SignInHandler : IResultHandler<SignInCommand, SignInResponse>
         var sessionId = Guid.NewGuid().ToString();
         var accessClaims = new List<Claim>
         {
-            new Claim(JwtRegisteredClaimNames.Email, request.Email),
-            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-            new Claim(ClaimTypes.Role, userResult.Role.ToString()),
-            new Claim(ClaimTypes.NameIdentifier, userResult.Id.ToString()),
-            new Claim("sessionId", sessionId),
+            new(JwtRegisteredClaimNames.Email, request.Email),
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+            new(ClaimTypes.Role, userResult.Role.ToString()),
+            new(ClaimTypes.NameIdentifier, userResult.Id.ToString()),
+            new("sessionId", sessionId),
         };
 
         var refreshClaims = new List<Claim>
         {
-            new Claim(JwtRegisteredClaimNames.Email, request.Email),
-            new Claim("sessionId", sessionId),
+            new(JwtRegisteredClaimNames.Email, request.Email),
+            new("sessionId", sessionId),
         };
 
-        var accessToken = _jwtService.GenerateAccessToken(accessClaims);
-        var refreshToken = _jwtService.GenerateRefreshToken(refreshClaims);
+        var accessToken = jwtService.GenerateAccessToken(accessClaims);
+        var refreshToken = jwtService.GenerateRefreshToken(refreshClaims);
 
         return Result<SignInResponse>.Success(
             new SignInResponse()
