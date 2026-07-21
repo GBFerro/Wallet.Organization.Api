@@ -1,26 +1,19 @@
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Entities.v1;
-using Wallet.Organization.Domain.Interfaces.v1.Postgres;
+using Wallet.Organization.Domain.Interfaces.v1.DataSource;
 using Wallet.Organization.Domain.Interfaces.v1.ResultMediatr;
 
 namespace Wallet.Organization.Domain.Command.v1.UpdateTransaction;
 
-public class UpdateTransactionHandler
+public class UpdateTransactionHandler(ITransactionDataSource transactionDataSource)
     : IResultHandler<UpdateTransactionCommand, UpdateTransactionResponse>
 {
-    private readonly ITransactionDataSource _postgresDataSource;
-
-    public UpdateTransactionHandler(ITransactionDataSource postgresDataSource)
-    {
-        _postgresDataSource = postgresDataSource;
-    }
-
     public async Task<Result<UpdateTransactionResponse>> Handle(
         UpdateTransactionCommand request,
         CancellationToken cancellationToken
     )
     {
-        var updated = await _postgresDataSource.UpdateTransactionAsync(
+        var updated = await transactionDataSource.UpdateTransactionAsync(
             request.Id,
             MapTransaction(request)
         );

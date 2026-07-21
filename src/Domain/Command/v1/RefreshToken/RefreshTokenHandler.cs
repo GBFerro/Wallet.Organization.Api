@@ -3,7 +3,7 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Interfaces.v1.Context;
-using Wallet.Organization.Domain.Interfaces.v1.Postgres;
+using Wallet.Organization.Domain.Interfaces.v1.DataSource;
 using Wallet.Organization.Domain.Interfaces.v1.ResultMediatr;
 using Wallet.Organization.Domain.Interfaces.v1.Security;
 

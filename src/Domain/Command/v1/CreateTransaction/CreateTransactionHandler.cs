@@ -1,27 +1,20 @@
 using System.Net;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Entities.v1;
-using Wallet.Organization.Domain.Interfaces.v1.Postgres;
+using Wallet.Organization.Domain.Interfaces.v1.DataSource;
 using Wallet.Organization.Domain.Interfaces.v1.ResultMediatr;
 
 namespace Wallet.Organization.Domain.Command.v1.CreateTransaction;
 
-public class CreateTransactionHandler
+public class CreateTransactionHandler(ITransactionDataSource transactionDataSource)
     : IResultHandler<CreateTransactionCommand, CreateTransactionResponse>
 {
-    private readonly ITransactionDataSource _postgresDataSource;
-
-    public CreateTransactionHandler(ITransactionDataSource postgresDataSource)
-    {
-        _postgresDataSource = postgresDataSource;
-    }
-
     public async Task<Result<CreateTransactionResponse>> Handle(
         CreateTransactionCommand request,
         CancellationToken cancellationToken
     )
     {
-        var transaction = await _postgresDataSource.CreateTransactionAsync(
+        var transaction = await transactionDataSource.CreateTransactionAsync(
             MapTransaction(request)
         );
 
