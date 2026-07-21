@@ -1,6 +1,7 @@
 using System.Net;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Wallet.Organization.Api.Shared;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 using Wallet.Organization.Domain.Enum.v1;
@@ -53,27 +54,32 @@ public class BaseController : ControllerBase
     {
         var result = await _mediator.Send(request);
 
-        result.Warnings =
-        [
-            .. result.Warnings.Select(warning => new Warning(
+        var translatedWarnings = result
+            .Warnings.Select(warning => new WarningResponse(
                 warning.Code,
                 _errorMessageProvider.GetMessage(warning.Message)
-            )),
-        ];
-        if (!result.IsSuccess)
-        {
-            var firstError = result.Errors.FirstOrDefault();
-            result.Errors =
-            [
-                .. result.Errors.Select(error => new Error(
-                    error.Code,
-                    _errorMessageProvider.GetMessage(error.Message)
-                )),
-            ];
-            return StatusCode((int)firstError.Code, result);
-        }
+            ))
+            .ToList();
 
-        return StatusCode((int)statusCode, result);
+        var translatedErrors = result
+            .Errors.Select(error => new ErrorResponse(
+                (int)error.Code,
+                _errorMessageProvider.GetMessage(error.Message)
+            ))
+            .ToList();
+
+        return result.Match(
+            onSuccess: data =>
+                StatusCode(
+                    (int)statusCode,
+                    new ApiResponse<T>(data, [], translatedWarnings)
+                ),
+            onFailure: errors =>
+                StatusCode(
+                    (int)errors[0].Code,
+                    new ApiResponse<T>(default, translatedErrors, translatedWarnings)
+                )
+        );
     }
 
     private static int ToStatusCode(ErrorType type) =>

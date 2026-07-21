@@ -31,6 +31,19 @@ public class ForecastHandler : IResultHandler<ForecastCommand, ForecastResponse>
             endDate
         );
 
-        return forecast;
+        if (forecast is null)
+        {
+            return Result.Failure(
+                new List<Error>
+                {
+                    Error.Custom(
+                        System.Net.HttpStatusCode.InternalServerError,
+                        ErrorCatalog.ForecastDataSourceError
+                    ),
+                }
+            );
+        }
+
+        return Result<ForecastResponse>.Success(forecast);
     }
 }
