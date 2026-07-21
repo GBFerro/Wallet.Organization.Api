@@ -5,18 +5,12 @@ using Wallet.Organization.Domain.Interfaces.v1.Context;
 
 namespace Wallet.Organization.Infrastructure.Data.Context;
 
-public sealed class AppDbContext : DbContext
+public sealed class AppDbContext(
+    DbContextOptions<AppDbContext> options,
+    IUserContext userContext
+) : DbContext(options)
 {
-    private readonly IUserContext _userContext;
-
-    public AppDbContext(
-        DbContextOptions<AppDbContext> options,
-        IUserContext userContext
-    )
-        : base(options)
-    {
-        _userContext = userContext;
-    }
+    private readonly IUserContext _userContext = userContext;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -28,6 +22,8 @@ public sealed class AppDbContext : DbContext
             .HasForeignKey(t => t.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        modelBuilder.Entity<Transaction>().HasIndex(t => t.UserId);
+
         modelBuilder
             .Entity<Transaction>()
             .HasQueryFilter(t => t.UserId.Equals(_userContext.UserId))
@@ -38,12 +34,19 @@ public sealed class AppDbContext : DbContext
 
         modelBuilder
             .Entity<Payment>()
+            .HasQueryFilter(p => p.Transaction.UserId.Equals(_userContext.UserId))
             .HasOne(p => p.BankInfo)
             .WithOne(p => p.Payment)
             .HasForeignKey<Bank>(p => p.PaymentId)
             .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<Payment>().Property(p => p.Currency).HasDefaultValue("BRL");
+
+        modelBuilder
+            .Entity<Bank>()
+            .HasQueryFilter(b =>
+                b.Payment.Transaction.UserId.Equals(_userContext.UserId)
+            );
     }
 
     protected override void ConfigureConventions(
@@ -59,8 +62,6 @@ public sealed class AppDbContext : DbContext
         configurationBuilder.Properties<CardType>().HaveConversion<string>();
     }
 
-    public DbSet<Transaction> Transactions { get; set; }
-    public DbSet<Payment> Payments { get; set; }
-    public DbSet<Bank> Banks { get; set; }
-    public DbSet<User> Users { get; set; }
+    public DbSet<Transaction> Transactions { get; set; } = null!;
+    public DbSet<User> Users { get; set; } = null!;
 }

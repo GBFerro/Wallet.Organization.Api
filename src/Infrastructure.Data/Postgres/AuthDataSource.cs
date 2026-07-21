@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Wallet.Organization.Domain.Entities.v1;
 using Wallet.Organization.Domain.Interfaces.v1.DataSource;
+using Wallet.Organization.Infrastructure.Data.Context;
 using Wallet.Organization.Infrastructure.Data.Shared;
 
 namespace Wallet.Organization.Infrastructure.Data.Postgres;
