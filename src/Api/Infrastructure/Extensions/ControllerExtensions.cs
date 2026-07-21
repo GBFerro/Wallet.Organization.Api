@@ -13,7 +13,7 @@ public static class ControllersExtensions
 
         services.AddControllers(options =>
         {
-            options.Filters.Add<ResultActionAttribute>();
+            options.Filters.Add<GlobalExceptionFilter>();
         });
 
         return services;

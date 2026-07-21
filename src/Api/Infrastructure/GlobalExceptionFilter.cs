@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
@@ -9,14 +9,19 @@ public class GlobalExceptionFilter : IExceptionFilter
 {
     public void OnException(ExceptionContext context)
     {
-        var error = context.Exception switch
+        Error? error = context.Exception switch
         {
             ValidationException => Error.BadRequest(),
             UnauthorizedAccessException => Error.Unauthorized(),
-            _ => Error.InternalServerError(),
+            _ => null,
         };
 
-        var result = Result<object>.Failure(new List<Error> { error });
+        if (error is null)
+        {
+            return;
+        }
+
+        var result = Result<object>.Failure(new List<Error> { error.Value });
 
         context.Result = new ObjectResult(
             new
@@ -27,7 +32,7 @@ public class GlobalExceptionFilter : IExceptionFilter
             }
         )
         {
-            StatusCode = (int)error.Code,
+            StatusCode = (int)error.Value.Code,
         };
     }
 }

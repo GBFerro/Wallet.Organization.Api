@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Interfaces.v1.Context;
 using Wallet.Organization.Domain.Interfaces.v1.Postgres;
@@ -19,8 +20,32 @@ public class RefreshTokenHandler(
         CancellationToken cancellationToken
     )
     {
-        var claimsFromToken = jwtService.ValidateRefreshToken(request.RefreshToken);
-        if (claimsFromToken is { Count: 0, Keys.Count: 0 })
+        if (string.IsNullOrWhiteSpace(request.RefreshToken))
+        {
+            return Result<RefreshTokenResponse>.Failure(
+                Error.Unauthorized(ErrorCatalog.AuthInvalidRefreshToken)
+            );
+        }
+
+        Dictionary<string, Claim>? claimsFromToken;
+        try
+        {
+            claimsFromToken = jwtService.ValidateRefreshToken(request.RefreshToken);
+        }
+        catch (SecurityTokenException)
+        {
+            return Result<RefreshTokenResponse>.Failure(
+                Error.Unauthorized(ErrorCatalog.AuthInvalidRefreshToken)
+            );
+        }
+        catch (SecurityTokenMalformedException)
+        {
+            return Result<RefreshTokenResponse>.Failure(
+                Error.Unauthorized(ErrorCatalog.AuthInvalidRefreshToken)
+            );
+        }
+
+        if (claimsFromToken is null or { Count: 0 })
         {
             return Result<RefreshTokenResponse>.Failure(
                 Error.Unauthorized(ErrorCatalog.AuthInvalidRefreshToken)
