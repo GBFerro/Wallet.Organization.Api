@@ -6,7 +6,7 @@ namespace Wallet.Organization.Domain.Query.v1.SearchTransaction;
 public class SearchTransactionsQuery
     : IResultRequest<IEnumerable<SearchTransactionsResponse>>
 {
-    public TransactionEnum Type { get; set; } = TransactionEnum.None;
+    public TransactionType Type { get; set; } = TransactionType.None;
 
-    public PaymentMethodEnum PaymentType { get; set; } = PaymentMethodEnum.None;
+    public PaymentMethodType PaymentType { get; set; } = PaymentMethodType.None;
 }

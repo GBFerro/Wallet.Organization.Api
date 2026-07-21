@@ -11,7 +11,7 @@ public sealed partial class UpdateTransactionCommand
 
     public required string Description { get; set; }
 
-    public TransactionEnum Type { get; set; }
+    public TransactionType Type { get; set; }
 
     public DateOnly Date { get; set; }
 
@@ -23,7 +23,7 @@ public sealed partial class UpdateTransactionCommand
 
         public string Currency { get; set; } = "BRL";
 
-        public PaymentMethodEnum Method { get; set; }
+        public PaymentMethodType Method { get; set; }
 
         public required BankCommand BankInfo { get; set; }
     }
@@ -32,6 +32,6 @@ public sealed partial class UpdateTransactionCommand
     {
         public required string Name { get; set; }
 
-        public CardEnum Card { get; set; }
+        public CardType Card { get; set; }
     }
 }

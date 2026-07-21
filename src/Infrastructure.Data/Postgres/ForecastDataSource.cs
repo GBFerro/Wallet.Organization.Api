@@ -44,7 +44,7 @@ public sealed class ForecastDataSource : DataSourceBase, IForecastDataSource
         var initialBalance = await _context
             .Transactions.Where(t => t.Date < startDate)
             .SumAsync(t =>
-                t.Type.Equals(TransactionEnum.Income)
+                t.Type.Equals(TransactionType.Income)
                     ? t.Payment.Amount
                     : -t.Payment.Amount
             );
@@ -52,8 +52,8 @@ public sealed class ForecastDataSource : DataSourceBase, IForecastDataSource
         var expandedRecurrentTransactions = ExpandRecurrentTransactions(
             _context
                 .Transactions.Where(t =>
-                    !t.Payment.Frequency.Equals(RecurrenceEnum.OneTime)
-                    && !t.Payment.Frequency.Equals(RecurrenceEnum.None)
+                    !t.Payment.Frequency.Equals(RecurrenceType.OneTime)
+                    && !t.Payment.Frequency.Equals(RecurrenceType.None)
                 )
                 .Include(t => t.Payment)
                 .ToList(),
@@ -71,28 +71,28 @@ public sealed class ForecastDataSource : DataSourceBase, IForecastDataSource
                 g => new
                 {
                     Date = g.Key,
-                    Income = g.Where(t => t.Type.Equals(TransactionEnum.Income))
+                    Income = g.Where(t => t.Type.Equals(TransactionType.Income))
                         .Sum(t => t.Payment.Amount),
                     CardExpenses = g.Where(t =>
-                            t.Type.Equals(TransactionEnum.Expense)
-                            && t.Payment.Method.Equals(PaymentMethodEnum.CreditCard)
+                            t.Type.Equals(TransactionType.Expense)
+                            && t.Payment.Method.Equals(PaymentMethodType.CreditCard)
                         )
                         .Sum(t => t.Payment.Amount),
                     DebitExpenses = g.Where(t =>
-                            t.Type.Equals(TransactionEnum.Expense)
+                            t.Type.Equals(TransactionType.Expense)
                             && (
-                                t.Payment.Method.Equals(PaymentMethodEnum.DebitCard)
-                                || t.Payment.Method.Equals(PaymentMethodEnum.Pix)
-                                || t.Payment.Method.Equals(PaymentMethodEnum.Cash)
+                                t.Payment.Method.Equals(PaymentMethodType.DebitCard)
+                                || t.Payment.Method.Equals(PaymentMethodType.Pix)
+                                || t.Payment.Method.Equals(PaymentMethodType.Cash)
                             )
                         )
                         .Sum(t => t.Payment.Amount),
                     OtherExpenses = g.Where(t =>
-                            t.Type.Equals(TransactionEnum.Expense)
-                            && t.Payment.Method.Equals(PaymentMethodEnum.Other)
+                            t.Type.Equals(TransactionType.Expense)
+                            && t.Payment.Method.Equals(PaymentMethodType.Other)
                         )
                         .Sum(t => t.Payment.Amount),
-                    TotalExpenses = g.Where(t => t.Type.Equals(TransactionEnum.Expense))
+                    TotalExpenses = g.Where(t => t.Type.Equals(TransactionType.Expense))
                         .Sum(t => t.Payment.Amount),
                 }
             );
@@ -140,8 +140,8 @@ public sealed class ForecastDataSource : DataSourceBase, IForecastDataSource
         };
     }
 
-    private IEnumerable<Transaction> ExpandRecurrentTransactions(
-        IEnumerable<Transaction> recurrentTransactions,
+    private IEnumerable<Domain.Entities.v1.Transaction> ExpandRecurrentTransactions(
+        IEnumerable<Domain.Entities.v1.Transaction> recurrentTransactions,
         DateOnly startDate,
         DateOnly endDate
     )
@@ -183,7 +183,7 @@ public sealed class ForecastDataSource : DataSourceBase, IForecastDataSource
     private static IEnumerable<DateOnly> GenerateRecurringDates(
         DateOnly start,
         DateOnly end,
-        RecurrenceEnum recurrence
+        RecurrenceType recurrence
     )
     {
         var dates = new List<DateOnly>();
@@ -194,10 +194,10 @@ public sealed class ForecastDataSource : DataSourceBase, IForecastDataSource
             dates.Add(current);
             current = recurrence switch
             {
-                RecurrenceEnum.Daily => current.AddDays(1),
-                RecurrenceEnum.Weekly => current.AddDays(7),
-                RecurrenceEnum.Monthly => current.AddMonths(1),
-                RecurrenceEnum.Yearly => current.AddYears(1),
+                RecurrenceType.Daily => current.AddDays(1),
+                RecurrenceType.Weekly => current.AddDays(7),
+                RecurrenceType.Monthly => current.AddMonths(1),
+                RecurrenceType.Yearly => current.AddYears(1),
                 _ => current,
             };
         }

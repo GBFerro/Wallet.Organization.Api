@@ -36,7 +36,7 @@ public sealed class CreateTransactionTests : IntegrationTestBase
         var command = BuildCommand(
             description,
             amount: 100m,
-            type: TransactionEnum.Expense
+            type: TransactionType.Expense
         );
 
         // Act
@@ -72,7 +72,7 @@ public sealed class CreateTransactionTests : IntegrationTestBase
         var command = BuildCommand(
             new string('x', 251),
             amount: 50m,
-            type: TransactionEnum.Expense
+            type: TransactionType.Expense
         );
 
         // Act
@@ -100,7 +100,7 @@ public sealed class CreateTransactionTests : IntegrationTestBase
         var command = BuildCommand(
             string.Empty,
             amount: 50m,
-            type: TransactionEnum.Expense
+            type: TransactionType.Expense
         );
 
         // Act
@@ -127,7 +127,7 @@ public sealed class CreateTransactionTests : IntegrationTestBase
         var command = BuildCommand(
             $"anon-{Guid.NewGuid():N}",
             amount: 10m,
-            type: TransactionEnum.Expense
+            type: TransactionType.Expense
         );
 
         // Act
@@ -153,7 +153,7 @@ public sealed class CreateTransactionTests : IntegrationTestBase
     private static CreateTransactionCommand BuildCommand(
         string description,
         decimal amount,
-        TransactionEnum type
+        TransactionType type
     ) =>
         new()
         {
@@ -164,12 +164,12 @@ public sealed class CreateTransactionTests : IntegrationTestBase
             {
                 Amount = amount,
                 Currency = "BRL",
-                Frequency = RecurrenceEnum.OneTime,
-                Method = PaymentMethodEnum.Pix,
+                Frequency = RecurrenceType.OneTime,
+                Method = PaymentMethodType.Pix,
                 BankInfo = new CreateTransactionCommand.BankCommand
                 {
                     Name = "Test Bank",
-                    Card = CardEnum.Physical,
+                    Card = CardType.Physical,
                 },
             },
         };

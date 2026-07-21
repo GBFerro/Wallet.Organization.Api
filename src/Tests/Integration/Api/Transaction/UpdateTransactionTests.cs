@@ -39,7 +39,7 @@ public sealed class UpdateTransactionTests : IntegrationTestBase
         var client = CreateAuthenticatedClient(userId);
         var command = BuildCommand(
             description: "After update",
-            type: TransactionEnum.Income,
+            type: TransactionType.Income,
             amount: 250m
         );
 
@@ -67,7 +67,7 @@ public sealed class UpdateTransactionTests : IntegrationTestBase
             .Single(t => t.Id == transactionId);
 
         saved.Description.Should().Be("After update");
-        saved.Type.Should().Be(TransactionEnum.Income);
+        saved.Type.Should().Be(TransactionType.Income);
         saved.Payment.Should().NotBeNull();
         saved.Payment!.Amount.Should().Be(250m);
     }
@@ -84,7 +84,7 @@ public sealed class UpdateTransactionTests : IntegrationTestBase
         var userId = await SeedUserAsync();
         var client = CreateAuthenticatedClient(userId);
         var unknownId = Guid.NewGuid();
-        var command = BuildCommand("ghost", TransactionEnum.Expense, 99m);
+        var command = BuildCommand("ghost", TransactionType.Expense, 99m);
 
         // Act
         var response = await client.PutAsync(
@@ -121,12 +121,12 @@ public sealed class UpdateTransactionTests : IntegrationTestBase
         var transactionId = await SeedTransactionAsync(
             otherId,
             "Owned by other tenant",
-            type: TransactionEnum.Income,
+            type: TransactionType.Income,
             amount: 500m
         );
 
         var client = CreateAuthenticatedClient(callerId);
-        var command = BuildCommand("Attempted takeover", TransactionEnum.Expense, 1m);
+        var command = BuildCommand("Attempted takeover", TransactionType.Expense, 1m);
 
         // Act
         var response = await client.PutAsync(
@@ -152,7 +152,7 @@ public sealed class UpdateTransactionTests : IntegrationTestBase
             .Single(t => t.Id == transactionId);
 
         untouched.Description.Should().Be("Owned by other tenant");
-        untouched.Type.Should().Be(TransactionEnum.Income);
+        untouched.Type.Should().Be(TransactionType.Income);
         untouched.UserId.Should().Be(otherId);
         untouched.Payment!.Amount.Should().Be(500m);
     }
@@ -170,7 +170,7 @@ public sealed class UpdateTransactionTests : IntegrationTestBase
         var transactionId = await SeedTransactionAsync(userId, "Protected row");
 
         var client = CreateClient();
-        var command = BuildCommand("Should not apply", TransactionEnum.Expense, 1m);
+        var command = BuildCommand("Should not apply", TransactionType.Expense, 1m);
 
         // Act
         var response = await client.PutAsync(
@@ -203,7 +203,7 @@ public sealed class UpdateTransactionTests : IntegrationTestBase
     private async Task<Guid> SeedTransactionAsync(
         Guid userId,
         string description,
-        TransactionEnum type = TransactionEnum.Expense,
+        TransactionType type = TransactionType.Expense,
         decimal amount = 100m
     )
     {
@@ -221,12 +221,12 @@ public sealed class UpdateTransactionTests : IntegrationTestBase
                 {
                     Amount = amount,
                     Currency = "BRL",
-                    Frequency = RecurrenceEnum.OneTime,
-                    Method = PaymentMethodEnum.Pix,
+                    Frequency = RecurrenceType.OneTime,
+                    Method = PaymentMethodType.Pix,
                     BankInfo = new Bank
                     {
                         Name = "Seed Bank",
-                        Card = CardEnum.Physical,
+                        Card = CardType.Physical,
                     },
                 };
             }
@@ -236,7 +236,7 @@ public sealed class UpdateTransactionTests : IntegrationTestBase
 
     private static UpdateTransactionCommand BuildCommand(
         string description,
-        TransactionEnum type,
+        TransactionType type,
         decimal amount
     ) =>
         new()
@@ -248,11 +248,11 @@ public sealed class UpdateTransactionTests : IntegrationTestBase
             {
                 Amount = amount,
                 Currency = "BRL",
-                Method = PaymentMethodEnum.CreditCard,
+                Method = PaymentMethodType.CreditCard,
                 BankInfo = new CreateTransactionCommand.BankCommand
                 {
                     Name = "Updated Bank",
-                    Card = CardEnum.Virtual,
+                    Card = CardType.Virtual,
                 },
             },
         };

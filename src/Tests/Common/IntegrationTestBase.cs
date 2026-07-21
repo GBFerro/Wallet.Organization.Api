@@ -54,10 +54,7 @@ public abstract class IntegrationTestBase : IAsyncLifetime
 
     protected HttpClient CreateClient() => Factory.CreateClient();
 
-    protected HttpClient CreateAuthenticatedClient(
-        Guid userId,
-        RoleEnum role = RoleEnum.User
-    )
+    protected HttpClient CreateAuthenticatedClient(Guid userId, Role role = Role.User)
     {
         var client = Factory.CreateClient();
         var settings = Factory.Services.GetRequiredService<AppSettings>();

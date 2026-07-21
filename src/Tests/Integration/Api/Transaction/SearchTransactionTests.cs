@@ -32,9 +32,9 @@ public sealed class SearchTransactionTests : IntegrationTestBase
         // Arrange
         var callerId = await SeedUserAsync();
         var otherId = await SeedUserAsync();
-        await SeedTransactionAsync(callerId, "caller-income", TransactionEnum.Income);
-        await SeedTransactionAsync(callerId, "caller-expense", TransactionEnum.Expense);
-        await SeedTransactionAsync(otherId, "other-income", TransactionEnum.Income);
+        await SeedTransactionAsync(callerId, "caller-income", TransactionType.Income);
+        await SeedTransactionAsync(callerId, "caller-expense", TransactionType.Expense);
+        await SeedTransactionAsync(otherId, "other-income", TransactionType.Income);
 
         var client = CreateAuthenticatedClient(callerId);
 
@@ -68,8 +68,8 @@ public sealed class SearchTransactionTests : IntegrationTestBase
 
         // Arrange
         var callerId = await SeedUserAsync();
-        await SeedTransactionAsync(callerId, "income-row", TransactionEnum.Income);
-        await SeedTransactionAsync(callerId, "expense-row", TransactionEnum.Expense);
+        await SeedTransactionAsync(callerId, "income-row", TransactionType.Income);
+        await SeedTransactionAsync(callerId, "expense-row", TransactionType.Expense);
 
         var client = CreateAuthenticatedClient(callerId);
 
@@ -87,7 +87,7 @@ public sealed class SearchTransactionTests : IntegrationTestBase
 
         body.Data!.Should().HaveCount(1);
         body.Data![0].Description.Should().Be("income-row");
-        body.Data![0].Type.Should().Be(TransactionEnum.Income);
+        body.Data![0].Type.Should().Be(TransactionType.Income);
     }
 
     [SkippableFact]
@@ -136,9 +136,9 @@ public sealed class SearchTransactionTests : IntegrationTestBase
         var userAId = await SeedUserAsync();
         var userBId = await SeedUserAsync();
 
-        var a1 = await SeedTransactionAsync(userAId, "A-1", TransactionEnum.Income);
-        var a2 = await SeedTransactionAsync(userAId, "A-2", TransactionEnum.Expense);
-        var b1 = await SeedTransactionAsync(userBId, "B-1", TransactionEnum.Income);
+        var a1 = await SeedTransactionAsync(userAId, "A-1", TransactionType.Income);
+        var a2 = await SeedTransactionAsync(userAId, "A-2", TransactionType.Expense);
+        var b1 = await SeedTransactionAsync(userBId, "B-1", TransactionType.Income);
 
         var clientA = CreateAuthenticatedClient(userAId);
 
@@ -189,7 +189,7 @@ public sealed class SearchTransactionTests : IntegrationTestBase
     private async Task<Guid> SeedTransactionAsync(
         Guid userId,
         string description,
-        TransactionEnum type
+        TransactionType type
     )
     {
         using var seedScope = NewScope();
@@ -206,12 +206,12 @@ public sealed class SearchTransactionTests : IntegrationTestBase
                 {
                     Amount = 100m,
                     Currency = "BRL",
-                    Frequency = RecurrenceEnum.OneTime,
-                    Method = PaymentMethodEnum.Pix,
+                    Frequency = RecurrenceType.OneTime,
+                    Method = PaymentMethodType.Pix,
                     BankInfo = new Bank
                     {
                         Name = "Seed Bank",
-                        Card = CardEnum.Physical,
+                        Card = CardType.Physical,
                     },
                 };
             }
@@ -238,7 +238,7 @@ public sealed class SearchTransactionTests : IntegrationTestBase
     {
         public Guid Id { get; set; }
         public string Description { get; set; } = string.Empty;
-        public TransactionEnum Type { get; set; }
+        public TransactionType Type { get; set; }
         public DateOnly Date { get; set; }
     }
 

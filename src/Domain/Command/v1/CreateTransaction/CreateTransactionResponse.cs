@@ -35,7 +35,7 @@ public sealed partial record CreateTransactionResponse
 
     public DateOnly Date { get; set; }
 
-    public TransactionEnum Type { get; set; }
+    public TransactionType Type { get; set; }
 
     public required PaymentResponse Payment { get; set; }
 
@@ -47,7 +47,7 @@ public sealed partial record CreateTransactionResponse
 
         public required string Currency { get; set; }
 
-        public PaymentMethodEnum Method { get; set; }
+        public PaymentMethodType Method { get; set; }
 
         public required BankResponse BankInfo { get; set; }
     }
@@ -58,6 +58,6 @@ public sealed partial record CreateTransactionResponse
 
         public required string Name { get; set; }
 
-        public CardEnum Card { get; set; }
+        public CardType Card { get; set; }
     }
 }

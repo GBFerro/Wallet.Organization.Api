@@ -22,7 +22,7 @@ public sealed class ForecastDateRangeTests : UnitTestBase
         var start = new DateOnly(year, month, day);
 
         // Act
-        var end = ForecastDateRange.ResolveEndDate(start, PeriodEnum.ThisYear);
+        var end = ForecastDateRange.ResolveEndDate(start, Period.ThisYear);
 
         // Assert
         end.Should().Be(new DateOnly(year, 12, 31));
@@ -46,7 +46,7 @@ public sealed class ForecastDateRangeTests : UnitTestBase
         var start = new DateOnly(startYear, startMonth, startDay);
 
         // Act
-        var end = ForecastDateRange.ResolveEndDate(start, PeriodEnum.Year);
+        var end = ForecastDateRange.ResolveEndDate(start, Period.Year);
 
         // Assert
         end.Should().Be(new DateOnly(expectedYear, expectedMonth, expectedDay));
@@ -71,7 +71,7 @@ public sealed class ForecastDateRangeTests : UnitTestBase
         var start = new DateOnly(startYear, startMonth, startDay);
 
         // Act
-        var end = ForecastDateRange.ResolveEndDate(start, PeriodEnum.ThisSemester);
+        var end = ForecastDateRange.ResolveEndDate(start, Period.ThisSemester);
 
         // Assert
         end.Should().Be(new DateOnly(expectedYear, expectedMonth, expectedDay));
@@ -95,7 +95,7 @@ public sealed class ForecastDateRangeTests : UnitTestBase
         var start = new DateOnly(startYear, startMonth, startDay);
 
         // Act
-        var end = ForecastDateRange.ResolveEndDate(start, PeriodEnum.Semester);
+        var end = ForecastDateRange.ResolveEndDate(start, Period.Semester);
 
         // Assert
         end.Should().Be(new DateOnly(expectedYear, expectedMonth, expectedDay));
@@ -123,7 +123,7 @@ public sealed class ForecastDateRangeTests : UnitTestBase
         var start = new DateOnly(startYear, startMonth, startDay);
 
         // Act
-        var end = ForecastDateRange.ResolveEndDate(start, PeriodEnum.ThisQuarter);
+        var end = ForecastDateRange.ResolveEndDate(start, Period.ThisQuarter);
 
         // Assert
         end.Should().Be(new DateOnly(expectedYear, expectedMonth, expectedDay));
@@ -147,7 +147,7 @@ public sealed class ForecastDateRangeTests : UnitTestBase
         var start = new DateOnly(startYear, startMonth, startDay);
 
         // Act
-        var end = ForecastDateRange.ResolveEndDate(start, PeriodEnum.Quarter);
+        var end = ForecastDateRange.ResolveEndDate(start, Period.Quarter);
 
         // Assert
         end.Should().Be(new DateOnly(expectedYear, expectedMonth, expectedDay));
@@ -176,7 +176,7 @@ public sealed class ForecastDateRangeTests : UnitTestBase
         var start = new DateOnly(startYear, startMonth, startDay);
 
         // Act
-        var end = ForecastDateRange.ResolveEndDate(start, PeriodEnum.ThisTrimester);
+        var end = ForecastDateRange.ResolveEndDate(start, Period.ThisTrimester);
 
         // Assert
         end.Should().Be(new DateOnly(expectedYear, expectedMonth, expectedDay));
@@ -200,7 +200,7 @@ public sealed class ForecastDateRangeTests : UnitTestBase
         var start = new DateOnly(startYear, startMonth, startDay);
 
         // Act
-        var end = ForecastDateRange.ResolveEndDate(start, PeriodEnum.Trimester);
+        var end = ForecastDateRange.ResolveEndDate(start, Period.Trimester);
 
         // Assert
         end.Should().Be(new DateOnly(expectedYear, expectedMonth, expectedDay));
@@ -213,7 +213,7 @@ public sealed class ForecastDateRangeTests : UnitTestBase
         var start = new DateOnly(2025, 3, 1);
 
         // Act
-        var end = ForecastDateRange.ResolveEndDate(start, PeriodEnum.None);
+        var end = ForecastDateRange.ResolveEndDate(start, Period.None);
 
         // Assert
         end.Should().Be(start);

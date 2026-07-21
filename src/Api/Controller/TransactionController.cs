@@ -16,14 +16,11 @@ namespace Wallet.Organization.Api.Controller;
 [Route("api/transactions")]
 [ApiController]
 [Authorize(Policy = Policies.UserOrAdmin)]
-public class TransactionController : BaseController
+public class TransactionController(
+    IMediator mediator,
+    IErrorMessageProvider errorMessageProvider
+) : BaseController(mediator, errorMessageProvider)
 {
-    public TransactionController(
-        IMediator mediator,
-        IErrorMessageProvider errorMessageProvider
-    )
-        : base(mediator, errorMessageProvider) { }
-
     [HttpPost]
     [ProducesResponseType(
         typeof(CreateTransactionResponse),

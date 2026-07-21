@@ -42,7 +42,7 @@ public sealed partial record SearchTransactionsResponse
 
     public DateOnly Date { get; set; }
 
-    public TransactionEnum Type { get; set; }
+    public TransactionType Type { get; set; }
 
     public required PaymentResponse Payment { get; set; }
 
@@ -54,11 +54,11 @@ public sealed partial record SearchTransactionsResponse
 
         public required string Currency { get; set; }
 
-        public RecurrenceEnum Frequency { get; set; }
+        public RecurrenceType Frequency { get; set; }
 
         public int? Installment { get; set; }
 
-        public PaymentMethodEnum Method { get; set; }
+        public PaymentMethodType Method { get; set; }
 
         public required BankResponse BankInfo { get; set; }
     }
@@ -69,6 +69,6 @@ public sealed partial record SearchTransactionsResponse
 
         public required string Name { get; set; }
 
-        public CardEnum Card { get; set; }
+        public CardType Card { get; set; }
     }
 }

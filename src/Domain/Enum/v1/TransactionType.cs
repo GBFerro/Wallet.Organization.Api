@@ -3,7 +3,7 @@
 namespace Wallet.Organization.Domain.Enum.v1;
 
 [JsonConverter(typeof(JsonStringEnumConverter))]
-public enum TransactionEnum
+public enum TransactionType
 {
     None = -1,
     Income,

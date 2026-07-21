@@ -14,7 +14,7 @@ public sealed class ForecastValidatorTests : UnitTestBase
     public void Should_BeValid_When_CommandIsMinimallyValid()
     {
         // Arrange — documents the current "no rules" state.
-        var cmd = new ForecastCommand { Period = PeriodEnum.Year };
+        var cmd = new ForecastCommand { Period = Period.Year };
 
         // Act
         var result = _sut.TestValidate(cmd);

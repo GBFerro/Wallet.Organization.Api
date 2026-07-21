@@ -80,18 +80,17 @@ public static class AuthenticationExtensions
 
             opt.AddPolicy(
                 Policies.Admin,
-                policy => policy.RequireRole(nameof(RoleEnum.Admin))
+                policy => policy.RequireRole(nameof(Role.Admin))
             );
 
             opt.AddPolicy(
                 Policies.User,
-                policy => policy.RequireRole(nameof(RoleEnum.User))
+                policy => policy.RequireRole(nameof(Role.User))
             );
 
             opt.AddPolicy(
                 Policies.UserOrAdmin,
-                policy =>
-                    policy.RequireRole(nameof(RoleEnum.User), nameof(RoleEnum.Admin))
+                policy => policy.RequireRole(nameof(Role.User), nameof(Role.Admin))
             );
         });
         return services;

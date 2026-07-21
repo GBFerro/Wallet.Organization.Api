@@ -8,7 +8,7 @@ public sealed record Transaction
     [Key]
     public Guid Id { get; set; }
 
-    public TransactionEnum Type { get; set; }
+    public TransactionType Type { get; set; }
 
     public Guid UserId { get; set; }
 

@@ -12,7 +12,7 @@ public class Bank
 
     public string Name { get; set; }
 
-    public CardEnum Card { get; set; }
+    public CardType Card { get; set; }
 
     public Payment Payment { get; set; }
 }

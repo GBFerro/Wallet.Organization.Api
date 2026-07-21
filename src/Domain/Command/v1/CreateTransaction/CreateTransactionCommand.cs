@@ -6,7 +6,7 @@ namespace Wallet.Organization.Domain.Command.v1.CreateTransaction;
 public sealed partial record CreateTransactionCommand
     : IResultRequest<CreateTransactionResponse>
 {
-    public TransactionEnum Type { get; set; }
+    public TransactionType Type { get; set; }
 
     public required string Description { get; set; }
 
@@ -20,11 +20,11 @@ public sealed partial record CreateTransactionCommand
 
         public string Currency { get; set; } = "BRL";
 
-        public RecurrenceEnum Frequency { get; set; }
+        public RecurrenceType Frequency { get; set; }
 
         public int? Installment { get; set; }
 
-        public PaymentMethodEnum Method { get; set; }
+        public PaymentMethodType Method { get; set; }
         public BankCommand? BankInfo { get; set; }
     }
 
@@ -32,6 +32,6 @@ public sealed partial record CreateTransactionCommand
     {
         public required string Name { get; set; }
 
-        public CardEnum Card { get; set; }
+        public CardType Card { get; set; }
     }
 }
