@@ -1,6 +1,7 @@
 using System.Net;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Wallet.Organization.Api.Infrastructure;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
@@ -48,7 +49,7 @@ public class TransactionController(
         await SendResultAsync(new SearchTransactionByIdQuery(id), HttpStatusCode.OK);
 
     [HttpPut("{id}")]
-    [ProducesResponseType(typeof(Unit), (int)HttpStatusCode.Accepted)]
+    [ProducesResponseType(typeof(NoContent), (int)HttpStatusCode.Accepted)]
     public async Task<IActionResult> UpdateTransaction(
         [FromRoute] Guid id,
         [FromBody] UpdateTransactionCommand input
@@ -59,7 +60,7 @@ public class TransactionController(
     }
 
     [HttpDelete("{id}")]
-    [ProducesResponseType(typeof(Unit), (int)HttpStatusCode.Accepted)]
+    [ProducesResponseType(typeof(NoContent), (int)HttpStatusCode.Accepted)]
     public async Task<IActionResult> DeleteTransaction(
         [FromRoute] DeleteTransactionCommand input
     ) => await SendResultAsync(input, HttpStatusCode.Accepted);

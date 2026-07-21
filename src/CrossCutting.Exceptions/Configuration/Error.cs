@@ -2,7 +2,7 @@ using System.Net;
 
 namespace Wallet.Organization.CrossCutting.Exceptions.Configuration;
 
-public record struct Error(HttpStatusCode Code, string Message)
+public readonly record struct Error(HttpStatusCode Code, string Message)
 {
     public static Error InternalServerError(
         string message = ErrorCatalog.InternalServer

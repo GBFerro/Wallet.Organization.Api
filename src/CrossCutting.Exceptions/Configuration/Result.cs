@@ -1,64 +1,73 @@
 namespace Wallet.Organization.CrossCutting.Exceptions.Configuration;
 
-public class Result<TValue>
+public abstract class ResultBase(
+    IReadOnlyList<Error> errors,
+    IReadOnlyList<Warning>? warnings
+)
+{
+    public IReadOnlyList<Error> Errors { get; } = errors ?? [];
+    public IReadOnlyList<Warning> Warnings { get; } = warnings ?? [];
+    public bool IsSuccess => Errors.Count == 0;
+}
+
+public class Result<TValue> : ResultBase
 {
     public TValue Data { get; }
-    public List<Error> Errors { get; set; }
-    public List<Warning> Warnings { get; set; }
-    public bool IsSuccess => Errors.Count == 0;
 
-    private Result(TValue data, List<Warning> warnings = null)
+    private Result(TValue data, IReadOnlyList<Warning>? warnings = null)
+        : base([], warnings)
     {
         Data = data;
-        Errors = [];
-        Warnings = warnings ?? [];
     }
 
-    private Result(List<Error> errors, List<Warning> warnings = null)
+    private Result(IReadOnlyList<Error> errors, IReadOnlyList<Warning>? warnings = null)
+        : base(errors, warnings)
     {
-        Data = default;
-        Errors = errors ?? [];
-        Warnings = warnings ?? [];
+        Data = default!;
     }
 
-    public static Result<TValue> Success(TValue data, List<Warning> warnings = null) =>
-        new(data, warnings);
+    public static Result<TValue> Success(
+        TValue data,
+        IReadOnlyList<Warning>? warnings = null
+    ) => new(data, warnings);
 
     public static Result<TValue> Failure(
-        List<Error> errors,
-        List<Warning> warnings = null
-    ) => new(errors, warnings);
+        IReadOnlyList<Error> errors,
+        IReadOnlyList<Warning>? warnings = null
+    )
+    {
+        if (errors is null || errors.Count == 0)
+        {
+            throw new ArgumentException(
+                "Failure requer ao menos um erro.",
+                nameof(errors)
+            );
+        }
+        return new(errors, warnings);
+    }
 
     public static Result<TValue> Failure(Error error) => new([error]);
 
-    public static implicit operator Result<TValue>(TValue data) => Success(data);
+    public TResult Match<TResult>(
+        Func<TValue, TResult> onSuccess,
+        Func<IReadOnlyList<Error>, TResult> onFailure
+    ) => IsSuccess ? onSuccess(Data) : onFailure(Errors);
 
-    public static implicit operator Result<TValue>(Error error) => Failure(error);
-
-    public static implicit operator Result<TValue>(List<Error> errors) =>
-        Failure(errors);
+    public Result<TNext> Bind<TNext>(Func<TValue, Result<TNext>> next) =>
+        IsSuccess ? next(Data) : Result<TNext>.Failure(Errors, Warnings);
 }
 
-public class Result
+public class Result : ResultBase
 {
-    public List<Error> Errors { get; }
-    public List<Warning> Warnings { get; }
-    public bool IsSuccess => Errors.Count == 0;
+    private Result(IReadOnlyList<Error> errors, IReadOnlyList<Warning> warnings)
+        : base(errors, warnings) { }
 
-    private Result(List<Error> errors = null, List<Warning> warnings = null)
-    {
-        Errors = errors ?? [];
-        Warnings = warnings ?? [];
-    }
+    public static Result Success(IReadOnlyList<Warning> warnings) => new([], warnings);
 
-    public static Result Success(List<Warning> warnings = null) => new(null, warnings);
+    public static Result Failure(
+        IReadOnlyList<Error> errors,
+        IReadOnlyList<Warning> warnings
+    ) => new(errors, warnings);
 
-    public static Result Failure(List<Error> errors, List<Warning> warnings = null) =>
-        new(errors, warnings);
-
-    public static Result Failure(Error error) => new([error]);
-
-    public static implicit operator Result(Error error) => Failure(error);
-
-    public static implicit operator Result(List<Error> errors) => Failure(errors);
+    public static Result Failure(Error error) => new([error], []);
 }

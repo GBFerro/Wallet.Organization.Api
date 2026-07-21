@@ -3,6 +3,8 @@ using Wallet.Organization.Domain.Entities.v1;
 using Wallet.Organization.Domain.Enum.v1;
 using Wallet.Organization.Domain.Interfaces.v1.Context;
 
+namespace Wallet.Organization.Infrastructure.Data.Context;
+
 public sealed class AppDbContext : DbContext
 {
     private readonly IUserContext _userContext;
