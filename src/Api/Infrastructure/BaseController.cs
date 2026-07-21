@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
+using Wallet.Organization.Domain.Enum.v1;
 
 namespace Wallet.Organization.Api.Infrastructure;
 
@@ -74,4 +75,14 @@ public class BaseController : ControllerBase
 
         return StatusCode((int)statusCode, result);
     }
+
+    private static int ToStatusCode(ErrorType type) =>
+        type switch
+        {
+            ErrorType.NotFound => StatusCodes.Status404NotFound,
+            ErrorType.Validation => StatusCodes.Status400BadRequest,
+            ErrorType.Conflict => StatusCodes.Status409Conflict,
+            ErrorType.Unprocessable => StatusCodes.Status422UnprocessableEntity,
+            _ => StatusCodes.Status500InternalServerError,
+        };
 }

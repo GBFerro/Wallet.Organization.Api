@@ -21,7 +21,7 @@ public class UpdateTransactionHandler(ITransactionDataSource transactionDataSour
         return Result<UpdateTransactionResponse>.Success(updated);
     }
 
-    private Transaction MapTransaction(UpdateTransactionCommand request) =>
+    private static Transaction MapTransaction(UpdateTransactionCommand request) =>
         new()
         {
             Description = request.Description,

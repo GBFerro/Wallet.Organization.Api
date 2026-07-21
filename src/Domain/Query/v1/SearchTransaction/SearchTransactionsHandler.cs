@@ -1,20 +1,13 @@
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Entities.v1;
-using Wallet.Organization.Domain.Interfaces.v1.Postgres;
+using Wallet.Organization.Domain.Interfaces.v1.DataSource;
 using Wallet.Organization.Domain.Interfaces.v1.ResultMediatr;
 
 namespace Wallet.Organization.Domain.Query.v1.SearchTransaction;
 
-public class SearchTransactionsHandler
+public class SearchTransactionsHandler(ITransactionDataSource transactionDataSource)
     : IResultHandler<SearchTransactionsQuery, IEnumerable<SearchTransactionsResponse>>
 {
-    private readonly ITransactionDataSource _postgresDataSource;
-
-    public SearchTransactionsHandler(ITransactionDataSource postgresDataSource)
-    {
-        _postgresDataSource = postgresDataSource;
-    }
-
     public async Task<Result<IEnumerable<SearchTransactionsResponse>>> Handle(
         SearchTransactionsQuery request,
         CancellationToken cancellationToken
@@ -23,7 +16,7 @@ public class SearchTransactionsHandler
         var warnings = new List<Warning>();
         IEnumerable<Transaction> transactionsResult;
 
-        transactionsResult = await _postgresDataSource.SearchTransactionsAsync(
+        transactionsResult = await transactionDataSource.SearchTransactionsAsync(
             new() { PaymentType = request.PaymentType, Type = request.Type }
         );
 
@@ -35,7 +28,9 @@ public class SearchTransactionsHandler
         }
 
         return Result<IEnumerable<SearchTransactionsResponse>>.Success(
-            transactionsResult.Select(t => (SearchTransactionsResponse)t),
+            transactionsResult.Select(transaction =>
+                SearchTransactionsResponse.FromEntity(transaction)
+            ),
             warnings
         );
     }

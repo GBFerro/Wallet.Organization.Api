@@ -3,7 +3,7 @@ using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Command.v1.ForecastEngine;
 using Wallet.Organization.Domain.Entities.v1;
 using Wallet.Organization.Domain.Enum.v1;
-using Wallet.Organization.Domain.Interfaces.v1.Postgres;
+using Wallet.Organization.Domain.Interfaces.v1.DataSource;
 using Wallet.Organization.Infrastructure.Data.Shared;
 using static Wallet.Organization.Domain.Command.v1.ForecastEngine.ForecastResponse;
 

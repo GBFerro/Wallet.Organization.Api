@@ -5,7 +5,7 @@ namespace Wallet.Organization.Domain.Command.v1.CreateTransaction;
 
 public sealed partial record CreateTransactionResponse
 {
-    public static implicit operator CreateTransactionResponse(Transaction entity)
+    public static CreateTransactionResponse FromEntity(Transaction entity)
     {
         return new CreateTransactionResponse
         {

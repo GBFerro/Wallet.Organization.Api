@@ -5,7 +5,7 @@ namespace Wallet.Organization.Domain.Query.v1.SearchTransaction;
 
 public sealed partial record SearchTransactionsResponse
 {
-    public static implicit operator SearchTransactionsResponse(Transaction entity)
+    public static SearchTransactionsResponse FromEntity(Transaction entity)
     {
         if (entity is null)
         {

@@ -21,7 +21,7 @@ public class SignUpHandler(
 
         var test = await authDataSource.IsEmailRegisteredAsync(request.Email);
 
-        if ((await authDataSource.IsEmailRegisteredAsync(request.Email)))
+        if (await authDataSource.IsEmailRegisteredAsync(request.Email))
         {
             return Result<SignUpResponse>.Failure(
                 Error.Conflict(ErrorCatalog.AuthEmailAlreadyExists)
