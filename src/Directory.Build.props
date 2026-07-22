@@ -1,0 +1,19 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <!-- Metadados compartilhados -->
+    <Authors>Giovani Ferro</Authors>
+    <Company>Monexo</Company>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <!-- Pacotes aplicados a todos os projetos -->
+  <ItemGroup>
+    <PackageReference Include="Meziantou.Analyzer" Version="3.0.124" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

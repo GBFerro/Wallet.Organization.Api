@@ -1,10 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
-  <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-  </PropertyGroup>
-
   <ItemGroup>
     <PackageReference Include="MediatR" Version="12.5.0" />
     <PackageReference
@@ -30,6 +24,10 @@
     <ProjectReference Include="..\CrossCutting.Exceptions\Wallet.Organization.CrossCutting.Exceptions.csproj" />
     <ProjectReference Include="..\Domain\Wallet.Organization.Domain.csproj" />
     <ProjectReference Include="..\Infrastructure.Data\Wallet.Organization.Infrastructure.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\catalog.*.json" />
   </ItemGroup>
 
   <ItemGroup>
