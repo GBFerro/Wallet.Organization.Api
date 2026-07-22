@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Wallet.Organization.Domain.Enum.v1;
+namespace Wallet.Organization.Domain.Enum;
 
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum Role

@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Wallet.Organization.Api.Shared;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
-using Wallet.Organization.Domain.Enum.v1;
+using Wallet.Organization.Domain.Enum;
 
 namespace Wallet.Organization.Api.Infrastructure;
 

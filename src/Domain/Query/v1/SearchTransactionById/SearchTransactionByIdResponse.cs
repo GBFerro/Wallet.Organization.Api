@@ -1,5 +1,5 @@
-using Wallet.Organization.Domain.Entities.v1;
-using Wallet.Organization.Domain.Enum.v1;
+using Wallet.Organization.Domain.Entities;
+using Wallet.Organization.Domain.Enum;
 
 namespace Wallet.Organization.Domain.Query.v1.SearchTransactionById;
 

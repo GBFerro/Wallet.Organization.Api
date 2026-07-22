@@ -1,4 +1,4 @@
-using Wallet.Organization.Domain.Enum.v1;
+using Wallet.Organization.Domain.Enum;
 
 namespace Wallet.Organization.Domain.RequestDTO.v1.Data;
 

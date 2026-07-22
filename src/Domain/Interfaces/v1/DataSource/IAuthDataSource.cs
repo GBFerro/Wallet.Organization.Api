@@ -1,4 +1,4 @@
-using Wallet.Organization.Domain.Entities.v1;
+using Wallet.Organization.Domain.Entities;
 
 namespace Wallet.Organization.Domain.Interfaces.v1.DataSource;
 
