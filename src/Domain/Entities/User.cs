@@ -1,11 +1,9 @@
-using System.ComponentModel.DataAnnotations;
 using Wallet.Organization.Domain.Enum;
 
 namespace Wallet.Organization.Domain.Entities;
 
 public sealed class User
 {
-    [Key]
     public Guid Id { get; set; }
 
     public string Email { get; set; }
