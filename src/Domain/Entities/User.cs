@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using Wallet.Organization.Domain.Enum.v1;
+using Wallet.Organization.Domain.Enum;
 
-namespace Wallet.Organization.Domain.Entities.v1;
+namespace Wallet.Organization.Domain.Entities;
 
 public sealed class User
 {

@@ -1,4 +1,4 @@
-using Wallet.Organization.Domain.Enum.v1;
+using Wallet.Organization.Domain.Enum;
 using Wallet.Organization.Domain.Interfaces.v1.ResultMediatr;
 using static Wallet.Organization.Domain.Command.v1.CreateTransaction.CreateTransactionCommand;
 

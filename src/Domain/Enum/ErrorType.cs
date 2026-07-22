@@ -1,4 +1,4 @@
-namespace Wallet.Organization.Domain.Enum.v1;
+namespace Wallet.Organization.Domain.Enum;
 
 public enum ErrorType
 {

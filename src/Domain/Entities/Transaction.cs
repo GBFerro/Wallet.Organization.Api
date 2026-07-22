@@ -1,22 +1,72 @@
-using System.ComponentModel.DataAnnotations;
-using Wallet.Organization.Domain.Enum.v1;
+using Wallet.Organization.Domain.Enum;
 
-namespace Wallet.Organization.Domain.Entities.v1;
+namespace Wallet.Organization.Domain.Entities;
 
 public sealed class Transaction
 {
-    [Key]
-    public Guid Id { get; set; }
+    public Guid Id { get; private set; }
 
-    public TransactionType Type { get; set; }
+    public TransactionType Type { get; private set; }
 
-    public Guid UserId { get; set; }
+    public Guid UserId { get; private set; }
 
-    public required string Description { get; set; }
+    public string Description { get; private set; } = null!;
 
-    public DateOnly Date { get; set; }
+    public DateOnly Date { get; private set; }
 
-    public Payment? Payment { get; set; }
+    public Payment? Payment { get; private set; }
 
-    public User? User { get; set; }
+    public User? User { get; }
+
+    public Transaction() { }
+
+    private Transaction(
+        TransactionType type,
+        Guid userId,
+        string description,
+        DateOnly date,
+        Payment? payment
+    )
+    {
+        Id = Guid.NewGuid();
+        Type = type;
+        UserId = userId;
+        Description = description;
+        Date = date;
+        Payment = payment;
+    }
+
+    public static Transaction Create(
+        TransactionType type,
+        Guid userId,
+        string description,
+        DateOnly date,
+        Payment? payment
+    )
+    {
+        if (string.IsNullOrWhiteSpace(description))
+        {
+            throw new ArgumentException(
+                "Description é obrigatória.",
+                nameof(description)
+            );
+        }
+
+        return new Transaction(type, userId, description, date, payment);
+    }
+
+    public void UpdateDetails(TransactionType type, string description, DateOnly date)
+    {
+        if (string.IsNullOrWhiteSpace(description))
+        {
+            throw new ArgumentException(
+                "Description é obrigatória.",
+                nameof(description)
+            );
+        }
+
+        Type = type;
+        Description = description;
+        Date = date;
+    }
 }

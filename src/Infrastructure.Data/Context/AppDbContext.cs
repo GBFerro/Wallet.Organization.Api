@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using Wallet.Organization.Domain.Entities.v1;
-using Wallet.Organization.Domain.Enum.v1;
+using Wallet.Organization.Domain.Entities;
+using Wallet.Organization.Domain.Enum;
 using Wallet.Organization.Domain.Interfaces.v1.Context;
 
 namespace Wallet.Organization.Infrastructure.Data.Context;
