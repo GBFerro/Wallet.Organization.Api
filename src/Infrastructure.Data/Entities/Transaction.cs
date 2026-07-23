@@ -1,6 +1,6 @@
 using Wallet.Organization.Domain.Enum;
 
-namespace Wallet.Organization.Domain.Entities;
+namespace Wallet.Organization.Infrastructure.Data.Entities;
 
 public sealed class Transaction
 {
