@@ -1,24 +1,34 @@
-using System.Text.Json;
+using System.Globalization;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 
 namespace Wallet.Organization.CrossCutting.Exceptions.Configuration;
 
-public class ErrorMessageProvider : IErrorMessageProvider
+public class ErrorMessageProvider(
+    IReadOnlyDictionary<string, Dictionary<string, string>> byCulture
+) : IErrorMessageProvider
 {
-    private readonly Dictionary<string, string> _messages;
+    private const string DefaultCulture = "pt-BR";
 
-    public ErrorMessageProvider(string filePath)
-    {
-        var json = File.ReadAllText(filePath);
-        _messages =
-            JsonSerializer.Deserialize<Dictionary<string, string>>(json)
-            ?? new Dictionary<string, string>();
-    }
+    public string GetMessage(string errorCode) => GetMessage(errorCode, []);
 
-    public string GetMessage(string errorCode)
+    public string GetMessage(string errorCode, object[] args)
     {
-        return _messages.TryGetValue(errorCode, out var message)
-            ? message
-            : "An unknown error occurred";
+        var culture = CultureInfo.CurrentUICulture.Name;
+
+        var dict =
+            byCulture.GetValueOrDefault(culture)
+            ?? byCulture.GetValueOrDefault(DefaultCulture);
+
+        if (dict is null || !dict.TryGetValue(errorCode, out var template))
+        {
+            // TODO: Add logger to log missing error code
+            return errorCode;
+        }
+
+        var cultureInfo = culture is not null
+            ? CultureInfo.GetCultureInfo(culture)
+            : CultureInfo.InvariantCulture;
+
+        return args.Length > 0 ? string.Format(cultureInfo, template, args) : template;
     }
 }

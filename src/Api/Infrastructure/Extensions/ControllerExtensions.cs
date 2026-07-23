@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Wallet.Organization.Api.Infrastructure.Extensions;
 
-public static class ControllersExtensions
+public static class ControllerExtensions
 {
     public static IServiceCollection AddApiControllers(this IServiceCollection services)
     {

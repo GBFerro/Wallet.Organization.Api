@@ -1,10 +1,12 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Policy;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
+using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 
 namespace Wallet.Organization.Api.Infrastructure;
 
-public sealed class AuthorizationResultHandler : IAuthorizationMiddlewareResultHandler
+public sealed class AuthorizationResultHandler(IErrorMessageProvider errorMessage)
+    : IAuthorizationMiddlewareResultHandler
 {
     private readonly AuthorizationMiddlewareResultHandler _defaultHandler = new();
 
@@ -15,21 +17,24 @@ public sealed class AuthorizationResultHandler : IAuthorizationMiddlewareResultH
         PolicyAuthorizationResult authorizeResult
     )
     {
-        var errorCatalog = new ErrorMessageProvider("catalog.pt-br.json");
         if (authorizeResult.Forbidden)
         {
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
             context.Response.ContentType = "application/json";
 
-            await context.Response.WriteAsJsonAsync(
-                Result.Failure(
-                    Error.Forbidden(errorCatalog.GetMessage(ErrorCatalog.AuthForbidden))
-                )
+            var result = Result.Failure(
+                Error.Forbidden(errorMessage.GetMessage(ErrorCatalog.AuthForbidden))
             );
+
+            await context
+                .Response.WriteAsJsonAsync(result, context.RequestAborted)
+                .ConfigureAwait(false);
 
             return;
         }
 
-        await _defaultHandler.HandleAsync(next, context, policy, authorizeResult);
+        await _defaultHandler
+            .HandleAsync(next, context, policy, authorizeResult)
+            .ConfigureAwait(false);
     }
 }

@@ -1,15 +1,19 @@
 using Wallet.Organization.Api.Infrastructure.Extensions;
+using Wallet.Organization.Domain.Models.v1.AppSettings;
 
 var builder = WebApplication.CreateBuilder(args);
+var appSettings =
+    builder.Configuration.Get<AppSettings>()
+    ?? throw new InvalidOperationException("AppSettings configuration not found.");
 
 builder
     .Services.AddApiCors()
     .AddErrorCatalog()
     .AddHttpContextAccessor()
     .AddSwaggerDocumentation()
-    .AddAppSettings(builder.Configuration)
-    .AddDatabase(builder.Configuration)
-    .AddAuthentication(builder.Configuration)
+    .AddAppSettings(appSettings)
+    .AddDatabase(appSettings)
+    .AddAuthentication(appSettings)
     .AddAuthorizationPolicy()
     .AddMediatRHandlers()
     .AddPipelineBehaviors()
@@ -19,13 +23,11 @@ builder
     .AddApiControllers();
 
 var app = builder.Build();
+app.UseHttpsRedirection();
 app.UseCors("Origins");
-
 app.UseSwaggerDocumentation();
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseHttpsRedirection();
-
 app.MapControllers();
 
-app.Run();
+await app.RunAsync().ConfigureAwait(false);
