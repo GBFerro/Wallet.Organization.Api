@@ -26,15 +26,11 @@ public sealed class AuthorizationResultHandler(IErrorMessageProvider errorMessag
                 Error.Forbidden(errorMessage.GetMessage(ErrorCatalog.AuthForbidden))
             );
 
-            await context
-                .Response.WriteAsJsonAsync(result, context.RequestAborted)
-                .ConfigureAwait(false);
+            await context.Response.WriteAsJsonAsync(result, context.RequestAborted);
 
             return;
         }
 
-        await _defaultHandler
-            .HandleAsync(next, context, policy, authorizeResult)
-            .ConfigureAwait(false);
+        await _defaultHandler.HandleAsync(next, context, policy, authorizeResult);
     }
 }
