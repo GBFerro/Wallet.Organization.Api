@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
+using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 using Wallet.Organization.Domain.Enum;
 using Wallet.Organization.Domain.Models.v1.AppSettings;
 using Wallet.Organization.Domain.Shared.v1.Constants;
@@ -12,11 +12,9 @@ public static class AuthenticationExtensions
 {
     public static IServiceCollection AddAuthentication(
         this IServiceCollection services,
-        IConfiguration builder
+        AppSettings appSettings
     )
     {
-        var appSettings = builder.Get<AppSettings>();
-        var errorCatalog = new ErrorMessageProvider("catalog.pt-br.json");
         services
             .AddAuthentication(opt =>
             {
@@ -52,14 +50,18 @@ public static class AuthenticationExtensions
                         context.Response.StatusCode = StatusCodes.Status401Unauthorized;
                         context.Response.ContentType = "application/json";
 
-                        return context.Response.WriteAsJsonAsync(
-                            Result.Failure(
-                                Error.Unauthorized(
-                                    errorCatalog.GetMessage(
-                                        ErrorCatalog.AuthUnauthorized
-                                    )
-                                )
+                        var errorCatalog =
+                            context.HttpContext.RequestServices.GetRequiredService<IErrorMessageProvider>();
+
+                        var result = Result.Failure(
+                            Error.Unauthorized(
+                                errorCatalog.GetMessage(ErrorCatalog.AuthUnauthorized)
                             )
+                        );
+
+                        return context.Response.WriteAsJsonAsync(
+                            result,
+                            context.HttpContext.RequestAborted
                         );
                     },
                 };
@@ -72,27 +74,14 @@ public static class AuthenticationExtensions
         this IServiceCollection services
     )
     {
-        services.AddAuthorization(opt =>
-        {
-            opt.FallbackPolicy = new AuthorizationPolicyBuilder()
-                .RequireAuthenticatedUser()
-                .Build();
-
-            opt.AddPolicy(
-                Policies.Admin,
-                policy => policy.RequireRole(nameof(Role.Admin))
-            );
-
-            opt.AddPolicy(
-                Policies.User,
-                policy => policy.RequireRole(nameof(Role.User))
-            );
-
-            opt.AddPolicy(
+        services
+            .AddAuthorizationBuilder()
+            .AddPolicy(Policies.Admin, policy => policy.RequireRole(nameof(Role.Admin)))
+            .AddPolicy(Policies.User, policy => policy.RequireRole(nameof(Role.User)))
+            .AddPolicy(
                 Policies.UserOrAdmin,
                 policy => policy.RequireRole(nameof(Role.User), nameof(Role.Admin))
             );
-        });
         return services;
     }
 }

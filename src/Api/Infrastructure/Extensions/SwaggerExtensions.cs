@@ -17,7 +17,7 @@ public static class SwaggerExtensions
                 new OpenApiInfo { Title = "Wallet Organization API", Version = "v1" }
             );
 
-            c.CustomSchemaIds(type => type.FullName.Replace("+", "."));
+            c.CustomSchemaIds(type => type.FullName?.Replace('+', '.'));
 
             var xmlFile =
                 $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";

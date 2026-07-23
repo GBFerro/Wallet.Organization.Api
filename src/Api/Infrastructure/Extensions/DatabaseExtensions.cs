@@ -8,13 +8,13 @@ public static class DatabaseExtensions
 {
     public static IServiceCollection AddDatabase(
         this IServiceCollection services,
-        IConfiguration configuration
+        AppSettings appSettings
     )
     {
-        var appSettings = configuration.Get<AppSettings>();
-
         var postgresConn = appSettings
-            ?.DatabaseConnections.FirstOrDefault(x => x.DatabaseType == "Postgres")
+            ?.DatabaseConnections.FirstOrDefault(x =>
+                x.DatabaseType.Equals("Postgres", StringComparison.OrdinalIgnoreCase)
+            )
             ?.ConnectionString;
 
         if (string.IsNullOrWhiteSpace(postgresConn))

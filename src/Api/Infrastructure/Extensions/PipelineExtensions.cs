@@ -12,7 +12,7 @@ public static class PipelineExtensions
     {
         services.AddTransient(
             typeof(IPipelineBehavior<,>),
-            typeof(ValidationBehavior<,>)
+            typeof(ValidatorBehavior<,>)
         );
 
         var validatorInterface = typeof(IValidator<>);

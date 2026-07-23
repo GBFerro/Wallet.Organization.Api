@@ -7,8 +7,9 @@ public static class ErrorCatalogExtensions
 {
     public static IServiceCollection AddErrorCatalog(this IServiceCollection services)
     {
+        var catalogs = ErrorCatalogLoader.LoadEmbeddedCatalogs();
         services.AddSingleton<IErrorMessageProvider>(_ => new ErrorMessageProvider(
-            "catalog.pt-br.json"
+            catalogs
         ));
 
         return services;
