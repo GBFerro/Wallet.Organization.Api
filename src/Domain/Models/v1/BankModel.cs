@@ -24,4 +24,9 @@ public sealed class BankModel
 
         return new BankModel(name.Trim(), card);
     }
+
+    public static BankModel Restore(Guid id, string name, CardType card)
+    {
+        return new BankModel(name.Trim(), card) { Id = id };
+    }
 }
