@@ -23,9 +23,8 @@ public class ValidatorBehavior<TRequest, TResponse>
         var context = new ValidationContext<TRequest>(request);
 
         var validationResults = await Task.WhenAll(
-                _validators.Select(v => v.ValidateAsync(context, cancellationToken))
-            )
-            .ConfigureAwait(false);
+            _validators.Select(v => v.ValidateAsync(context, cancellationToken))
+        );
         var failures = validationResults
             .SelectMany(r => r.Errors)
             .Where(f => f != null)
@@ -36,6 +35,6 @@ public class ValidatorBehavior<TRequest, TResponse>
             throw new ValidationException(failures);
         }
 
-        return await next(cancellationToken).ConfigureAwait(false);
+        return await next(cancellationToken);
     }
 }
