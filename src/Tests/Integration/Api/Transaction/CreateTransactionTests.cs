@@ -6,7 +6,7 @@ using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Wallet.Organization.Domain.Command.v1.CreateTransaction;
-using Wallet.Organization.Domain.Enum.v1;
+using Wallet.Organization.Domain.Enum;
 using Wallet.Organization.Domain.Interfaces.v1.Security;
 using Wallet.Organization.Tests.Common;
 

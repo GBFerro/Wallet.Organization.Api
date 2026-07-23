@@ -1,9 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Command.v1.ForecastEngine;
-using Wallet.Organization.Domain.Entities.v1;
-using Wallet.Organization.Domain.Enum.v1;
+using Wallet.Organization.Domain.Entities;
+using Wallet.Organization.Domain.Enum;
 using Wallet.Organization.Domain.Interfaces.v1.DataSource;
+using Wallet.Organization.Domain.Models.v1;
 using Wallet.Organization.Infrastructure.Data.Context;
 using Wallet.Organization.Infrastructure.Data.Shared;
 using static Wallet.Organization.Domain.Command.v1.ForecastEngine.ForecastResponse;
@@ -141,8 +142,8 @@ public sealed class ForecastDataSource : DataSourceBase, IForecastDataSource
         };
     }
 
-    private IEnumerable<Domain.Entities.v1.Transaction> ExpandRecurrentTransactions(
-        IEnumerable<Domain.Entities.v1.Transaction> recurrentTransactions,
+    private IEnumerable<Transaction> ExpandRecurrentTransactions(
+        IEnumerable<Transaction> recurrentTransactions,
         DateOnly startDate,
         DateOnly endDate
     )
@@ -162,22 +163,23 @@ public sealed class ForecastDataSource : DataSourceBase, IForecastDataSource
                 );
             return dates
                 .Where(d => d >= startDate && d <= endDate)
-                .Select(d => new Transaction
-                {
-                    Id = recurrent.Id,
-                    Type = recurrent.Type,
-                    Description = recurrent.Description,
-                    Date = d,
-                    Payment = new Payment
-                    {
-                        Id = Guid.NewGuid(),
-                        Amount = recurrent.Payment.Amount,
-                        Method = recurrent.Payment.Method,
-                        Currency = recurrent.Payment.Currency,
-                        BankInfo = recurrent.Payment.BankInfo,
-                        Frequency = recurrent.Payment.Frequency,
-                    },
-                });
+                .Select(d =>
+                    TransactionModel.Create(
+                        recurrent.Type,
+                        recurrent.UserId,
+                        recurrent.Description,
+                        d,
+                        new PaymentModel
+                        {
+                            Id = Guid.NewGuid(),
+                            Amount = recurrent.Payment.Amount,
+                            Method = recurrent.Payment.Method,
+                            Currency = recurrent.Payment.Currency,
+                            BankInfo = recurrent.Payment.BankInfo,
+                            Frequency = recurrent.Payment.Frequency,
+                        }
+                    )
+                );
         });
     }
 

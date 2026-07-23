@@ -1,5 +1,5 @@
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
-using Wallet.Organization.Domain.Enum.v1;
+using Wallet.Organization.Domain.Enum;
 using Wallet.Organization.Domain.Interfaces.v1.DataSource;
 using Wallet.Organization.Domain.Interfaces.v1.ResultMediatr;
 
@@ -31,18 +31,18 @@ public class ForecastHandler : IResultHandler<ForecastCommand, ForecastResponse>
             endDate
         );
 
-        if (forecast is null)
-        {
-            return Result.Failure(
-                new List<Error>
-                {
-                    Error.Custom(
-                        System.Net.HttpStatusCode.InternalServerError,
-                        ErrorCatalog.ForecastDataSourceError
-                    ),
-                }
-            );
-        }
+        // if (forecast is null)
+        // {
+        //     return Result.Failure(
+        //         new List<Error>
+        //         {
+        //             Error.Custom(
+        //                 System.Net.HttpStatusCode.InternalServerError,
+        //                 ErrorCatalog.ForecastDataSourceError
+        //             ),
+        //         }
+        //     );
+        // }
 
         return Result<ForecastResponse>.Success(forecast);
     }

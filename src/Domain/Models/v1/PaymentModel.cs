@@ -78,4 +78,29 @@ public sealed class PaymentModel
             bankInfo
         );
     }
+
+    public static PaymentModel Restore(
+        Guid id,
+        decimal amount,
+        RecurrenceType frequency,
+        PaymentMethodType method,
+        string currency,
+        int? installment = null,
+        BankModel? bankInfo = null
+    )
+    {
+        var payment = new PaymentModel(
+            amount,
+            frequency,
+            method,
+            currency.Trim().ToUpperInvariant(),
+            installment,
+            bankInfo
+        )
+        {
+            Id = id,
+        };
+
+        return payment;
+    }
 }

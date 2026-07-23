@@ -3,8 +3,8 @@ using System.Net.Http.Json;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Wallet.Organization.Domain.Command.v1.SignUp;
-using Wallet.Organization.Domain.Entities.v1;
 using Wallet.Organization.Domain.Interfaces.v1.Security;
+using Wallet.Organization.Infrastructure.Data.Context;
 using Wallet.Organization.Tests.Common;
 
 namespace Wallet.Organization.Tests.Integration.Api.Auth;

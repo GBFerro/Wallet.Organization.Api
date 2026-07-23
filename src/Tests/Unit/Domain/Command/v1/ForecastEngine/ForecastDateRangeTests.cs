@@ -1,6 +1,6 @@
 using FluentAssertions;
 using Wallet.Organization.Domain.Command.v1.ForecastEngine;
-using Wallet.Organization.Domain.Enum.v1;
+using Wallet.Organization.Domain.Enum;
 using Wallet.Organization.Tests.Common;
 
 namespace Wallet.Organization.Tests.Unit.Domain.Command.v1.ForecastEngine;

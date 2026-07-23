@@ -51,6 +51,28 @@ public sealed class TransactionModel
         return new TransactionModel(type, userId, description.Trim(), date, payment);
     }
 
+    public static TransactionModel Restore(
+        Guid id,
+        TransactionType type,
+        Guid userId,
+        string description,
+        DateOnly date,
+        PaymentModel? payment
+    )
+    {
+        var transaction = new TransactionModel(
+            type,
+            userId,
+            description.Trim(),
+            date,
+            payment
+        )
+        {
+            Id = id,
+        };
+        return transaction;
+    }
+
     public void UpdateDetails(TransactionType type, string description, DateOnly date)
     {
         if (string.IsNullOrWhiteSpace(description))

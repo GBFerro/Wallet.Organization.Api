@@ -1,48 +1,39 @@
-using Microsoft.EntityFrameworkCore;
-using Wallet.Organization.Domain.Entities.v1;
-using Wallet.Organization.Domain.Enum.v1;
-using Wallet.Organization.Domain.Interfaces.v1.Context;
+using Wallet.Organization.Domain.Enum;
 using Wallet.Organization.Domain.Interfaces.v1.DataSource;
+using Wallet.Organization.Domain.Models.v1;
 using Wallet.Organization.Domain.RequestDTO.v1.Data;
 using Wallet.Organization.Infrastructure.Data.Context;
+using Wallet.Organization.Infrastructure.Data.Entities;
+using Wallet.Organization.Infrastructure.Data.Mapper.v1;
 using Wallet.Organization.Infrastructure.Data.Shared;
 
 namespace Wallet.Organization.Infrastructure.Data.Postgres;
 
-public class TransactionDataSource : DataSourceBase, ITransactionDataSource
+public class TransactionDataSource(AppDbContext context)
+    : DataSourceBase,
+        ITransactionDataSource
 {
-    private readonly AppDbContext _context;
-    private readonly IUserContext _userContext;
-
-    public TransactionDataSource(AppDbContext appContext, IUserContext userContext)
-        : base()
+    public async Task<TransactionModel> CreateTransactionAsync(
+        TransactionModel transactionModel,
+        CancellationToken cancellationToken = default
+    )
     {
-        _context = appContext;
-        _userContext = userContext;
+        var transaction = TransactionMapper.ToEntity(transactionModel);
+
+        var entry = await context.Transactions.AddAsync(transaction, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
+
+        return TransactionMapper.ToDomain(entry.Entity);
     }
 
-    public async Task<Transaction> CreateTransactionAsync(
-        Transaction transactionCommand
+    public async Task<IEnumerable<TransactionModel>> SearchTransactionsAsync(
+        TransactionFilters filters,
+        CancellationToken cancellationToken = default
     )
     {
         return await ExecuteAsync(async () =>
         {
-            transactionCommand.UserId = (Guid)_userContext.UserId;
-
-            var entry = await _context.Transactions.AddAsync(transactionCommand);
-            await _context.SaveChangesAsync();
-
-            return entry.Entity;
-        });
-    }
-
-    public async Task<IEnumerable<Transaction>> SearchTransactionsAsync(
-        TransactionFilters filters
-    )
-    {
-        return await ExecuteAsync(async () =>
-        {
-            var query = _context
+            var query = context
                 .Transactions.Include<Transaction, Bank>(t => t.Payment.BankInfo)
                 .AsNoTracking()
                 .AsQueryable();
@@ -63,11 +54,13 @@ public class TransactionDataSource : DataSourceBase, ITransactionDataSource
         });
     }
 
-    public async Task<IEnumerable<Transaction>> SearchTransactionsAsync()
+    public async Task<TransactionModel> SearchTransactionsAsync(
+        CancellationToken cancellationToken = default
+    )
     {
         return await ExecuteAsync(async () =>
         {
-            var entry = await _context
+            var entry = await context
                 .Transactions.Include<Transaction, Bank>(t => t.Payment.BankInfo)
                 .AsNoTracking()
                 .ToListAsync();
@@ -81,11 +74,14 @@ public class TransactionDataSource : DataSourceBase, ITransactionDataSource
         });
     }
 
-    public async Task<Transaction> SearchTransactionByIdAsync(Guid id)
+    public async Task<TransactionModel> SearchTransactionByIdAsync(
+        Guid id,
+        CancellationToken cancellationToken = default
+    )
     {
         return await ExecuteAsync(async () =>
         {
-            var transaction = await _context
+            var transaction = await context
                 .Transactions.Include(t => t.Payment.BankInfo)
                 .SingleOrDefaultAsync(t => t.Id.Equals(id));
 
@@ -93,11 +89,14 @@ public class TransactionDataSource : DataSourceBase, ITransactionDataSource
         });
     }
 
-    public async Task<bool> DeleteTransactionAsync(Guid id)
+    public async Task<bool> DeleteTransactionAsync(
+        Guid id,
+        CancellationToken cancellationToken = default
+    )
     {
         return await ExecuteAsync(async () =>
         {
-            var deletedCount = await _context
+            var deletedCount = await context
                 .Transactions.Where(t => t.Id.Equals(id))
                 .Include(t => t.Payment.BankInfo)
                 .ExecuteDeleteAsync();
@@ -108,12 +107,13 @@ public class TransactionDataSource : DataSourceBase, ITransactionDataSource
 
     public async Task<bool> UpdateTransactionAsync(
         Guid id,
-        Transaction transactionCommand
+        TransactionModel transactionCommand,
+        CancellationToken cancellationToken = default
     )
     {
         return await ExecuteAsync(async () =>
         {
-            var entry = await _context
+            var entry = await context
                 .Transactions.Include(t => t.Payment.BankInfo)
                 .FirstOrDefaultAsync(t => t.Id == id);
 
@@ -122,9 +122,9 @@ public class TransactionDataSource : DataSourceBase, ITransactionDataSource
                 return false;
             }
 
-            entry.Type = transactionCommand.Type;
-            entry.Description = transactionCommand.Description;
-            entry.Date = transactionCommand.Date;
+            // entry.Type = transactionCommand.Type;
+            // entry.Description = transactionCommand.Description;
+            // entry.Date = transactionCommand.Date;
 
             entry.Payment.Currency = transactionCommand.Payment.Currency;
             entry.Payment.Method = transactionCommand.Payment.Method;
@@ -133,7 +133,7 @@ public class TransactionDataSource : DataSourceBase, ITransactionDataSource
             entry.Payment.BankInfo.Card = transactionCommand.Payment.BankInfo.Card;
             entry.Payment.BankInfo.Name = transactionCommand.Payment.BankInfo.Name;
 
-            await _context.SaveChangesAsync();
+            await context.SaveChangesAsync();
 
             return true;
         });
