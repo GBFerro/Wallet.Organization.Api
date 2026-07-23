@@ -4,19 +4,78 @@ namespace Wallet.Organization.Domain.Models.v1;
 
 public sealed class PaymentModel
 {
-    public Guid Id { get; set; }
+    public Guid Id { get; private set; }
 
-    public Guid TransactionId { get; set; }
+    public decimal Amount { get; private set; }
 
-    public decimal Amount { get; set; }
+    public RecurrenceType Frequency { get; private set; }
 
-    public RecurrenceType Frequency { get; set; }
+    public int? Installment { get; private set; }
 
-    public int? Installment { get; set; }
+    public string Currency { get; private set; } = null!;
 
-    public string? Currency { get; set; }
+    public PaymentMethodType Method { get; private set; }
 
-    public PaymentMethodType Method { get; set; }
+    public BankModel? BankInfo { get; private set; }
 
-    public BankModel? BankInfo { get; set; }
+    private PaymentModel(
+        decimal amount,
+        RecurrenceType frequency,
+        PaymentMethodType method,
+        string currency,
+        int? installment,
+        BankModel? bankInfo
+    )
+    {
+        Id = Guid.NewGuid();
+        Amount = amount;
+        Frequency = frequency;
+        Method = method;
+        Currency = currency;
+        Installment = installment;
+        BankInfo = bankInfo;
+    }
+
+    public static PaymentModel Create(
+        decimal amount,
+        RecurrenceType frequency,
+        PaymentMethodType method,
+        string currency,
+        int? installment = null,
+        BankModel? bankInfo = null
+    )
+    {
+        if (amount <= 0)
+        {
+            throw new ArgumentException(
+                "Amount deve ser maior que zero.",
+                nameof(amount)
+            );
+        }
+
+        if (string.IsNullOrWhiteSpace(currency) || currency.Trim().Length != 3)
+        {
+            throw new ArgumentException(
+                "Currency deve ser um código ISO de 3 letras (ex.: BRL, USD).",
+                nameof(currency)
+            );
+        }
+
+        if (installment is <= 0)
+        {
+            throw new ArgumentException(
+                "Installment, quando informado, deve ser maior que zero.",
+                nameof(installment)
+            );
+        }
+
+        return new PaymentModel(
+            amount,
+            frequency,
+            method,
+            currency.Trim().ToUpperInvariant(),
+            installment,
+            bankInfo
+        );
+    }
 }
