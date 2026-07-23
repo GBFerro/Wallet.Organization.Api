@@ -6,4 +6,8 @@ public interface IUserContext
     string? Username { get; }
     Guid? SessionId { get; }
     string? Email { get; }
+    string? TraceId { get; }
+    bool IsAuthenticated { get; }
+
+    Guid RequireUserId();
 }
