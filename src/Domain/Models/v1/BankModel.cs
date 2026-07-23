@@ -4,11 +4,24 @@ namespace Wallet.Organization.Domain.Models.v1;
 
 public sealed class BankModel
 {
-    public Guid Id { get; set; }
+    public Guid Id { get; private set; }
+    public string Name { get; private set; } = null!;
+    public CardType Card { get; private set; }
 
-    public Guid PaymentId { get; set; }
+    private BankModel(string name, CardType card)
+    {
+        Id = Guid.NewGuid();
+        Name = name;
+        Card = card;
+    }
 
-    public string? Name { get; set; }
+    public static BankModel Create(string name, CardType card)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            throw new ArgumentException("Nome do banco é obrigatório.", nameof(name));
+        }
 
-    public CardType Card { get; set; }
+        return new BankModel(name.Trim(), card);
+    }
 }

@@ -5,18 +5,11 @@ namespace Wallet.Organization.Domain.Models.v1;
 public sealed class TransactionModel
 {
     public Guid Id { get; private set; }
-
-    public TransactionType Type { get; private set; }
-
     public Guid UserId { get; private set; }
-
+    public TransactionType Type { get; private set; }
     public string Description { get; private set; } = null!;
-
     public DateOnly Date { get; private set; }
-
     public PaymentModel? Payment { get; private set; }
-
-    public UserModel? User { get; }
 
     private TransactionModel(
         TransactionType type,
@@ -42,6 +35,11 @@ public sealed class TransactionModel
         PaymentModel? payment
     )
     {
+        if (userId == Guid.Empty)
+        {
+            throw new ArgumentException("UserId é obrigatório.", nameof(userId));
+        }
+
         if (string.IsNullOrWhiteSpace(description))
         {
             throw new ArgumentException(
@@ -50,7 +48,7 @@ public sealed class TransactionModel
             );
         }
 
-        return new TransactionModel(type, userId, description, date, payment);
+        return new TransactionModel(type, userId, description.Trim(), date, payment);
     }
 
     public void UpdateDetails(TransactionType type, string description, DateOnly date)
@@ -64,7 +62,9 @@ public sealed class TransactionModel
         }
 
         Type = type;
-        Description = description;
+        Description = description.Trim();
         Date = date;
     }
+
+    public void SetPayment(PaymentModel? payment) => Payment = payment;
 }
