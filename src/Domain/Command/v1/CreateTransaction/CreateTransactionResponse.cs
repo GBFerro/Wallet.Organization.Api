@@ -1,34 +1,10 @@
-using Wallet.Organization.Domain.Entities;
 using Wallet.Organization.Domain.Enum;
+using Wallet.Organization.Domain.Models.v1;
 
 namespace Wallet.Organization.Domain.Command.v1.CreateTransaction;
 
-public sealed partial record CreateTransactionResponse
+public sealed record CreateTransactionResponse
 {
-    public static CreateTransactionResponse FromEntity(Transaction entity)
-    {
-        return new CreateTransactionResponse
-        {
-            Id = entity.Id,
-            Description = entity.Description,
-            Date = entity.Date,
-            Type = entity.Type,
-            Payment = new PaymentResponse
-            {
-                Id = entity.Payment.Id,
-                Amount = entity.Payment.Amount,
-                Currency = entity.Payment.Currency,
-                Method = entity.Payment.Method,
-                BankInfo = new BankResponse
-                {
-                    Id = entity.Payment.BankInfo.Id,
-                    Name = entity.Payment.BankInfo.Name,
-                    Card = entity.Payment.BankInfo.Card,
-                },
-            },
-        };
-    }
-
     public Guid Id { get; set; }
 
     public required string Description { get; set; }
@@ -37,7 +13,7 @@ public sealed partial record CreateTransactionResponse
 
     public TransactionType Type { get; set; }
 
-    public required PaymentResponse Payment { get; set; }
+    public required PaymentResponse? Payment { get; set; }
 
     public sealed record PaymentResponse
     {
@@ -49,7 +25,7 @@ public sealed partial record CreateTransactionResponse
 
         public PaymentMethodType Method { get; set; }
 
-        public required BankResponse BankInfo { get; set; }
+        public required BankResponse? BankInfo { get; set; }
     }
 
     public sealed record BankResponse
@@ -59,5 +35,33 @@ public sealed partial record CreateTransactionResponse
         public required string Name { get; set; }
 
         public CardType Card { get; set; }
+    }
+
+    public static CreateTransactionResponse FromModel(TransactionModel model)
+    {
+        return new CreateTransactionResponse
+        {
+            Id = model.Id,
+            Description = model.Description,
+            Date = model.Date,
+            Type = model.Type,
+            Payment = model.Payment is null
+                ? null
+                : new PaymentResponse
+                {
+                    Id = model.Payment.Id,
+                    Amount = model.Payment.Amount,
+                    Currency = model.Payment.Currency,
+                    Method = model.Payment.Method,
+                    BankInfo = model.Payment.BankInfo is null
+                        ? null
+                        : new BankResponse
+                        {
+                            Id = model.Payment.BankInfo.Id,
+                            Name = model.Payment.BankInfo.Name,
+                            Card = model.Payment.BankInfo.Card,
+                        },
+                },
+        };
     }
 }

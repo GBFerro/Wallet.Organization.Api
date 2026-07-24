@@ -3,35 +3,35 @@ using Wallet.Organization.Domain.Interfaces.v1.ResultMediatr;
 
 namespace Wallet.Organization.Domain.Command.v1.CreateTransaction;
 
-public sealed partial record CreateTransactionCommand
+public sealed record CreateTransactionCommand
     : IResultRequest<CreateTransactionResponse>
 {
-    public TransactionType Type { get; set; }
+    public TransactionType Type { get; init; }
 
-    public required string Description { get; set; }
+    public required string Description { get; init; }
 
-    public DateOnly Date { get; set; }
+    public DateOnly Date { get; init; }
 
-    public required PaymentCommand Payment { get; set; }
+    public required PaymentCommand Payment { get; init; }
 
     public sealed class PaymentCommand
     {
-        public decimal Amount { get; set; }
+        public decimal Amount { get; init; }
 
-        public string Currency { get; set; } = "BRL";
+        public string Currency { get; init; } = "BRL";
 
-        public RecurrenceType Frequency { get; set; }
+        public RecurrenceType Frequency { get; init; }
 
-        public int? Installment { get; set; }
+        public int? Installment { get; init; }
 
-        public PaymentMethodType Method { get; set; }
-        public BankCommand? BankInfo { get; set; }
+        public PaymentMethodType Method { get; init; }
+        public BankCommand? BankInfo { get; init; }
     }
 
     public sealed class BankCommand
     {
-        public required string Name { get; set; }
+        public required string Name { get; init; }
 
-        public CardType Card { get; set; }
+        public CardType Card { get; init; }
     }
 }

@@ -1,58 +1,63 @@
 using System.Net;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
-using Wallet.Organization.Domain.Entities.v1;
+using Wallet.Organization.Domain.Interfaces.v1.Context;
 using Wallet.Organization.Domain.Interfaces.v1.DataSource;
 using Wallet.Organization.Domain.Interfaces.v1.ResultMediatr;
+using Wallet.Organization.Domain.Models.v1;
 
 namespace Wallet.Organization.Domain.Command.v1.CreateTransaction;
 
-public class CreateTransactionHandler(ITransactionDataSource transactionDataSource)
-    : IResultHandler<CreateTransactionCommand, CreateTransactionResponse>
+public class CreateTransactionHandler(
+    ITransactionDataSource transactionDataSource,
+    IUserContext userContext
+) : IResultHandler<CreateTransactionCommand, CreateTransactionResponse>
 {
     public async Task<Result<CreateTransactionResponse>> Handle(
         CreateTransactionCommand request,
         CancellationToken cancellationToken
     )
     {
-        var transaction = await transactionDataSource.CreateTransactionAsync(
-            MapTransaction(request)
-        );
-
-        if (transaction is null)
+        if (!userContext.IsAuthenticated || userContext.UserId is null)
         {
             return Result<CreateTransactionResponse>.Failure(
-                Error.Custom(
-                    HttpStatusCode.UnprocessableEntity,
-                    ErrorCatalog.UnprocessableEntity
-                )
+                Error.Custom(ErrorCatalog.Unauthorized)
+            );
+        }
+
+        var transaction = TransactionModel.Create(
+            type: request.Type,
+            userId: userContext.UserId.Value,
+            description: request.Description,
+            date: request.Date,
+            payment: PaymentModel.Create(
+                amount: request.Payment.Amount,
+                frequency: request.Payment.Frequency,
+                installment: request.Payment.Installment,
+                currency: request.Payment.Currency,
+                method: request.Payment.Method,
+                bankInfo: request.Payment.BankInfo is not null
+                    ? BankModel.Create(
+                        name: request.Payment.BankInfo.Name,
+                        card: request.Payment.BankInfo.Card
+                    )
+                    : null
+            )
+        );
+
+        var created = await transactionDataSource.CreateTransactionAsync(
+            transaction,
+            cancellationToken
+        );
+
+        if (created is null)
+        {
+            return Result<CreateTransactionResponse>.Failure(
+                Error.Custom(ErrorCatalog.UnprocessableEntity)
             );
         }
 
         return Result<CreateTransactionResponse>.Success(
-            CreateTransactionResponse.FromEntity(transaction)
+            CreateTransactionResponse.FromModel(created)
         );
     }
-
-    private static Transaction MapTransaction(CreateTransactionCommand request) =>
-        new()
-        {
-            Description = request.Description,
-            Date = request.Date,
-            Type = request.Type,
-            Payment = new()
-            {
-                Amount = request.Payment.Amount,
-                Frequency = request.Payment.Frequency,
-                Installment = request.Payment.Installment,
-                Currency = request.Payment.Currency,
-                Method = request.Payment.Method,
-                BankInfo = request.Payment.BankInfo is not null
-                    ? new()
-                    {
-                        Name = request.Payment.BankInfo.Name,
-                        Card = request.Payment.BankInfo.Card,
-                    }
-                    : null,
-            },
-        };
 }
