@@ -1,38 +1,39 @@
-using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using Wallet.Organization.CrossCutting.Exceptions.Configuration;
+using Microsoft.Extensions.Logging;
 
 namespace Wallet.Organization.Api.Infrastructure;
 
-public class GlobalExceptionFilter : IExceptionFilter
+public sealed class GlobalExceptionFilter(
+    ILogger<GlobalExceptionFilter> logger,
+    IHostEnvironment environment
+) : IExceptionFilter
 {
     public void OnException(ExceptionContext context)
     {
-        Error? error = context.Exception switch
-        {
-            ValidationException => Error.BadRequest(),
-            UnauthorizedAccessException => Error.Unauthorized(),
-            _ => null,
-        };
-
-        if (error is null)
-        {
-            return;
-        }
-
-        var result = Result<object>.Failure(new List<Error> { error.Value });
+        logger.LogError(
+            context.Exception,
+            "Unhandled exception processing {Method} {Path} (traceId: {TraceId})",
+            context.HttpContext.Request.Method,
+            context.HttpContext.Request.Path,
+            context.HttpContext.TraceIdentifier
+        );
 
         context.Result = new ObjectResult(
             new
             {
-                error = result.Errors[0].Message,
-                code = result.Errors[0].Code,
-                stackTrace = context.Exception.StackTrace,
+                code = "internal.server.error",
+                message = "An unexpected error occurred.",
+                traceId = context.HttpContext.TraceIdentifier,
+                stackTrace = environment.IsDevelopment()
+                    ? context.Exception.StackTrace
+                    : null,
             }
         )
         {
-            StatusCode = (int)error.Value.Code,
+            StatusCode = StatusCodes.Status500InternalServerError,
         };
+
+        context.ExceptionHandled = true;
     }
 }

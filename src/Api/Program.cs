@@ -23,8 +23,17 @@ builder
     .AddApiControllers();
 
 var app = builder.Build();
+app.UseExceptionHandler();
 app.UseHttpsRedirection();
 app.UseCors("Origins");
+app.UseRequestLocalization(options =>
+{
+    var cultures = new[] { "pt-br", "en-us" };
+    options
+        .SetDefaultCulture("pt-BR")
+        .AddSupportedCultures(cultures)
+        .AddSupportedUICultures(cultures);
+});
 app.UseSwaggerDocumentation();
 app.UseAuthentication();
 app.UseAuthorization();

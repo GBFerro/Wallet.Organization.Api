@@ -27,6 +27,23 @@ public static class ErrorCatalog
     public const string TransactionsNotFound = "error.transactions.not-found";
     public const string TransactionNotFound = "error.transaction.not-found";
     public const string TransactionsEmpty = "error.transactions.empty";
+    public const string TransactionDescriptionRequired =
+        "error.transaction.description-required";
+    public const string TransactionDescriptionTooLong =
+        "error.transaction.description-too-long";
+    public const string TransactionDateRequired = "error.transaction.date-required";
+    public const string TransactionTypeInvalid = "error.transaction.type-invalid";
+
+    public const string PaymentRequired = "error.payment.required";
+    public const string PaymentAmountInvalid = "error.payment.amount-invalid";
+    public const string PaymentCurrencyInvalid = "error.payment.currency-invalid";
+    public const string PaymentMethodInvalid = "error.payment.method-invalid";
+    public const string PaymentFrequencyInvalid = "error.payment.frequency-invalid";
+    public const string PaymentInstallmentInvalid = "error.payment.installment-invalid";
+
+    public const string BankNameRequired = "error.bank.name-required";
+    public const string BankNameTooLong = "error.bank.name-too-long";
+    public const string BankCardInvalid = "error.bank.card-invalid";
 
     public const string ExternalTimeout = "error.external.timeout";
     public const string ExternalFailure = "error.external.failure";

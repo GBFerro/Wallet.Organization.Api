@@ -1,28 +1,36 @@
-using System.Net;
-
 namespace Wallet.Organization.CrossCutting.Exceptions.Configuration;
 
-public readonly record struct Error(HttpStatusCode Code, string Message)
+public readonly record struct Error(string Code, string Message)
 {
     public static Error InternalServerError(
+        string code = ErrorCatalog.InternalServer,
         string message = ErrorCatalog.InternalServer
-    ) => new(HttpStatusCode.InternalServerError, message);
+    ) => new(code, message);
 
-    public static Error NotFound(string message = ErrorCatalog.NotFound) =>
-        new(HttpStatusCode.NotFound, message);
+    public static Error NotFound(
+        string code = ErrorCatalog.NotFound,
+        string message = ErrorCatalog.NotFound
+    ) => new(code, message);
 
-    public static Error BadRequest(string message = ErrorCatalog.BadRequest) =>
-        new(HttpStatusCode.BadRequest, message);
+    public static Error BadRequest(
+        string code = ErrorCatalog.BadRequest,
+        string message = ErrorCatalog.BadRequest
+    ) => new(code, message);
 
-    public static Error Unauthorized(string message = ErrorCatalog.Unauthorized) =>
-        new(HttpStatusCode.Unauthorized, message);
+    public static Error Unauthorized(
+        string code = ErrorCatalog.Unauthorized,
+        string message = ErrorCatalog.Unauthorized
+    ) => new(code, message);
 
-    public static Error Forbidden(string message = ErrorCatalog.Forbidden) =>
-        new(HttpStatusCode.Forbidden, message);
+    public static Error Forbidden(
+        string code = ErrorCatalog.Forbidden,
+        string message = ErrorCatalog.Forbidden
+    ) => new(code, message);
 
-    public static Error Conflict(string message = ErrorCatalog.Conflict) =>
-        new(HttpStatusCode.Conflict, message);
+    public static Error Conflict(
+        string code = ErrorCatalog.Conflict,
+        string message = ErrorCatalog.Conflict
+    ) => new(code, message);
 
-    public static Error Custom(HttpStatusCode code, string message) =>
-        new(code, message);
+    public static Error Custom(string code) => new(code, code);
 }
