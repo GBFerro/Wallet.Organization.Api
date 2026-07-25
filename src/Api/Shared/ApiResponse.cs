@@ -6,6 +6,6 @@ public sealed record ApiResponse<T>(
     IReadOnlyList<WarningResponse> Warnings
 );
 
-public sealed record ErrorResponse(int Code, string Message);
+public sealed record ErrorResponse(string Code, string Message);
 
 public sealed record WarningResponse(string Code, string Message);

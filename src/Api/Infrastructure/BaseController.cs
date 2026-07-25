@@ -63,7 +63,7 @@ public class BaseController : ControllerBase
 
         var translatedErrors = result
             .Errors.Select(error => new ErrorResponse(
-                (int)error.Code,
+                error.Code,
                 _errorMessageProvider.GetMessage(error.Message)
             ))
             .ToList();
@@ -76,19 +76,22 @@ public class BaseController : ControllerBase
                 ),
             onFailure: errors =>
                 StatusCode(
-                    (int)errors[0].Code,
+                    ToStatusCode(errors[0].Code),
                     new ApiResponse<T>(default, translatedErrors, translatedWarnings)
                 )
         );
     }
 
-    private static int ToStatusCode(ErrorType type) =>
+    private static int ToStatusCode(string type) =>
         type switch
         {
-            ErrorType.NotFound => StatusCodes.Status404NotFound,
-            ErrorType.Validation => StatusCodes.Status400BadRequest,
-            ErrorType.Conflict => StatusCodes.Status409Conflict,
-            ErrorType.Unprocessable => StatusCodes.Status422UnprocessableEntity,
+            nameof(ErrorType.Validation) => StatusCodes.Status400BadRequest,
+            nameof(ErrorType.Unauthorized) => StatusCodes.Status401Unauthorized,
+            nameof(ErrorType.Forbidden) => StatusCodes.Status403Forbidden,
+            nameof(ErrorType.NotFound) => StatusCodes.Status404NotFound,
+            nameof(ErrorType.Conflict) => StatusCodes.Status409Conflict,
+            nameof(ErrorType.Unprocessable) => StatusCodes.Status422UnprocessableEntity,
+            nameof(ErrorType.NotImplemented) => StatusCodes.Status501NotImplemented,
             _ => StatusCodes.Status500InternalServerError,
         };
 }
