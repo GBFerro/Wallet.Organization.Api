@@ -21,6 +21,8 @@
     "error.auth.email-already-exists": "Este e-mail já está cadastrado.",
     "error.auth.invalid-refresh-token": "Token inválido.",
 
+    "error.forecast.period-invalid": "Período de projeção inválido.",
+
     "error.transaction.not-found": "A transação não existe.",
     "error.transactions.empty": "Não foram encontradas transações.",
     "error.transaction.description-required": "A descrição é obrigatória.",

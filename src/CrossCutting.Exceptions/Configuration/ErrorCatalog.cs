@@ -24,6 +24,8 @@ public static class ErrorCatalog
     public const string AuthEmailAlreadyExists = "error.auth.email-already-exists";
     public const string AuthInvalidRefreshToken = "error.auth.invalid-refresh-token";
 
+    public const string ForecastPeriodInvalid = "error.forecast.period-invalid";
+
     public const string TransactionsNotFound = "error.transactions.not-found";
     public const string TransactionNotFound = "error.transaction.not-found";
     public const string TransactionsEmpty = "error.transactions.empty";
@@ -40,6 +42,8 @@ public static class ErrorCatalog
     public const string PaymentMethodInvalid = "error.payment.method-invalid";
     public const string PaymentFrequencyInvalid = "error.payment.frequency-invalid";
     public const string PaymentInstallmentInvalid = "error.payment.installment-invalid";
+    public const string PaymentInstallmentRequiresMonthly =
+        "error.payment.installment-requires-monthly";
 
     public const string BankNameRequired = "error.bank.name-required";
     public const string BankNameTooLong = "error.bank.name-too-long";

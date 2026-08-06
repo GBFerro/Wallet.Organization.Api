@@ -1,5 +1,5 @@
 using Wallet.Organization.Api.Infrastructure.Extensions;
-using Wallet.Organization.Domain.Models.v1.AppSettings;
+using Wallet.Organization.Domain.Models.v1.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
 var appSettings =

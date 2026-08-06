@@ -5,7 +5,3 @@ public sealed record ApiResponse<T>(
     IReadOnlyList<ErrorResponse> Errors,
     IReadOnlyList<WarningResponse> Warnings
 );
-
-public sealed record ErrorResponse(string Code, string Message);
-
-public sealed record WarningResponse(string Code, string Message);

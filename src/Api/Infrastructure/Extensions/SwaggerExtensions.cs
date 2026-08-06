@@ -1,4 +1,4 @@
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 
 namespace Wallet.Organization.Api.Infrastructure.Extensions;
 
@@ -42,20 +42,7 @@ public static class SwaggerExtensions
             );
 
             c.AddSecurityRequirement(
-                new OpenApiSecurityRequirement
-                {
-                    {
-                        new OpenApiSecurityScheme
-                        {
-                            Reference = new OpenApiReference
-                            {
-                                Type = ReferenceType.SecurityScheme,
-                                Id = "Bearer",
-                            },
-                        },
-                        Array.Empty<string>()
-                    },
-                }
+                (document) => new() { [new("Bearer", document)] = [] }
             );
         });
 

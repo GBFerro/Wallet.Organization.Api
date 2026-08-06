@@ -21,6 +21,8 @@
     "error.auth.email-already-exists": "This email is already registered.",
     "error.auth.invalid-refresh-token": "Invalid token.",
 
+    "error.forecast.period-invalid": "Invalid forecast period.",
+
     "error.transaction.not-found": "The transaction does not exist.",
     "error.transactions.empty": "No transactions were found.",
     "error.transaction.description-required": "Description is required.",
