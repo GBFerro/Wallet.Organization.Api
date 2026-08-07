@@ -49,10 +49,11 @@ public class BaseController : ControllerBase
     /// </summary>
     protected async Task<IActionResult> SendResultAsync<T>(
         IRequest<Result<T>> request,
-        HttpStatusCode statusCode
+        HttpStatusCode statusCode,
+        CancellationToken cancellationToken
     )
     {
-        var result = await _mediator.Send(request);
+        var result = await _mediator.Send(request, cancellationToken);
 
         var translatedWarnings = result
             .Warnings.Select(warning => new WarningResponse(

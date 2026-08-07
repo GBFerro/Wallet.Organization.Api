@@ -23,17 +23,22 @@ public class AuthController : BaseController
 
     [HttpPost("sign-up")]
     [ProducesResponseType(typeof(SignUpResponse), (int)HttpStatusCode.Created)]
-    public async Task<IActionResult> SignUp([FromBody] SignUpCommand input) =>
-        await SendResultAsync(input, HttpStatusCode.Created);
+    public async Task<IActionResult> SignUp(
+        [FromBody] SignUpCommand input,
+        CancellationToken cancellationToken
+    ) => await SendResultAsync(input, HttpStatusCode.Created, cancellationToken);
 
     [HttpPost("sign-in")]
     [ProducesResponseType(typeof(SignInResponse), (int)HttpStatusCode.OK)]
-    public async Task<IActionResult> SignIn([FromBody] SignInCommand input) =>
-        await SendResultAsync(input, HttpStatusCode.OK);
+    public async Task<IActionResult> SignIn(
+        [FromBody] SignInCommand input,
+        CancellationToken cancellationToken
+    ) => await SendResultAsync(input, HttpStatusCode.OK, cancellationToken);
 
     [HttpPost("refresh-token")]
     [ProducesResponseType(typeof(RefreshTokenResponse), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> RefreshToken(
-        [FromBody] RefreshTokenCommand input
-    ) => await SendResultAsync(input, HttpStatusCode.OK);
+        [FromBody] RefreshTokenCommand input,
+        CancellationToken cancellationToken
+    ) => await SendResultAsync(input, HttpStatusCode.OK, cancellationToken);
 }
