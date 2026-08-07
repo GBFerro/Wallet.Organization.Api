@@ -17,6 +17,7 @@ public static class DependencyInjectionExtension
 
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddSingleton<IJwtService, JwtService>();
+        services.AddSingleton(TimeProvider.System);
 
         return services;
     }

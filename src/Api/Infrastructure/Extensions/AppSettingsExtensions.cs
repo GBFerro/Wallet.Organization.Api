@@ -1,4 +1,4 @@
-using Wallet.Organization.Domain.Models.v1.AppSettings;
+using Wallet.Organization.Domain.Models.v1.Settings;
 
 namespace Wallet.Organization.Api.Infrastructure.Extensions;
 

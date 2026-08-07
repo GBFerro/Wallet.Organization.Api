@@ -14,3 +14,53 @@ csharp_prefer_braces = true:error
 dotnet_diagnostic.CS0168.severity = warning
 dotnet_diagnostic.CS0219.severity = warning
 dotnet_diagnostic.CS4014.severity = error
+
+# ConfigureAwait: seu doc já decidiu que é inócuo em ASP.NET Core.
+# Mantenha só se algum projeto virar biblioteca redistribuível.
+dotnet_diagnostic.MA0004.severity = none
+
+# Navegações EF são nullable de propósito — t.Payment! é idiomático aqui.
+dotnet_diagnostic.MA0191.severity = none
+
+# Deprecadas em favor das CA equivalentes (evita diagnóstico duplicado).
+dotnet_diagnostic.MA0018.severity = none   # -> CA1000
+dotnet_diagnostic.MA0038.severity = none   # -> CA1822
+dotnet_diagnostic.MA0041.severity = none   # -> CA1822
+
+##### Regras que valem elevar neste domínio #####
+
+# Cultura: o bug de 03/04 ser abril ou março. Elevar para erro.
+dotnet_diagnostic.MA0011.severity = error    # IFormatProvider ausente
+dotnet_diagnostic.MA0074.severity = error    # método culture-sensitive implícito
+dotnet_diagnostic.MA0075.severity = warning  # ToString culture-sensitive
+dotnet_diagnostic.MA0076.severity = warning  # idem, em string interpolada
+
+# Datas
+dotnet_diagnostic.MA0132.severity = error    # conversão implícita p/ DateTimeOffset
+dotnet_diagnostic.MA0133.severity = warning
+dotnet_diagnostic.MA0188.severity = warning  # use TimeProvider, não abstração própria
+dotnet_diagnostic.MA0166.severity = warning  # encaminhe o TimeProvider
+dotnet_diagnostic.MA0167.severity = suggestion
+
+# Async
+dotnet_diagnostic.MA0042.severity = error    # chamada bloqueante em método async
+dotnet_diagnostic.MA0045.severity = warning  # bloqueante mesmo que exija virar async
+dotnet_diagnostic.MA0134.severity = error    # resultado de async ignorado
+
+# Domínio / invariantes
+dotnet_diagnostic.MA0050.severity = error    # validação em método iterador
+dotnet_diagnostic.MA0099.severity = warning  # valor explícito de enum
+dotnet_diagnostic.MA0143.severity = warning  # param de primary ctor deve ser readonly
+
+# Segurança (você já cumpre no ErrorCatalogLoader)
+dotnet_diagnostic.MA0009.severity = error    # timeout de regex
+dotnet_diagnostic.MA0023.severity = error    # ExplicitCapture
+
+MA0051.maximum_lines_per_method = 60
+dotnet_diagnostic.MA0004.severity = none
+dotnet_diagnostic.MA0026.severity = suggestion
+
+[tests/**/*.cs]
+dotnet_diagnostic.MA0011.severity = none     # Assert em teste não precisa de cultura
+dotnet_diagnostic.MA0051.severity = none     # teste de integração é longo mesmo
+dotnet_diagnostic.MA0053.severity = none

@@ -3,7 +3,7 @@ using Microsoft.IdentityModel.Tokens;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 using Wallet.Organization.Domain.Enum;
-using Wallet.Organization.Domain.Models.v1.AppSettings;
+using Wallet.Organization.Domain.Models.v1.Settings;
 using Wallet.Organization.Domain.Shared.v1.Constants;
 
 namespace Wallet.Organization.Api.Infrastructure.Extensions;
@@ -27,11 +27,11 @@ public static class AuthenticationExtensions
                 opt.SaveToken = true;
                 opt.TokenValidationParameters = new TokenValidationParameters
                 {
-                    ValidIssuer = appSettings.JwtConfig.Issuer,
-                    ValidAudience = appSettings.JwtConfig.Audience,
+                    ValidIssuer = appSettings!.JwtConfig!.Issuer,
+                    ValidAudience = appSettings!.JwtConfig!.Audience,
                     IssuerSigningKey = new SymmetricSecurityKey(
                         System.Text.Encoding.UTF8.GetBytes(
-                            appSettings.JwtConfig.SecretKey
+                            appSettings!.JwtConfig!.SecretKey!
                         )
                     ),
                     ValidateIssuer = true,

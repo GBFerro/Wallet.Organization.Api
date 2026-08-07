@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+using Wallet.Organization.Infrastructure.Data.Context;
 
 #nullable disable
 
@@ -16,15 +17,14 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.8")
+                .HasAnnotation("ProductVersion", "10.0.10")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Wallet.Organization.Domain.Entities.v1.Bank", b =>
+            modelBuilder.Entity("Wallet.Organization.Infrastructure.Data.Entities.Bank", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Card")
@@ -33,7 +33,8 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
                     b.Property<Guid>("PaymentId")
                         .HasColumnType("uuid");
@@ -43,26 +44,29 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
                     b.HasIndex("PaymentId")
                         .IsUnique();
 
-                    b.ToTable("Banks");
+                    b.ToTable("Banks", (string)null);
                 });
 
-            modelBuilder.Entity("Wallet.Organization.Domain.Entities.v1.Payment", b =>
+            modelBuilder.Entity("Wallet.Organization.Infrastructure.Data.Entities.Payment", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
-                        .HasColumnType("numeric");
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
 
                     b.Property<string>("Currency")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("text")
-                        .HasDefaultValue("BRL");
+                        .HasMaxLength(3)
+                        .HasColumnType("character(3)")
+                        .HasDefaultValue("BRL")
+                        .IsFixedLength();
 
-                    b.Property<int>("Frequency")
-                        .HasColumnType("integer");
+                    b.Property<string>("Frequency")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<int?>("Installment")
                         .HasColumnType("integer");
@@ -79,13 +83,12 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
                     b.HasIndex("TransactionId")
                         .IsUnique();
 
-                    b.ToTable("Payments");
+                    b.ToTable("Payments", (string)null);
                 });
 
-            modelBuilder.Entity("Wallet.Organization.Domain.Entities.v1.Transaction", b =>
+            modelBuilder.Entity("Wallet.Organization.Infrastructure.Data.Entities.Transaction", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateOnly>("Date")
@@ -93,7 +96,11 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<Guid?>("PaymentId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Type")
                         .IsRequired()
@@ -106,13 +113,12 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Transactions");
+                    b.ToTable("Transactions", (string)null);
                 });
 
-            modelBuilder.Entity("Wallet.Organization.Domain.Entities.v1.User", b =>
+            modelBuilder.Entity("Wallet.Organization.Infrastructure.Data.Entities.User", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -120,14 +126,16 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
 
                     b.Property<string>("Email")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(320)
+                        .HasColumnType("character varying(320)");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("Role")
-                        .HasColumnType("integer");
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("Salt")
                         .IsRequired()
@@ -135,38 +143,45 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
 
                     b.Property<string>("Username")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Users");
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("Username")
+                        .IsUnique();
+
+                    b.ToTable("Users", (string)null);
                 });
 
-            modelBuilder.Entity("Wallet.Organization.Domain.Entities.v1.Bank", b =>
+            modelBuilder.Entity("Wallet.Organization.Infrastructure.Data.Entities.Bank", b =>
                 {
-                    b.HasOne("Wallet.Organization.Domain.Entities.v1.Payment", "Payment")
+                    b.HasOne("Wallet.Organization.Infrastructure.Data.Entities.Payment", "Payment")
                         .WithOne("BankInfo")
-                        .HasForeignKey("Wallet.Organization.Domain.Entities.v1.Bank", "PaymentId")
+                        .HasForeignKey("Wallet.Organization.Infrastructure.Data.Entities.Bank", "PaymentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Payment");
                 });
 
-            modelBuilder.Entity("Wallet.Organization.Domain.Entities.v1.Payment", b =>
+            modelBuilder.Entity("Wallet.Organization.Infrastructure.Data.Entities.Payment", b =>
                 {
-                    b.HasOne("Wallet.Organization.Domain.Entities.v1.Transaction", "Transaction")
+                    b.HasOne("Wallet.Organization.Infrastructure.Data.Entities.Transaction", "Transaction")
                         .WithOne("Payment")
-                        .HasForeignKey("Wallet.Organization.Domain.Entities.v1.Payment", "TransactionId")
+                        .HasForeignKey("Wallet.Organization.Infrastructure.Data.Entities.Payment", "TransactionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Transaction");
                 });
 
-            modelBuilder.Entity("Wallet.Organization.Domain.Entities.v1.Transaction", b =>
+            modelBuilder.Entity("Wallet.Organization.Infrastructure.Data.Entities.Transaction", b =>
                 {
-                    b.HasOne("Wallet.Organization.Domain.Entities.v1.User", "User")
+                    b.HasOne("Wallet.Organization.Infrastructure.Data.Entities.User", "User")
                         .WithMany("Transactions")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -175,18 +190,17 @@ namespace Wallet.Organization.Infrastructure.Data.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Wallet.Organization.Domain.Entities.v1.Payment", b =>
+            modelBuilder.Entity("Wallet.Organization.Infrastructure.Data.Entities.Payment", b =>
                 {
                     b.Navigation("BankInfo");
                 });
 
-            modelBuilder.Entity("Wallet.Organization.Domain.Entities.v1.Transaction", b =>
+            modelBuilder.Entity("Wallet.Organization.Infrastructure.Data.Entities.Transaction", b =>
                 {
-                    b.Navigation("Payment")
-                        .IsRequired();
+                    b.Navigation("Payment");
                 });
 
-            modelBuilder.Entity("Wallet.Organization.Domain.Entities.v1.User", b =>
+            modelBuilder.Entity("Wallet.Organization.Infrastructure.Data.Entities.User", b =>
                 {
                     b.Navigation("Transactions");
                 });

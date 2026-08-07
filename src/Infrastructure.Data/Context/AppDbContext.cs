@@ -42,5 +42,7 @@ public sealed class AppDbContext(
         configurationBuilder.Properties<TransactionType>().HaveConversion<string>();
         configurationBuilder.Properties<PaymentMethodType>().HaveConversion<string>();
         configurationBuilder.Properties<CardType>().HaveConversion<string>();
+        configurationBuilder.Properties<RecurrenceType>().HaveConversion<string>();
+        configurationBuilder.Properties<Role>().HaveConversion<string>();
     }
 }

@@ -10,11 +10,7 @@ public static class ControllerExtensions
         {
             options.SuppressInferBindingSourcesForParameters = true;
         });
-
-        services.AddControllers(options =>
-        {
-            options.Filters.Add<GlobalExceptionFilter>();
-        });
+        services.AddControllers();
 
         return services;
     }

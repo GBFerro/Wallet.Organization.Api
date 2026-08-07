@@ -1,3 +1,4 @@
+using Wallet.Organization.Api.Infrastructure;
 using Wallet.Organization.Api.Infrastructure.Extensions;
 using Wallet.Organization.Domain.Models.v1.Settings;
 
@@ -20,6 +21,8 @@ builder
     .AddDependencyInjection()
     .AddDataSources()
     .AddContext()
+    .AddExceptionHandler<GlobalExceptionHandler>()
+    .AddProblemDetails()
     .AddApiControllers();
 
 var app = builder.Build();

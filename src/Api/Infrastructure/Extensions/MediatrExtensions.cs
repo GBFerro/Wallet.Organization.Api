@@ -1,5 +1,4 @@
 using Wallet.Organization.Domain.Command.v1.CreateTransaction;
-using Wallet.Organization.Domain.Query.v1.SearchTransaction;
 
 namespace Wallet.Organization.Api.Infrastructure.Extensions;
 
@@ -12,8 +11,7 @@ public static class MediatRExtensions
         services.AddMediatR(cfg =>
         {
             cfg.RegisterServicesFromAssemblies(
-                typeof(CreateTransactionHandler).Assembly,
-                typeof(SearchTransactionsHandler).Assembly
+                typeof(CreateTransactionHandler).Assembly
             );
         });
 
