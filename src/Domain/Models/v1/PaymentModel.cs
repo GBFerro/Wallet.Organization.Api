@@ -1,3 +1,4 @@
+using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Enum;
 
 namespace Wallet.Organization.Domain.Models.v1;
@@ -67,6 +68,16 @@ public sealed class PaymentModel
                 "Installment, quando informado, deve ser maior que zero.",
                 nameof(installment)
             );
+        }
+
+        if (installment is not null && frequency is not RecurrenceType.Monthly)
+        {
+            throw new Exception(ErrorCatalog.PaymentInstallmentRequiresMonthly);
+        }
+
+        if (installment is <= 1)
+        {
+            throw new Exception(ErrorCatalog.PaymentInstallmentInvalid);
         }
 
         return new PaymentModel(

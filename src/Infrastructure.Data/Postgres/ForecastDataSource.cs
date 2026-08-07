@@ -1,226 +1,61 @@
 using Microsoft.EntityFrameworkCore;
-using Wallet.Organization.CrossCutting.Exceptions.Configuration;
-using Wallet.Organization.Domain.Command.v1.ForecastEngine;
-using Wallet.Organization.Domain.Entities.v1;
-using Wallet.Organization.Domain.Enum.v1;
+using Wallet.Organization.Domain.Enum;
 using Wallet.Organization.Domain.Interfaces.v1.DataSource;
+using Wallet.Organization.Domain.Models.v1.Forecast;
+using Wallet.Organization.Domain.Shared.v1.ValueObjects;
 using Wallet.Organization.Infrastructure.Data.Context;
-using Wallet.Organization.Infrastructure.Data.Shared;
-using static Wallet.Organization.Domain.Command.v1.ForecastEngine.ForecastResponse;
+using Wallet.Organization.Infrastructure.Data.Mapper.v1;
 
 namespace Wallet.Organization.Infrastructure.Data.Postgres;
 
-public sealed class ForecastDataSource : DataSourceBase, IForecastDataSource
+public sealed class ForecastDataSource(AppDbContext appContext) : IForecastDataSource
 {
-    private readonly AppDbContext _context;
+    public Task<ForecastDataSetModel> GetForecastDataAsync(
+        DateRange range,
+        CancellationToken cancellationToken
+    ) => GetForecastDataInternalAsync(range, cancellationToken);
 
-    public ForecastDataSource(AppDbContext appContext)
-        : base()
-    {
-        _context = appContext;
-    }
-
-    public async Task<ForecastResponse> GetForecastDataAsync(
-        DateOnly startDate,
-        DateOnly endDate
+    private async Task<ForecastDataSetModel> GetForecastDataInternalAsync(
+        DateRange range,
+        CancellationToken cancellationToken
     )
     {
-        return await ExecuteAsync(async () =>
-            await GetForecastDataInternal(startDate, endDate)
-        );
-    }
+        var oneOffBalanceBefore = await appContext
+            .Transactions.Where(t =>
+                t.Payment!.Frequency == RecurrenceType.OneTime && t.Date < range.Start
+            )
+            .SumAsync(
+                t =>
+                    t.Type == TransactionType.Income
+                        ? t.Payment!.Amount
+                        : -t.Payment!.Amount,
+                cancellationToken
+            );
 
-    private async Task<ForecastResponse> GetForecastDataInternal(
-        DateOnly startDate,
-        DateOnly endDate
-    )
-    {
-        var warnings = new List<Warning>();
-        var transactions = _context
-            .Transactions.Where(t => t.Date >= startDate && t.Date <= endDate)
+        var oneOffInWindow = await appContext
+            .Transactions.AsNoTracking()
+            .Where(t =>
+                t.Payment!.Frequency == RecurrenceType.OneTime
+                && t.Date >= range.Start
+                && t.Date < range.EndExclusive
+            )
+            .Include(t => t.Payment)
             .OrderBy(t => t.Date)
-            .Include(t => t.Payment.BankInfo)
-            .AsNoTracking();
+            .ToListAsync(cancellationToken);
 
-        var initialBalance = await _context
-            .Transactions.Where(t => t.Date < startDate)
-            .SumAsync(t =>
-                t.Type.Equals(TransactionType.Income)
-                    ? t.Payment.Amount
-                    : -t.Payment.Amount
-            );
+        var recurringTemplates = await appContext
+            .Transactions.AsNoTracking()
+            .Where(t =>
+                t.Payment!.Frequency != RecurrenceType.OneTime
+                && t.Date < range.EndExclusive
+            )
+            .Include(t => t.Payment)
+            .ToListAsync(cancellationToken);
 
-        var expandedRecurrentTransactions = ExpandRecurrentTransactions(
-            _context
-                .Transactions.Where(t =>
-                    !t.Payment.Frequency.Equals(RecurrenceType.OneTime)
-                    && !t.Payment.Frequency.Equals(RecurrenceType.None)
-                )
-                .Include(t => t.Payment)
-                .ToList(),
-            startDate,
-            endDate
+        return new ForecastDataSetModel(
+            oneOffBalanceBefore,
+            [.. oneOffInWindow.Select(TransactionMapper.ToDomain)],
+            [.. recurringTemplates.Select(TransactionMapper.ToDomain)]
         );
-
-        var forecastData = transactions
-            .ToList()
-            .Concat(expandedRecurrentTransactions)
-            .DistinctBy(x => new { x.Id, x.Date })
-            .GroupBy(t => t.Date)
-            .ToDictionary(
-                g => g.Key,
-                g => new
-                {
-                    Date = g.Key,
-                    Income = g.Where(t => t.Type.Equals(TransactionType.Income))
-                        .Sum(t => t.Payment.Amount),
-                    CardExpenses = g.Where(t =>
-                            t.Type.Equals(TransactionType.Expense)
-                            && t.Payment.Method.Equals(PaymentMethodType.CreditCard)
-                        )
-                        .Sum(t => t.Payment.Amount),
-                    DebitExpenses = g.Where(t =>
-                            t.Type.Equals(TransactionType.Expense)
-                            && (
-                                t.Payment.Method.Equals(PaymentMethodType.DebitCard)
-                                || t.Payment.Method.Equals(PaymentMethodType.Pix)
-                                || t.Payment.Method.Equals(PaymentMethodType.Cash)
-                            )
-                        )
-                        .Sum(t => t.Payment.Amount),
-                    OtherExpenses = g.Where(t =>
-                            t.Type.Equals(TransactionType.Expense)
-                            && t.Payment.Method.Equals(PaymentMethodType.Other)
-                        )
-                        .Sum(t => t.Payment.Amount),
-                    TotalExpenses = g.Where(t => t.Type.Equals(TransactionType.Expense))
-                        .Sum(t => t.Payment.Amount),
-                }
-            );
-
-        var dateRange = Enumerable
-            .Range(0, endDate.DayNumber - startDate.DayNumber + 1)
-            .Select(offset => startDate.AddDays(offset))
-            .ToList();
-
-        decimal currentAmount = initialBalance;
-        var projections = dateRange.Select(d =>
-        {
-            if (forecastData.TryGetValue(d, out var data))
-            {
-                currentAmount += data.Income - data.TotalExpenses;
-                return new Projection()
-                {
-                    Date = d,
-                    Income = data.Income,
-                    CardExpenses = -data.CardExpenses,
-                    DebitExpenses = -data.DebitExpenses,
-                    OtherExpenses = -data.OtherExpenses,
-                    TotalExpenses = data.TotalExpenses,
-                    CurrentAmount = currentAmount,
-                    Net = currentAmount,
-                };
-            }
-            return new Projection()
-            {
-                Date = d,
-                Income = 0m,
-                CardExpenses = 0m,
-                DebitExpenses = 0m,
-                OtherExpenses = 0m,
-                TotalExpenses = 0m,
-                CurrentAmount = currentAmount,
-                Net = currentAmount,
-            };
-        });
-
-        return new ForecastResponse()
-        {
-            StartDate = startDate,
-            Projections = projections,
-        };
-    }
-
-    private IEnumerable<Domain.Entities.v1.Transaction> ExpandRecurrentTransactions(
-        IEnumerable<Domain.Entities.v1.Transaction> recurrentTransactions,
-        DateOnly startDate,
-        DateOnly endDate
-    )
-    {
-        return recurrentTransactions.SelectMany(recurrent =>
-        {
-            var dates = recurrent.Payment.Installment is null
-                ? GenerateRecurringDates(
-                    recurrent.Date,
-                    endDate,
-                    recurrent.Payment.Frequency
-                )
-                : GenerateInstallmentDates(
-                    recurrent.Date,
-                    endDate,
-                    recurrent.Payment.Installment ?? 0
-                );
-            return dates
-                .Where(d => d >= startDate && d <= endDate)
-                .Select(d => new Transaction
-                {
-                    Id = recurrent.Id,
-                    Type = recurrent.Type,
-                    Description = recurrent.Description,
-                    Date = d,
-                    Payment = new Payment
-                    {
-                        Id = Guid.NewGuid(),
-                        Amount = recurrent.Payment.Amount,
-                        Method = recurrent.Payment.Method,
-                        Currency = recurrent.Payment.Currency,
-                        BankInfo = recurrent.Payment.BankInfo,
-                        Frequency = recurrent.Payment.Frequency,
-                    },
-                });
-        });
-    }
-
-    private static IEnumerable<DateOnly> GenerateRecurringDates(
-        DateOnly start,
-        DateOnly end,
-        RecurrenceType recurrence
-    )
-    {
-        var dates = new List<DateOnly>();
-        var current = start;
-
-        while (current <= end)
-        {
-            dates.Add(current);
-            current = recurrence switch
-            {
-                RecurrenceType.Daily => current.AddDays(1),
-                RecurrenceType.Weekly => current.AddDays(7),
-                RecurrenceType.Monthly => current.AddMonths(1),
-                RecurrenceType.Yearly => current.AddYears(1),
-                _ => current,
-            };
-        }
-
-        return dates.Distinct();
-    }
-
-    private static IEnumerable<DateOnly> GenerateInstallmentDates(
-        DateOnly start,
-        DateOnly end,
-        int installment
-    )
-    {
-        var dates = new List<DateOnly>();
-        var current = start;
-
-        for (int i = 0; i < installment; i++)
-        {
-            dates.Add(current);
-            current = current.AddMonths(1);
-        }
-
-        return dates.Distinct();
     }
 }

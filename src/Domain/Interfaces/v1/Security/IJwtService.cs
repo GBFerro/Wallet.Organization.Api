@@ -8,5 +8,5 @@ public interface IJwtService
 
     string GenerateRefreshToken(IEnumerable<Claim> claims);
 
-    Dictionary<string, Claim> ValidateRefreshToken(string refreshToken);
+    IDictionary<string, Claim> ValidateRefreshToken(string refreshToken);
 }

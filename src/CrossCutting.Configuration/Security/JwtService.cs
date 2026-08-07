@@ -3,7 +3,7 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using Wallet.Organization.Domain.Interfaces.v1.Security;
-using Wallet.Organization.Domain.Models.v1.AppSettings;
+using Wallet.Organization.Domain.Models.v1.Settings;
 
 namespace Wallet.Organization.CrossCutting.Configuration.Security;
 
@@ -19,7 +19,7 @@ public class JwtService : IJwtService
     public string GenerateAccessToken(IEnumerable<Claim> claims)
     {
         var tokenHandler = new JwtSecurityTokenHandler();
-        var secret = Encoding.UTF8.GetBytes(_appSettings.JwtConfig.SecretKey);
+        var secret = Encoding.UTF8.GetBytes(_appSettings!.JwtConfig!.SecretKey!);
 
         var tokenConfig = new SecurityTokenDescriptor()
         {
@@ -43,7 +43,7 @@ public class JwtService : IJwtService
     public string GenerateRefreshToken(IEnumerable<Claim> claims)
     {
         var tokenHandler = new JwtSecurityTokenHandler();
-        var secret = Encoding.UTF8.GetBytes(_appSettings.JwtConfig.SecretKey);
+        var secret = Encoding.UTF8.GetBytes(_appSettings!.JwtConfig!.SecretKey!);
 
         var tokenConfig = new SecurityTokenDescriptor()
         {
@@ -64,10 +64,10 @@ public class JwtService : IJwtService
         return tokenHandler.WriteToken(tokenCreated);
     }
 
-    public Dictionary<string, Claim> ValidateRefreshToken(string refreshToken)
+    public IDictionary<string, Claim> ValidateRefreshToken(string refreshToken)
     {
         var tokenHandler = new JwtSecurityTokenHandler();
-        var secret = Encoding.UTF8.GetBytes(_appSettings.JwtConfig.SecretKey);
+        var secret = Encoding.UTF8.GetBytes(_appSettings!.JwtConfig!.SecretKey!);
 
         var principal = tokenHandler.ValidateToken(
             refreshToken,
@@ -89,14 +89,19 @@ public class JwtService : IJwtService
 
         if (principal is { Identity.IsAuthenticated: false })
         {
-            return null;
+            return null!;
         }
 
-        if (jwtToken?.Header?.Typ != "REFRESH")
+        if (
+            !jwtToken!.Header!.Typ.Equals("REFRESH", StringComparison.OrdinalIgnoreCase)
+        )
         {
-            return null;
+            return null!;
         }
 
-        return jwtToken.Claims.ToDictionary(c => c.Type);
+        return jwtToken.Claims.ToDictionary(
+            c => c.Type,
+            StringComparer.OrdinalIgnoreCase
+        );
     }
 }

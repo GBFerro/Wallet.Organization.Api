@@ -6,12 +6,11 @@ namespace Wallet.Organization.Domain.Enum;
 public enum Period
 {
     None = -1,
-    ThisYear,
-    Year,
-    ThisSemester,
-    Semester,
-    ThisQuarter,
-    Quarter,
-    ThisTrimester,
-    Trimester,
+    RestOfQuarter = 1,
+    RestOfSemester = 2,
+    RestOfYear = 3,
+
+    NextThreeMonths = 10,
+    NextSixMonths = 11,
+    NextTwelveMonths = 12,
 }

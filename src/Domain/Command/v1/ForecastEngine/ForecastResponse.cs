@@ -1,27 +1,11 @@
 ﻿namespace Wallet.Organization.Domain.Command.v1.ForecastEngine;
 
-public sealed partial class ForecastResponse
+public sealed record ForecastResponse
 {
-    public DateOnly StartDate { get; set; }
+    public DateOnly StartDate { get; init; }
+    public DateOnly EndDate { get; init; }
+    public decimal OpeningBalance { get; init; }
+    public decimal ClosingBalance { get; init; }
 
-    public IEnumerable<Projection> Projections { get; set; }
-
-    public class Projection
-    {
-        public DateOnly Date { get; set; }
-
-        public decimal Net { get; set; }
-
-        public decimal Income { get; set; }
-
-        public decimal CardExpenses { get; set; }
-
-        public decimal DebitExpenses { get; set; }
-
-        public decimal OtherExpenses { get; set; }
-
-        public decimal TotalExpenses { get; set; }
-
-        public decimal CurrentAmount { get; set; }
-    }
+    public IReadOnlyList<DailyProjectionResponse> Projections { get; init; } = [];
 }

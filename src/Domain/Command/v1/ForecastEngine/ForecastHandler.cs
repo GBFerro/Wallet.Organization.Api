@@ -1,49 +1,36 @@
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
-using Wallet.Organization.Domain.Enum.v1;
+using Wallet.Organization.Domain.Command.v1.ForecastEngine.Mapper;
 using Wallet.Organization.Domain.Interfaces.v1.DataSource;
 using Wallet.Organization.Domain.Interfaces.v1.ResultMediatr;
+using Wallet.Organization.Domain.Services.v1.Forecast;
 
 namespace Wallet.Organization.Domain.Command.v1.ForecastEngine;
 
-public class ForecastHandler : IResultHandler<ForecastCommand, ForecastResponse>
+public sealed class ForecastHandler(
+    IForecastDataSource forecastDataSource,
+    TimeProvider timeProvider
+) : IResultHandler<ForecastCommand, ForecastResponse>
 {
-    private readonly DateTime TODAY = DateTime.UtcNow;
-    private readonly DateTime _today;
-    private readonly DateOnly START_DATE;
-    private readonly IForecastDataSource _forecastDataSource;
-
-    public ForecastHandler(IForecastDataSource forecastDataSource)
-    {
-        _forecastDataSource = forecastDataSource;
-        _today = DateTime.UtcNow;
-        START_DATE = new DateOnly(_today.Year, _today.Month, 1);
-    }
-
     public async Task<Result<ForecastResponse>> Handle(
         ForecastCommand request,
         CancellationToken cancellationToken
     )
     {
-        var endDate = ForecastDateRange.ResolveEndDate(START_DATE, request.Period);
+        var timeZone = TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo");
 
-        var forecast = await _forecastDataSource.GetForecastDataAsync(
-            START_DATE,
-            endDate
+        var today = DateOnly.FromDateTime(
+            TimeZoneInfo.ConvertTime(timeProvider.GetUtcNow(), timeZone).DateTime
         );
 
-        if (forecast is null)
-        {
-            return Result.Failure(
-                new List<Error>
-                {
-                    Error.Custom(
-                        System.Net.HttpStatusCode.InternalServerError,
-                        ErrorCatalog.ForecastDataSourceError
-                    ),
-                }
-            );
-        }
+        var range = ForecastWindow.For(today, request.Period);
 
-        return Result<ForecastResponse>.Success(forecast);
+        var data = await forecastDataSource.GetForecastDataAsync(
+            range,
+            cancellationToken
+        );
+
+        var forecast = ForecastCalculator.Calculate(range, data);
+
+        return Result<ForecastResponse>.Success(ForecastMapper.ToResponse(forecast));
     }
 }
