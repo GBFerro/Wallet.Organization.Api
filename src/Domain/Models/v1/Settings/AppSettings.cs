@@ -12,4 +12,7 @@ public class AppSettings
 
     [JsonPropertyName("JwtConfig")]
     public JwtConfig? JwtConfig { get; set; }
+
+    [JsonPropertyName("BusinessTimeZoneId")]
+    public string? BusinessTimeZoneId { get; set; }
 }
