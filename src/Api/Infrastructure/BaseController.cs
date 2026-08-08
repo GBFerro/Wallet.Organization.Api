@@ -9,19 +9,13 @@ using Wallet.Organization.Domain.Enum;
 namespace Wallet.Organization.Api.Infrastructure;
 
 [ApiController]
-public class BaseController : ControllerBase
+public class BaseController(
+    IMediator mediator,
+    IErrorMessageProvider errorMessageProvider
+) : ControllerBase
 {
-    private readonly IMediator _mediator;
-    private readonly IErrorMessageProvider _errorMessageProvider;
-
-    public BaseController(
-        IMediator mediator,
-        IErrorMessageProvider errorMessageProvider
-    )
-    {
-        _mediator = mediator;
-        _errorMessageProvider = errorMessageProvider;
-    }
+    private readonly IMediator _mediator = mediator;
+    private readonly IErrorMessageProvider _errorMessageProvider = errorMessageProvider;
 
     /// <summary>
     /// Sends a query/command through MediatR and returns the result directly
@@ -29,18 +23,25 @@ public class BaseController : ControllerBase
     /// </summary>
     protected async Task<IActionResult> SendAsync<T>(
         IRequest<T> request,
-        HttpStatusCode statusCode
+        HttpStatusCode statusCode,
+        CancellationToken cancellationToken
     )
     {
-        return StatusCode((int)statusCode, await _mediator.Send(request));
+        return StatusCode(
+            (int)statusCode,
+            await _mediator.Send(request, cancellationToken)
+        );
     }
 
     /// <summary>
     /// Sends a query/command and returns Ok() - useful for void operations
     /// </summary>
-    protected async Task<IActionResult> SendCommandAsync<T>(IRequest<T> request)
+    protected async Task<IActionResult> SendCommandAsync<T>(
+        IRequest<T> request,
+        CancellationToken cancellationToken
+    )
     {
-        await _mediator.Send(request);
+        await _mediator.Send(request, cancellationToken);
         return Ok();
     }
 
