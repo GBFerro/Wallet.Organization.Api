@@ -2,9 +2,17 @@
   <PropertyGroup>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+
+    <!--
+      CA1707 proíbe underscore em nome de membro. Nos testes o underscore é a
+      convenção deliberada (Method_WhenCondition_ShouldExpectation): é o que
+      torna o nome legível no relatório do runner. Suprimir só aqui mantém a
+      regra valendo no código de produção.
+    -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
   </PropertyGroup>
 
- <ItemGroup>
+  <ItemGroup>
     <!-- Motor de testes -->
     <PackageReference Include="xunit.v3" Version="3.2.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">

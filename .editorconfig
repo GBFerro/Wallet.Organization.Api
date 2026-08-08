@@ -60,7 +60,8 @@ MA0051.maximum_lines_per_method = 60
 dotnet_diagnostic.MA0004.severity = none
 dotnet_diagnostic.MA0026.severity = suggestion
 
-[tests/**/*.cs]
+[src/Tests/**/*.cs]
 dotnet_diagnostic.MA0011.severity = none     # Assert em teste não precisa de cultura
 dotnet_diagnostic.MA0051.severity = none     # teste de integração é longo mesmo
 dotnet_diagnostic.MA0053.severity = none
+dotnet_diagnostic.CA1707.severity = none
