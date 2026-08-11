@@ -1,13 +1,12 @@
 using FluentValidation;
 using MediatR;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
-using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
+using Wallet.Organization.Domain.Enum;
 
 namespace Wallet.Organization.Api.Infrastructure;
 
 public class ValidatorBehavior<TRequest, TResponse>(
-    IEnumerable<IValidator<TRequest>> validators,
-    IErrorMessageProvider catalog
+    IEnumerable<IValidator<TRequest>> validators
 ) : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
 {
@@ -36,16 +35,13 @@ public class ValidatorBehavior<TRequest, TResponse>(
 
         var errors = failures
             .Select(f =>
-            {
-                var message = !string.IsNullOrWhiteSpace(f.ErrorCode)
-                    ? catalog.GetMessage(f.ErrorCode)
-                    : f.ErrorMessage;
-
-                return Error.BadRequest(
-                    message: message,
-                    code: f.ErrorCode ?? ErrorCatalog.BadRequest
-                );
-            })
+                Error.BadRequest(
+                    code: nameof(ErrorType.Validation),
+                    message: string.IsNullOrWhiteSpace(f.ErrorCode)
+                        ? f.ErrorMessage
+                        : f.ErrorCode
+                )
+            )
             .ToList();
 
         return CreateFailureResult(errors);
@@ -55,9 +51,9 @@ public class ValidatorBehavior<TRequest, TResponse>(
     {
         var failureMethod = typeof(TResponse).GetMethod(
             nameof(Result<>.Failure),
-            [typeof(List<Error>)]
+            [typeof(IReadOnlyList<Error>), typeof(IReadOnlyList<Warning>)]
         );
 
-        return (TResponse)failureMethod!.Invoke(null, [errors])!;
+        return (TResponse)failureMethod!.Invoke(null, [errors, null])!;
     }
 }
