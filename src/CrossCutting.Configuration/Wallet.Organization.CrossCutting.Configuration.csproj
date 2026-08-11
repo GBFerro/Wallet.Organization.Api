@@ -1,5 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-<ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Domain\Wallet.Organization.Domain.csproj" />
   </ItemGroup>
 </Project>
