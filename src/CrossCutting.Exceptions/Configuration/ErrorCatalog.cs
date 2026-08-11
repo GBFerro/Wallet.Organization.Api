@@ -62,6 +62,7 @@ public static class ErrorCatalog
     public const string TransactionDescriptionTooLong =
         "error.transaction.description-too-long";
     public const string TransactionDateRequired = "error.transaction.date-required";
+    public const string TransactionIdRequired = "error.transaction.id-required";
     public const string TransactionTypeInvalid = "error.transaction.type-invalid";
     public const string TransactionUserRequired = "error.transaction.user-required";
 

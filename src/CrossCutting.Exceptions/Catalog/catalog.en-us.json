@@ -25,6 +25,7 @@
     "error.transaction.description-required": "Description is required.",
     "error.transaction.description-too-long": "Description must not exceed 250 characters.",
     "error.transaction.date-required": "Date is required.",
+    "error.transaction.id-required": "Transaction id is required.",
     "error.transaction.type-invalid": "Invalid transaction type.",
     "error.payment.required": "Payment is required.",
     "error.payment.amount-invalid": "Amount must be greater than zero.",

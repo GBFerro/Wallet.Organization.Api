@@ -25,6 +25,7 @@
     "error.transaction.description-required": "A descrição é obrigatória.",
     "error.transaction.description-too-long": "A descrição não pode exceder 250 caracteres.",
     "error.transaction.date-required": "A data é obrigatória.",
+    "error.transaction.id-required": "O identificador da transação é obrigatório.",
     "error.transaction.type-invalid": "Tipo de transação inválido.",
     "error.payment.required": "O pagamento é obrigatório.",
     "error.payment.amount-invalid": "O valor deve ser maior que zero.",

@@ -8,6 +8,8 @@ using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 using Wallet.Organization.Domain.Command.v1.CreateTransaction;
 using Wallet.Organization.Domain.Command.v1.DeleteTransaction;
 using Wallet.Organization.Domain.Command.v1.UpdateTransaction;
+using Wallet.Organization.Domain.Query.v1.SearchTransaction;
+using Wallet.Organization.Domain.Query.v1.SearchTransactionById;
 using Wallet.Organization.Domain.Shared.v1.Constants;
 
 namespace Wallet.Organization.Api.Controller;
@@ -30,22 +32,30 @@ public class TransactionController(
         CancellationToken cancellationToken
     ) => await SendResultAsync(input, HttpStatusCode.Created, cancellationToken);
 
-    // [HttpGet]
-    // [ProducesResponseType(
-    //     typeof(IEnumerable<SearchTransactionsResponse>),
-    //     (int)HttpStatusCode.OK
-    // )]
-    // public async Task<IActionResult> SearchTransaction(
-    //     [FromQuery] SearchTransactionsQuery input
-    // ) => await SendResultAsync(input, HttpStatusCode.OK);
+    [HttpGet]
+    [ProducesResponseType(
+        typeof(IEnumerable<SearchTransactionsResponse>),
+        (int)HttpStatusCode.OK
+    )]
+    public async Task<IActionResult> SearchTransaction(
+        [FromQuery] SearchTransactionsQuery input,
+        CancellationToken cancellationToken
+    ) => await SendResultAsync(input, HttpStatusCode.OK, cancellationToken);
 
-    // [HttpGet("{id}")]
-    // [ProducesResponseType(
-    //     typeof(SearchTransactionByIdResponse),
-    //     (int)HttpStatusCode.OK
-    // )]
-    // public async Task<IActionResult> SearchTransactionById([FromRoute] Guid id) =>
-    //     await SendResultAsync(new SearchTransactionByIdQuery(id), HttpStatusCode.OK);
+    [HttpGet("{id}")]
+    [ProducesResponseType(
+        typeof(SearchTransactionByIdResponse),
+        (int)HttpStatusCode.OK
+    )]
+    public async Task<IActionResult> SearchTransactionById(
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken
+    ) =>
+        await SendResultAsync(
+            new SearchTransactionByIdQuery(id),
+            HttpStatusCode.OK,
+            cancellationToken
+        );
 
     [HttpPut("{id}")]
     [ProducesResponseType(typeof(NoContent), (int)HttpStatusCode.Accepted)]
