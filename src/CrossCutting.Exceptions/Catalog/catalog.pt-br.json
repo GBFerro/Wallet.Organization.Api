@@ -39,6 +39,7 @@
     "error.external.timeout": "A operação excedeu o tempo limite. Tente novamente.",
     "error.external.failure": "Um serviço externo falhou ao processar a solicitação.",
     "error.external.unreachable": "Não foi possível acessar um serviço necessário no momento.",
+    "error.auth.token-required": "O token de autenticação não pôde ser gerado.",
     "error.auth.user-id-missing": "Não foi possível identificar o usuário a partir do token.",
     "error.user.email-required": "O e-mail é obrigatório.",
     "error.user.email-invalid": "Informe um e-mail válido.",
