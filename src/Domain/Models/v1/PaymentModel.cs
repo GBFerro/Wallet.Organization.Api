@@ -49,7 +49,7 @@ public sealed class PaymentModel
         if (amount <= 0)
         {
             throw new ArgumentException(
-                "Amount deve ser maior que zero.",
+                ErrorCatalog.PaymentAmountInvalid,
                 nameof(amount)
             );
         }
@@ -57,27 +57,25 @@ public sealed class PaymentModel
         if (string.IsNullOrWhiteSpace(currency) || currency.Trim().Length != 3)
         {
             throw new ArgumentException(
-                "Currency deve ser um código ISO de 3 letras (ex.: BRL, USD).",
+                ErrorCatalog.PaymentCurrencyInvalid,
                 nameof(currency)
-            );
-        }
-
-        if (installment is <= 0)
-        {
-            throw new ArgumentException(
-                "Installment, quando informado, deve ser maior que zero.",
-                nameof(installment)
             );
         }
 
         if (installment is not null && frequency is not RecurrenceType.Monthly)
         {
-            throw new Exception(ErrorCatalog.PaymentInstallmentRequiresMonthly);
+            throw new ArgumentException(
+                ErrorCatalog.PaymentInstallmentRequiresMonthly,
+                nameof(installment)
+            );
         }
 
         if (installment is <= 1)
         {
-            throw new Exception(ErrorCatalog.PaymentInstallmentInvalid);
+            throw new ArgumentException(
+                ErrorCatalog.PaymentInstallmentInvalid,
+                nameof(installment)
+            );
         }
 
         return new PaymentModel(
