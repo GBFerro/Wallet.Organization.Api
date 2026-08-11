@@ -57,7 +57,6 @@ public sealed class ForecastCalculatorTest
             DataSet(balanceBefore: 0m, recurring: [salary])
         );
 
-        // Nov + Dec 2025 occur before the window: 2 x 1,000.
         forecast.OpeningBalance.ShouldBe(2_000m);
 
         var fifth = forecast.Projections.Single(p =>
@@ -239,7 +238,6 @@ public sealed class ForecastCalculatorTest
             DataSet(recurring: [installments])
         );
 
-        // Only the January instalment lands inside; the other eleven fall outside.
         forecast.ClosingBalance.ShouldBe(-200m);
     }
 

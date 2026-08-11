@@ -3,13 +3,6 @@ using Wallet.Organization.Domain.Models.v1;
 
 namespace Wallet.Organization.Tests.Unit.Builders;
 
-/// <summary>
-/// Fixtures for the forecast engine tests.
-///
-/// Uses <c>Restore</c> rather than <c>Create</c> so tests can express states
-/// <c>Create</c> rejects — and because rehydration from the database is where
-/// the engine's data actually comes from.
-/// </summary>
 internal static class ForecastBuilders
 {
     public static TransactionModel Transaction(

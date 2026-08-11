@@ -55,8 +55,6 @@ public sealed class ForecastHandlerTest
     [Fact]
     public async Task Handle_AtMonthBoundary_ShouldUseBusinessTimeZoneNotUtc()
     {
-        // 31 March at 21:30 in Sao Paulo is already 1 April 00:30 in UTC.
-        // Using UTC would push the whole window one quarter forward.
         ClockAt(new DateTimeOffset(2026, 4, 1, 0, 30, 0, TimeSpan.Zero));
 
         var range = await CapturedRangeFor(Period.RestOfQuarter);
@@ -70,7 +68,6 @@ public sealed class ForecastHandlerTest
     {
         ClockAt(new DateTimeOffset(2026, 4, 1, 0, 30, 0, TimeSpan.Zero));
 
-        // Same instant, configured as UTC: the current day is now 1 April.
         var range = await CapturedRangeFor(Period.RestOfQuarter, Handler("UTC"));
 
         range.Start.ShouldBe(new DateOnly(2026, 4, 1));
@@ -103,7 +100,6 @@ public sealed class ForecastHandlerTest
             );
 
         result.IsSuccess.ShouldBeTrue();
-        // The internal window ends at 1 April exclusive; the contract exposes 31 March.
         result.Data.StartDate.ShouldBe(new DateOnly(2026, 3, 1));
         result.Data.EndDate.ShouldBe(new DateOnly(2026, 3, 31));
     }
@@ -119,7 +115,6 @@ public sealed class ForecastHandlerTest
                 TestContext.Current.CancellationToken
             );
 
-        // Jan (31) + Feb (28) + Mar (31) = 90 days in 2026.
         result.Data.Projections.Count.ShouldBe(90);
         result.Data.Projections[0].Date.ShouldBe(new DateOnly(2026, 1, 1));
         result.Data.Projections[^1].Date.ShouldBe(new DateOnly(2026, 3, 31));

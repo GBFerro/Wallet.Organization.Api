@@ -159,8 +159,6 @@ public sealed class RecurrenceExpanderTest
             firstOccurrence: new DateOnly(2026, 1, 31)
         );
 
-        // AddMonths clamps to the last valid day: 31 Jan -> 28 Feb (2026 is not a
-        // leap year).
         occurrences.ShouldBe([
             new DateOnly(2026, 1, 31),
             new DateOnly(2026, 2, 28),
@@ -172,7 +170,6 @@ public sealed class RecurrenceExpanderTest
     [Fact]
     public void Occurrences_WhenRecurrenceIsNotSupported_ShouldThrowOnEnumeration()
     {
-        // The method is an iterator: the exception only surfaces once consumed.
         Should.Throw<ArgumentOutOfRangeException>(() =>
             Expand(RecurrenceType.Custom, installments: 3, new DateOnly(2027, 1, 1))
         );
@@ -188,7 +185,6 @@ public sealed class RecurrenceExpanderTest
             untilExclusive: DateOnly.MaxValue
         );
 
-        // Were the implementation eager, this would never terminate.
         occurrences
             .Take(3)
             .ShouldBe([
