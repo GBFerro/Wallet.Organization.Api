@@ -88,7 +88,7 @@ Always go through the factories — never `new` a model or mutate field-by-field
 
 Port methods exchange **domain models** (`UserModel`, `TransactionModel`), never EF entities — that boundary is what keeps this project infrastructure-free.
 
-`IUserDataSource` is declared but has **no live implementation** (`Postgres/UserDataSource.cs` is fully commented out) and is not registered in DI. Don't inject it without implementing and registering it first.
+`IUserDataSource` is declared but has **no live implementation** and is not registered in DI. Don't inject it without implementing and registering it first.
 
 ## Other folders
 

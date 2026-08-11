@@ -67,6 +67,6 @@ dotnet ef migrations script --idempotent --project src/Infrastructure.Data --sta
 
 Verify before relying on any of these:
 
-- **`Postgres/UserDataSource.cs` is entirely commented out**, and the commented code references `Wallet.Organization.Domain.Entities.User` — a namespace that doesn't exist (entities live here, and the port `IUserDataSource` exchanges `UserModel`, not `User`). It is also absent from `DataSourceExtensions`. Reviving it means rewriting it against `UserModel` + a mapper, then registering it.
-- **`TransactionDataSource.UpdateTransactionAsync`** loads the entity but its assignment block is commented out — it calls `SaveChangesAsync` and returns `true` without applying any change.
+- **`Postgres/UserDataSource.cs` carries no working implementation** of `IUserDataSource`, and the port is absent from `DataSourceExtensions`. Implementing it means writing it against `UserModel` plus a mapper — the port exchanges domain models, never entities — and then registering it.
+- **`TransactionDataSource.UpdateTransactionAsync`** loads the entity but never assigns to it: it calls `SaveChangesAsync` and returns `true` without applying any change.
 - **`TransactionDataSource.SearchTransactionsAsync(CancellationToken)`** has an inverted guard (`if (!entry.Count.Equals(0)) return [];`) — it returns empty precisely when rows were found.

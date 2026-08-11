@@ -42,7 +42,7 @@ Never validate in a controller (that's the pipeline's job) and never read `HttpC
 
 **Controllers are the only place `<summary>` is allowed** (root `CLAUDE.md`). They document the HTTP API, alongside `[ProducesResponseType]`, and Swagger surfaces them. Anywhere else in the solution — including the rest of `src/Api` — an explanation is a plain `//` comment.
 
-Current routes: `api/auth` (sign-up / sign-in / refresh-token, anonymous), `api/transactions`, `api/forecast`. Some `TransactionController` GET actions are commented out.
+Current routes: `api/auth` (sign-up / sign-in / refresh-token, anonymous), `api/transactions`, `api/forecast`.
 
 ## Response envelope
 
