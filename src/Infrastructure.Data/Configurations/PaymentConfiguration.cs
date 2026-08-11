@@ -15,11 +15,10 @@ public sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
 
         builder.Property(p => p.TransactionId).IsRequired();
 
-        builder.Property(p => p.Amount)
-            .HasPrecision(18, 2)
-            .IsRequired();
+        builder.Property(p => p.Amount).HasPrecision(18, 2).IsRequired();
 
-        builder.Property(p => p.Currency)
+        builder
+            .Property(p => p.Currency)
             .IsRequired()
             .HasMaxLength(3)
             .IsFixedLength()
@@ -27,7 +26,8 @@ public sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
 
         builder.Property(p => p.Installment);
 
-        builder.HasOne(p => p.BankInfo)
+        builder
+            .HasOne(p => p.BankInfo)
             .WithOne(b => b.Payment)
             .HasForeignKey<Bank>(b => b.PaymentId)
             .OnDelete(DeleteBehavior.Cascade);

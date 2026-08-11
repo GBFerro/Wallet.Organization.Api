@@ -15,8 +15,6 @@ public sealed class BankConfiguration : IEntityTypeConfiguration<Bank>
 
         builder.Property(b => b.PaymentId).IsRequired();
 
-        builder.Property(b => b.Name)
-            .IsRequired()
-            .HasMaxLength(200);
+        builder.Property(b => b.Name).IsRequired().HasMaxLength(200);
     }
 }

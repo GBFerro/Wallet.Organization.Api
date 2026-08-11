@@ -13,13 +13,9 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.HasKey(u => u.Id);
         builder.Property(u => u.Id).ValueGeneratedNever();
 
-        builder.Property(u => u.Email)
-            .IsRequired()
-            .HasMaxLength(320);
+        builder.Property(u => u.Email).IsRequired().HasMaxLength(320);
 
-        builder.Property(u => u.Username)
-            .IsRequired()
-            .HasMaxLength(100);
+        builder.Property(u => u.Username).IsRequired().HasMaxLength(100);
 
         builder.Property(u => u.PasswordHash).IsRequired();
         builder.Property(u => u.Salt).IsRequired();
@@ -29,7 +25,8 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.HasIndex(u => u.Email).IsUnique();
         builder.HasIndex(u => u.Username).IsUnique();
 
-        builder.HasMany(u => u.Transactions)
+        builder
+            .HasMany(u => u.Transactions)
             .WithOne(t => t.User)
             .HasForeignKey(t => t.UserId)
             .OnDelete(DeleteBehavior.Cascade);

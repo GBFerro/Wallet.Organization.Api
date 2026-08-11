@@ -15,15 +15,14 @@ public sealed class TransactionConfiguration : IEntityTypeConfiguration<Transact
 
         builder.Property(t => t.UserId).IsRequired();
 
-        builder.Property(t => t.Description)
-            .IsRequired()
-            .HasMaxLength(500);
+        builder.Property(t => t.Description).IsRequired().HasMaxLength(500);
 
         builder.Property(t => t.Date).IsRequired();
 
         builder.HasIndex(t => t.UserId);
 
-        builder.HasOne(t => t.Payment)
+        builder
+            .HasOne(t => t.Payment)
             .WithOne(p => p.Transaction)
             .HasForeignKey<Payment>(p => p.TransactionId)
             .OnDelete(DeleteBehavior.Cascade);

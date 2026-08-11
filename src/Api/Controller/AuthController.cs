@@ -13,14 +13,11 @@ namespace Wallet.Organization.Api.Controller;
 [Route("api/auth")]
 [ApiController]
 [AllowAnonymous]
-public class AuthController : BaseController
+public class AuthController(
+    IMediator mediator,
+    IErrorMessageProvider errorMessageProvider
+) : BaseController(mediator, errorMessageProvider)
 {
-    public AuthController(
-        IMediator mediator,
-        IErrorMessageProvider errorMessageProvider
-    )
-        : base(mediator, errorMessageProvider) { }
-
     [HttpPost("sign-up")]
     [ProducesResponseType(typeof(SignUpResponse), (int)HttpStatusCode.Created)]
     public async Task<IActionResult> SignUp(
