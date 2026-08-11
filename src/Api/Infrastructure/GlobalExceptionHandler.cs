@@ -1,10 +1,13 @@
 using Microsoft.AspNetCore.Diagnostics;
+using Wallet.Organization.CrossCutting.Exceptions.Configuration;
+using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 
 namespace Wallet.Organization.Api.Infrastructure;
 
 public sealed class GlobalExceptionHandler(
     ILogger<GlobalExceptionHandler> logger,
-    IHostEnvironment environment
+    IHostEnvironment environment,
+    IErrorMessageProvider errorMessageProvider
 ) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(
@@ -27,8 +30,8 @@ public sealed class GlobalExceptionHandler(
         await httpContext.Response.WriteAsJsonAsync(
             new
             {
-                code = "internal.server.error",
-                message = "An unexpected error occurred.",
+                code = ErrorCatalog.InternalServer,
+                message = errorMessageProvider.GetMessage(ErrorCatalog.InternalServer),
                 traceId = httpContext.TraceIdentifier,
                 stackTrace = environment.IsDevelopment() ? exception.StackTrace : null,
             },

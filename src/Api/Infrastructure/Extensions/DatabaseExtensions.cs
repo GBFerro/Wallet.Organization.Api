@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Models.v1.Settings;
 using Wallet.Organization.Infrastructure.Data.Context;
 
@@ -20,7 +21,7 @@ public static class DatabaseExtensions
         if (string.IsNullOrWhiteSpace(postgresConn))
         {
             throw new InvalidOperationException(
-                "Postgres connection string not found in AppSettings."
+                ErrorCatalog.ConfigConnectionStringMissing
             );
         }
 

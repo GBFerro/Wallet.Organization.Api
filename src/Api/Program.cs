@@ -1,11 +1,12 @@
 using Wallet.Organization.Api.Infrastructure;
 using Wallet.Organization.Api.Infrastructure.Extensions;
+using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Models.v1.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
 var appSettings =
     builder.Configuration.Get<AppSettings>()
-    ?? throw new InvalidOperationException("AppSettings configuration not found.");
+    ?? throw new InvalidOperationException(ErrorCatalog.ConfigAppSettingsMissing);
 
 builder
     .Services.AddApiCors()

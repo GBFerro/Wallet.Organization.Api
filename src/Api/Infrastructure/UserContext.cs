@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Interfaces.v1.Context;
 using Wallet.Organization.Domain.Shared.v1.Constants;
 
@@ -31,8 +32,5 @@ public sealed class UserContext(IHttpContextAccessor httpContextAccessor) : IUse
         httpContextAccessor.HttpContext?.User.Identity?.IsAuthenticated ?? false;
 
     public Guid RequireUserId() =>
-        UserId
-        ?? throw new InvalidOperationException(
-            "UserId não encontrado ou inválido no token do usuário autenticado."
-        );
+        UserId ?? throw new InvalidOperationException(ErrorCatalog.AuthUserIdMissing);
 }
