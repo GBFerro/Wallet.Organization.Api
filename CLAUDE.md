@@ -53,6 +53,10 @@ Dependency direction is strictly inward: `Api → Domain ← Infrastructure.Data
 
 **`<summary>` belongs to the API surface only.** XML doc comments exist here for one purpose: documenting the HTTP API, so they live in `src/Api`'s controllers and nowhere else. Everywhere else — handlers, validators, models, domain services, ports, infrastructure — use plain `//` comments when a comment is warranted at all. Never convert an explanatory comment into a `<summary>` just because it sits above a member.
 
+**Commits are atomic and follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/).** One commit carries one logical change — a commit that needs "and" to describe it is two commits. Subject is `<type>[(scope)][!]: <description>`, imperative and lowercase; `feat` and `fix` carry their spec meaning, and `build` / `chore` / `ci` / `docs` / `perf` / `refactor` / `style` / `test` cover the rest. Breaking changes take a `!` before the colon **and** a `BREAKING CHANGE:` footer. The scope is the layer or slice (`feat(signup)`, `fix(api)`, `refactor(exceptions)`). Use the body to say why, not what — the diff already says what.
+
+**Branches follow [Conventional Branch](https://conventionalbranch.org/):** `<type>/<description>`, with `feature/`, `bugfix/`, `hotfix/`, `release/` or `chore/`, lowercase alphanumerics separated by single hyphens (`feature/signup-password-rules`). `main` and `development` are the long-lived exceptions.
+
 **Time** comes from an injected `TimeProvider` (registered as `TimeProvider.System`), never `DateTime.Now`.
 
 **Don't add packages casually.** The canonical set is MediatR, EF Core, Npgsql, FluentValidation, JwtBearer, Swashbuckle. No mapping library (AutoMapper/Mapster) — mapping is hand-rolled by design.
