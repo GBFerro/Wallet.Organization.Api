@@ -153,11 +153,7 @@ public sealed class SignUpTest(WalletApiFactory factory)
 
         var hasher = _factory.Services.GetRequiredService<IPasswordHasher>();
         hasher
-            .VerifyPassword(
-                StrongPassword,
-                stored.PasswordHash,
-                Convert.FromHexString(stored.Salt)
-            )
+            .VerifyPassword(StrongPassword, stored.PasswordHash, stored.Salt)
             .ShouldBeTrue();
     }
 

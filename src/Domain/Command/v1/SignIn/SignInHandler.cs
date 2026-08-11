@@ -37,7 +37,7 @@ public class SignInHandler(
             !passwordHasher.VerifyPassword(
                 request.Password,
                 user.PasswordHash,
-                Convert.FromHexString(user.Salt)
+                user.Salt
             )
         )
         {

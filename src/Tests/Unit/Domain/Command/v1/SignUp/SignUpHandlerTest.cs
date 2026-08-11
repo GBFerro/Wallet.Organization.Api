@@ -19,17 +19,13 @@ public class SignUpHandlerTest
     private readonly SignUpHandler _handler;
 
     private const string GeneratedHash = "PBKDF2-HASH";
-    private static readonly byte[] GeneratedSalt = [0x0A, 0x1B, 0x2C, 0xFF];
+    private const string GeneratedSalt = "0A1B2CFF";
 
     public SignUpHandlerTest()
     {
         _passwordHasher
-            .Hash(Arg.Any<string>(), ref Arg.Any<byte[]>())
-            .Returns(call =>
-            {
-                call[1] = GeneratedSalt;
-                return GeneratedHash;
-            });
+            .Hash(Arg.Any<string>())
+            .Returns((Hash: GeneratedHash, Salt: GeneratedSalt));
 
         _handler = new SignUpHandler(_authDataSource, _passwordHasher);
     }
@@ -98,9 +94,7 @@ public class SignUpHandlerTest
         await _authDataSource
             .DidNotReceiveWithAnyArgs()
             .SignUpAsync(default!, TestContext.Current.CancellationToken);
-        _passwordHasher
-            .DidNotReceiveWithAnyArgs()
-            .Hash(default!, ref Arg.Any<byte[]>());
+        _passwordHasher.DidNotReceiveWithAnyArgs().Hash(default!);
     }
 
     [Fact]
@@ -168,7 +162,7 @@ public class SignUpHandlerTest
 
         await _handler.Handle(command, TestContext.Current.CancellationToken);
 
-        _passwordHasher.Received(1).Hash(command.Password, ref Arg.Any<byte[]>());
+        _passwordHasher.Received(1).Hash(command.Password);
     }
 
     [Fact]
@@ -185,7 +179,7 @@ public class SignUpHandlerTest
     }
 
     [Fact]
-    public async Task Handle_ShouldSubmitTheSaltAsHexOfTheGeneratedBytes()
+    public async Task Handle_ShouldSubmitTheSaltTheHasherProducedUntouched()
     {
         var command = AuthFakers.SignUp().Generate();
         CaptureSubmittedUser();
@@ -193,8 +187,7 @@ public class SignUpHandlerTest
         await _handler.Handle(command, TestContext.Current.CancellationToken);
 
         _submittedUser.ShouldNotBeNull();
-        _submittedUser.Salt.ShouldBe(Convert.ToHexString(GeneratedSalt));
-        Convert.FromHexString(_submittedUser.Salt).ShouldBe(GeneratedSalt);
+        _submittedUser.Salt.ShouldBe(GeneratedSalt);
     }
 
     [Fact]

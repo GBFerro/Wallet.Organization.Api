@@ -17,8 +17,6 @@ public class SignUpHandler(
         CancellationToken cancellationToken
     )
     {
-        byte[] salt = [];
-
         if (
             await authDataSource.IsEmailRegisteredAsync(
                 request.Email,
@@ -34,12 +32,12 @@ public class SignUpHandler(
             );
         }
 
-        var hashPassword = passwordHasher.Hash(request.Password, ref salt);
+        var credential = passwordHasher.Hash(request.Password);
         UserModel newUser = UserModel.Create(
             email: request.Email,
-            passwordHash: hashPassword,
+            passwordHash: credential.Hash,
             role: Role.User,
-            salt: Convert.ToHexString(salt),
+            salt: credential.Salt,
             username: request.Username
         );
 

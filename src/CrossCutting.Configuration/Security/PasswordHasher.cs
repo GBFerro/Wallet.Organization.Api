@@ -7,18 +7,18 @@ namespace Wallet.Organization.CrossCutting.Configuration.Security;
 
 public class PasswordHasher(AppSettings appSettings) : IPasswordHasher
 {
-    public string Hash(string password, ref byte[] salt)
+    public (string Hash, string Salt) Hash(string password)
     {
-        salt = GenerateSalt(appSettings!.Security!.KeySize);
-        return HashCode(password, salt);
+        var salt = GenerateSalt(appSettings!.Security!.KeySize);
+        return (HashCode(password, salt), Convert.ToHexString(salt));
     }
 
     private static byte[] GenerateSalt(int keySize) =>
         RandomNumberGenerator.GetBytes(keySize);
 
-    public bool VerifyPassword(string password, string passwordHashed, byte[] salt)
+    public bool VerifyPassword(string password, string passwordHashed, string salt)
     {
-        var hash = HashCode(password, salt);
+        var hash = HashCode(password, Convert.FromHexString(salt));
         return hash.Equals(passwordHashed, StringComparison.OrdinalIgnoreCase);
     }
 
