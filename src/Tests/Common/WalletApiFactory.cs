@@ -4,32 +4,21 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Testcontainers.PostgreSql;
-using Wallet.Organization.Domain.Interfaces.v1.Context;
+using Wallet.Organization.Api;
+using Wallet.Organization.Infrastructure.Data.Context;
 
-namespace Wallet.Organization.IntegrationTests.Fixtures;
+namespace Wallet.Organization.Tests.Common;
 
-/// <summary>
-/// Sobe a API real em memória, apontando para um PostgreSQL efêmero
-/// (Testcontainers). O IUserContext é substituído por um stub controlável
-/// para simular usuário autenticado/anônimo sem depender do IdP real.
-///
-/// Requisito: o Program.cs da API precisa expor a classe Program, ex.:
-///     public partial class Program { }
-/// no final do arquivo.
-/// </summary>
-public sealed class WalletApiFactory
-    : WebApplicationFactory<Program>,
-        IAsyncLifetime
+public sealed class WalletApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _dbContainer =
-        new PostgreSqlBuilder()
-            .WithImage("postgres:16-alpine")
-            .WithDatabase("wallet_tests")
-            .WithUsername("wallet")
-            .WithPassword("wallet")
-            .Build();
+    private readonly PostgreSqlContainer _database = new PostgreSqlBuilder()
+        .WithImage("postgres:16-alpine")
+        .WithDatabase("wallet_tests")
+        .WithUsername("wallet")
+        .WithPassword("wallet")
+        .Build();
 
-    public TestUserContext UserContext { get; } = new();
+    public string ConnectionString => _database.GetConnectionString();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -37,54 +26,49 @@ public sealed class WalletApiFactory
 
         builder.ConfigureServices(services =>
         {
-            // 1) Repõe o DbContext apontando para o container
-            //    TODO: troque WalletDbContext pelo nome real do seu DbContext.
-            services.RemoveAll<DbContextOptions<WalletDbContext>>();
-            services.AddDbContext<WalletDbContext>(options =>
-                options.UseNpgsql(_dbContainer.GetConnectionString())
-            );
+            services.RemoveAll<DbContextOptions<AppDbContext>>();
+            services.RemoveAll<AppDbContext>();
 
-            // 2) Substitui o IUserContext por um stub controlável nos testes
-            services.RemoveAll<IUserContext>();
-            services.AddSingleton<IUserContext>(UserContext);
+            services.AddDbContext<AppDbContext>(options =>
+                options.UseNpgsql(_database.GetConnectionString())
+            );
         });
     }
 
     public async ValueTask InitializeAsync()
     {
-        await _dbContainer.StartAsync();
-
-        // Aplica as migrations no banco efêmero
-        using var scope = Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<WalletDbContext>();
-        await db.Database.MigrateAsync();
+        await _database.StartAsync();
+        await UseDbAsync(db => db.Database.MigrateAsync());
     }
 
     public override async ValueTask DisposeAsync()
     {
-        await _dbContainer.DisposeAsync();
+        await _database.DisposeAsync();
         await base.DisposeAsync();
     }
-}
 
-/// <summary>
-/// Stub de IUserContext com estado mutável para os testes.
-/// TODO: implemente os demais membros da interface real, se houver.
-/// </summary>
-public sealed class TestUserContext : IUserContext
-{
-    public bool IsAuthenticated { get; private set; }
-    public Guid? UserId { get; private set; }
+    public async Task ResetAsync() =>
+        await UseDbAsync(db =>
+            db.Database.ExecuteSqlRawAsync(
+                """TRUNCATE "Users", "Transactions" RESTART IDENTITY CASCADE;"""
+            )
+        );
 
-    public void AuthenticateAs(Guid userId)
+    public async Task UseDbAsync(Func<AppDbContext, Task> action)
     {
-        IsAuthenticated = true;
-        UserId = userId;
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        await action(db);
     }
 
-    public void SignOut()
+    public async Task<TResult> QueryAsync<TResult>(
+        Func<AppDbContext, Task<TResult>> query
+    )
     {
-        IsAuthenticated = false;
-        UserId = null;
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        return await query(db);
     }
 }
