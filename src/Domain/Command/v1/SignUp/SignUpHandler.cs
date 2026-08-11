@@ -19,7 +19,12 @@ public class SignUpHandler(
     {
         byte[] salt = [];
 
-        if (await authDataSource.IsEmailRegisteredAsync(request.Email))
+        if (
+            await authDataSource.IsEmailRegisteredAsync(
+                request.Email,
+                cancellationToken
+            )
+        )
         {
             return Result<SignUpResponse>.Failure(
                 Error.Conflict(
@@ -38,7 +43,7 @@ public class SignUpHandler(
             username: request.Username
         );
 
-        var user = await authDataSource.SignUpAsync(newUser);
+        var user = await authDataSource.SignUpAsync(newUser, cancellationToken);
 
         return Result<SignUpResponse>.Success(SignUpResponse.FromModel(user));
     }

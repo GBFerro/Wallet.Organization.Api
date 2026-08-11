@@ -21,7 +21,10 @@ public class SignInHandler(
         CancellationToken cancellationToken
     )
     {
-        var user = await authDataSource.FindUserByEmailAsync(request.Email);
+        var user = await authDataSource.FindUserByEmailAsync(
+            request.Email,
+            cancellationToken
+        );
 
         if (user is null)
         {
