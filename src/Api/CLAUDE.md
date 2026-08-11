@@ -40,6 +40,8 @@ public async Task<IActionResult> CreateTransaction(
 
 Never validate in a controller (that's the pipeline's job) and never read `HttpContext.User` (that's `IUserContext`). When a route param must land on the command, assign it before sending (`input.Id = id;` — see `UpdateTransaction`).
 
+**Controllers are the only place `<summary>` is allowed** (root `CLAUDE.md`). They document the HTTP API, alongside `[ProducesResponseType]`, and Swagger surfaces them. Anywhere else in the solution — including the rest of `src/Api` — an explanation is a plain `//` comment.
+
 Current routes: `api/auth` (sign-up / sign-in / refresh-token, anonymous), `api/transactions`, `api/forecast`. Some `TransactionController` GET actions are commented out.
 
 ## Response envelope
@@ -57,7 +59,7 @@ Current routes: `api/auth` (sign-up / sign-in / refresh-token, anonymous), `api/
 
 ## Infrastructure pieces
 
-- **`ValidatorBehavior<TRequest,TResponse>`** — MediatR `IPipelineBehavior`. Runs all `IValidator<TRequest>`, maps each failure's `ErrorCode` through the catalog into `Error.BadRequest`, then **reflectively** invokes `Result<T>.Failure(List<Error>)` to build the response. That reflection is why every request type must resolve to a `Result<T>`.
+- **`ValidatorBehavior<TRequest,TResponse>`** — MediatR `IPipelineBehavior`. Runs all `IValidator<TRequest>` and turns each failure into `Error.BadRequest(code: nameof(ErrorType.Validation), message: failure.ErrorCode)`, then **reflectively** invokes `Result<T>.Failure(List<Error>)` to build the response. That reflection is why every request type must resolve to a `Result<T>`. The split matters: the **code** has to be an `ErrorType` name or `ToStatusCode` cannot reach 400, so the validator's own `ErrorCode` (a catalog key) rides in the **message** and `BaseController` resolves it once, in the request's culture. Clients therefore branch on the message, not on a per-field code.
 - **`UserContext`** — the only place `HttpContext.User` is read. Exposes `UserId`, `Email`, `Username`, `SessionId`, `TraceId`, `IsAuthenticated`, `RequireUserId()`. Also feeds `AppDbContext`'s multi-tenant query filters, so anything registered around it affects data isolation.
 - **`GlobalExceptionHandler`** (`IExceptionHandler`) — last-resort 500 envelope; includes `stackTrace` only in Development.
 - **`AuthorizationResultHandler`** — customizes authorization failures.

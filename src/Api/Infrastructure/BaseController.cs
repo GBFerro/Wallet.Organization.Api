@@ -17,10 +17,6 @@ public class BaseController(
     private readonly IMediator _mediator = mediator;
     private readonly IErrorMessageProvider _errorMessageProvider = errorMessageProvider;
 
-    /// <summary>
-    /// Sends a query/command through MediatR and returns the result directly
-    /// The ResultActionFilter will automatically wrap it in Result pattern
-    /// </summary>
     protected async Task<IActionResult> SendAsync<T>(
         IRequest<T> request,
         HttpStatusCode statusCode,
@@ -33,9 +29,6 @@ public class BaseController(
         );
     }
 
-    /// <summary>
-    /// Sends a query/command and returns Ok() - useful for void operations
-    /// </summary>
     protected async Task<IActionResult> SendCommandAsync<T>(
         IRequest<T> request,
         CancellationToken cancellationToken
@@ -45,9 +38,6 @@ public class BaseController(
         return Ok();
     }
 
-    /// <summary>
-    /// For operations that return Result<T>, this unwraps and handles errors automatically
-    /// </summary>
     protected async Task<IActionResult> SendResultAsync<T>(
         IRequest<Result<T>> request,
         HttpStatusCode statusCode,

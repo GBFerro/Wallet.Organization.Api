@@ -16,14 +16,14 @@ dotnet test src/Tests/Wallet.Organization.Tests.csproj
 # Single test / class
 dotnet test src/Tests/Wallet.Organization.Tests.csproj --filter "FullyQualifiedName~ForecastWindowTest"
 
-dotnet csharpier .            # format
-dotnet csharpier --check .    # CI check
+csharpier format .            # format (global dotnet tool; `dotnet csharpier` does not exist)
+csharpier check .             # CI gate — run from the repo root so .csharpierrc applies
 
 dotnet ef migrations add <Name> --project src/Infrastructure.Data --startup-project src/Api
 dotnet ef database update --project src/Infrastructure.Data --startup-project src/Api
 ```
 
-A change is done only when build + tests + `csharpier --check` all pass.
+A change is done only when build + tests + `csharpier check` all pass. These are computational feedback, not opinions — run them rather than predicting their result. See `src/Tests/CLAUDE.md` for what that implies day to day.
 
 ## Layer map
 
@@ -50,6 +50,8 @@ Dependency direction is strictly inward: `Api → Domain ← Infrastructure.Data
 **Analyzer rules elevated to error on purpose** (`.editorconfig`):
 - `MA0011` / `MA0074` — missing `IFormatProvider`; and `MA0132` — implicit `DateTime`→`DateTimeOffset`. These exist because of a past `03/04` month/day parsing bug. Always pass an explicit `CultureInfo`/`IFormatProvider`.
 - `MA0042` / `MA0134` — blocking calls in async methods. No `async void`, no `.Result`, no `.Wait()`.
+
+**`<summary>` belongs to the API surface only.** XML doc comments exist here for one purpose: documenting the HTTP API, so they live in `src/Api`'s controllers and nowhere else. Everywhere else — handlers, validators, models, domain services, ports, infrastructure — use plain `//` comments when a comment is warranted at all. Never convert an explanatory comment into a `<summary>` just because it sits above a member.
 
 **Time** comes from an injected `TimeProvider` (registered as `TimeProvider.System`), never `DateTime.Now`.
 

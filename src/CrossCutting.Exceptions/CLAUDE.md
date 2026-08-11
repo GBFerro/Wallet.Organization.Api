@@ -21,7 +21,18 @@ Two consumers depend on details here, so change them carefully:
 
 `Error` is a `readonly record struct (string Code, string Message)` with named factories: `InternalServerError()`, `NotFound()`, `BadRequest()`, `Unauthorized()`, `Forbidden()`, `Conflict()`, and `Custom(code)`.
 
-The default `Code` values line up with `ErrorType` enum names (in `Domain/Enum`) because `BaseController.ToStatusCode` switches on them. `Error.Custom(code)` sets `Code == Message == code`, which **bypasses that alignment** — an `Error.Custom(ErrorCatalog.Unauthorized)` returned from a handler will not match `nameof(ErrorType.Unauthorized)` and currently falls through to HTTP 500. Prefer the named factories when the status code matters.
+**The `Code` is what picks the HTTP status**, via `BaseController.ToStatusCode`, which switches on `ErrorType` enum names (in `Domain/Enum`). Nothing in these factories enforces that: their default codes are `ErrorCatalog` keys (`Error.Conflict()` defaults to `global.error.conflict`, not `"Conflict"`), so **a factory called without an explicit code falls through to HTTP 500** — as does `Error.Custom(code)`, which sets `Code == Message == code`.
+
+Pass both arguments by name whenever the status matters:
+
+```csharp
+Error.Conflict(
+    code: nameof(ErrorType.Conflict),          // → 409
+    message: ErrorCatalog.AuthEmailAlreadyExists  // → the specific text
+)
+```
+
+Passing the catalog key positionally is the trap: it fills `code`, so the status collapses to 500 *and* the message falls back to the generic one. `SignUpHandler` does it correctly; the `Error.Custom(ErrorCatalog.Unauthorized)` calls in the transaction handlers are the remaining 500-instead-of-401 gap.
 
 ## The catalog — `Message` is a key, not prose
 
