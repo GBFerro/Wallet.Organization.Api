@@ -1,3 +1,4 @@
+using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Enum;
 
 namespace Wallet.Organization.Domain.Models.v1;
@@ -37,13 +38,16 @@ public sealed class TransactionModel
     {
         if (userId == Guid.Empty)
         {
-            throw new ArgumentException("UserId é obrigatório.", nameof(userId));
+            throw new ArgumentException(
+                ErrorCatalog.TransactionUserRequired,
+                nameof(userId)
+            );
         }
 
         if (string.IsNullOrWhiteSpace(description))
         {
             throw new ArgumentException(
-                "Description é obrigatória.",
+                ErrorCatalog.TransactionDescriptionRequired,
                 nameof(description)
             );
         }
@@ -78,7 +82,7 @@ public sealed class TransactionModel
         if (string.IsNullOrWhiteSpace(description))
         {
             throw new ArgumentException(
-                "Description é obrigatória.",
+                ErrorCatalog.TransactionDescriptionRequired,
                 nameof(description)
             );
         }

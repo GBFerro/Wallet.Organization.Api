@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Enum;
 using Wallet.Organization.Domain.Shared.v1.ValueObjects;
 
@@ -30,7 +31,7 @@ public static class ForecastWindow
             throw new ArgumentOutOfRangeException(
                 nameof(period),
                 period,
-                "Período de projeção não suportado."
+                ErrorCatalog.ForecastPeriodInvalid
             );
         }
 

@@ -1,3 +1,4 @@
+using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Models.v1;
 using Wallet.Organization.Domain.Models.v1.Forecast;
 using Wallet.Organization.Domain.Shared.v1.ValueObjects;
@@ -53,8 +54,11 @@ public static class ForecastCalculator
         var payment =
             template.Payment
             ?? throw new InvalidOperationException(
-                $"Template {template.Id} sem Payment carregado."
-            );
+                ErrorCatalog.ForecastPaymentNotLoaded
+            )
+            {
+                Data = { ["transactionId"] = template.Id },
+            };
 
         return RecurrenceExpander
             .Occurrences(

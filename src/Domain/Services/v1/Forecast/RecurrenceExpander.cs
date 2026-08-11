@@ -1,3 +1,4 @@
+using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Enum;
 
 namespace Wallet.Organization.Domain.Services.v1.Forecast;
@@ -48,7 +49,7 @@ public static class RecurrenceExpander
             _ => throw new ArgumentOutOfRangeException(
                 nameof(recurrence),
                 recurrence,
-                "Recorrência não suportada."
+                ErrorCatalog.ForecastRecurrenceNotSupported
             ),
         };
 }

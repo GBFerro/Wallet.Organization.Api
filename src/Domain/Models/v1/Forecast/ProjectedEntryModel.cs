@@ -1,3 +1,4 @@
+using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Enum;
 
 namespace Wallet.Organization.Domain.Models.v1.Forecast;
@@ -16,8 +17,11 @@ public readonly record struct ProjectedEntryModel(
         var payment =
             transaction.Payment
             ?? throw new InvalidOperationException(
-                $"Transação {transaction.Id} sem Payment carregado — falta Include no DataSource."
-            );
+                ErrorCatalog.ForecastPaymentNotLoaded
+            )
+            {
+                Data = { ["transactionId"] = transaction.Id },
+            };
 
         return new ProjectedEntryModel(
             date,

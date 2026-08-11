@@ -1,3 +1,4 @@
+using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Enum;
 
 namespace Wallet.Organization.Domain.Models.v1;
@@ -19,7 +20,7 @@ public sealed class BankModel
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            throw new ArgumentException("Nome do banco é obrigatório.", nameof(name));
+            throw new ArgumentException(ErrorCatalog.BankNameRequired, nameof(name));
         }
 
         return new BankModel(name.Trim(), card);

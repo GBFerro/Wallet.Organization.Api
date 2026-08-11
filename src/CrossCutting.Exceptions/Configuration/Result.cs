@@ -29,7 +29,7 @@ public class Result<TValue> : ResultBase
         if (errors is null || errors.Count == 0)
         {
             throw new ArgumentException(
-                "Failure requer ao menos um erro.",
+                ErrorCatalog.ResultFailureRequiresError,
                 nameof(errors)
             );
         }

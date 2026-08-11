@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 
 namespace Wallet.Organization.Domain.Shared.v1.ValueObjects;
 
@@ -16,7 +17,7 @@ public readonly record struct DateRange
             ? throw new ArgumentOutOfRangeException(
                 nameof(endExclusive),
                 endExclusive,
-                "O fim deve ser posterior ao início."
+                ErrorCatalog.DateRangeInvalid
             )
             : new DateRange(start, endExclusive);
 
