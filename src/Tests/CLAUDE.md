@@ -77,6 +77,7 @@ When none of those fit, the honest reading is that the test is doing too much �
 - `Unit/Domain/Command/v1/Forecast/` — `ForecastHandlerTest`, `ForecastWindowTest`.
 - `Unit/Domain/Services/v1/Forecast/` — `RecurrenceExpanderTest`, `ForecastCalculatorTest`.
 - `Unit/Domain/Command/v1/SignUp/` — `SignUpHandlerTest`, `SignUpResponseTest`.
+- `Unit/CrossCutting/Exceptions/` — `ErrorCatalogSyncTest` pins `ErrorCatalog`'s constants against the embedded `catalog.*.json` in both directions, so a code added without a translation (or a translation left behind) fails the build instead of reaching the API as a raw key. Adding a locale means adding it to `ShippedCultures` there.
 - `Unit/Api/`, `Integration/Api/Auth/`, `Integration/Api/Transaction/`.
 
 ## What to test where
