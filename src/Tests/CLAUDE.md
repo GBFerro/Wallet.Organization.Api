@@ -65,8 +65,6 @@ Everything a comment would have said has a place in the code that does not go st
 
 When none of those fit, the honest reading is that the test is doing too much — split it, and the two names will carry what the comment was carrying.
 
-Commented-out code is the extreme case of the same rule. `Common/WalletApiFactory.cs` and `Integration/Api/Transaction/CreateTransactionTest.cs` are still entirely commented out; git keeps the history, and those blocks no longer compile against the current types. Revive them or delete them — do not leave them.
-
 ## Layout
 
 `Unit/` mirrors the source tree — `Unit/Domain/Command/v1/<Feature>/<Feature>HandlerTest.cs`, `Unit/Domain/Services/v1/Forecast/<Service>Test.cs`. Mirror it when adding tests.
@@ -88,18 +86,20 @@ Commented-out code is the extreme case of the same rule. `Common/WalletApiFactor
 - **Anything time-dependent** — inject a fake `TimeProvider` rather than relying on `TimeProvider.System`. This is the whole reason the forecast code takes one.
 - **Validators** — table-driven `[Theory]` + `[MemberData]`; assert the **`ErrorCode`**, not message text (text lives in the catalog and varies by culture).
 
-## Integration tests: one live suite, one dormant scaffold
+## Integration tests run against a real Postgres
 
-**Live:** `Common/AuthApiFactory.cs` + `Integration/Api/Auth/SignUpTest.cs`. The factory boots the real API through `WebApplicationFactory<Program>` and swaps **only `IAuthDataSource`** for `Common/InMemoryAuthDataSource.cs`. Everything else is real: routing, model binding, the MediatR pipeline with its validators, `PasswordHasher`, the `ApiResponse` envelope, and the culture-resolved error catalog. Replacing the port instead of the `DbContext` is what makes it run **without Docker** — nothing in this path resolves `AppDbContext`. Follow this shape for other slices; each test gets its own factory (xUnit builds one class instance per test), so the in-memory store starts empty.
+**No doubles in `Integration/`.** `Common/WalletApiFactory.cs` boots the whole API through `WebApplicationFactory<Program>` against a throwaway `postgres:16-alpine` started by Testcontainers, and the only thing it replaces is `DbContextOptions<AppDbContext>`, pointed at that container. Every layer under test is the production one: routing, model binding, the MediatR pipeline with its validators, `PasswordHasher`, the real `AuthDataSource` and its EF mappers, the `ApiResponse` envelope, and the culture-resolved error catalog.
 
-**Dormant:** `Common/WalletApiFactory.cs` and `Integration/Api/Transaction/CreateTransactionTest.cs` are **commented out in their entirety** — the Testcontainers variant, which is the only one that would also cover the Postgres adapters.
+**This requires a running Docker daemon.** There is no in-memory fallback, on purpose: a stub of an `I*DataSource` re-implements the adapter's semantics from memory and drifts from it silently. A double once compared emails with `OrdinalIgnoreCase` and made a test assert that a differently-cased email was rejected — against Postgres, whose `=` and unique index are case-sensitive, that same request creates a second account.
 
-That scaffold is a `WebApplicationFactory<Program>` + Testcontainers Postgres (`postgres:16-alpine`) that swaps `IUserContext` for a mutable `TestUserContext` stub (`AuthenticateAs(userId)` / `SignOut()`) — the right design, since that stub is what drives `AppDbContext`'s multi-tenant query filters. Reviving it requires fixing at least:
+The schema comes from `Database.MigrateAsync()`, not `EnsureCreated`, so the migrations are exercised too.
 
-- it references `WalletDbContext`; the real type is **`AppDbContext`**
-- the commented tests mix `factory` and `_factory` and use route `/api/v1/transaction`; the actual route is **`/api/transactions`**
-- `Testcontainers.PostgreSql` needs a working Docker daemon on the machine running the tests
+Shape to follow for a new slice:
+
+- the factory is an `IClassFixture`, so one container serves the whole class; `ResetAsync()` truncates between tests via `IAsyncLifetime`
+- seed and verify through `UseDbAsync` / `QueryAsync`, which hand you the real `AppDbContext` — assert on stored rows, not only on the response body
+- `Users` has no query filter, so anonymous flows work; `Transaction`, `Payment` and `Bank` are filtered by `IUserContext.UserId`, so any test touching them has to authenticate first
 
 `Api/Program.PublicForTesting.cs` (`public partial class Program`) is what lets `WebApplicationFactory<Program>` resolve the entry point — keep that file.
 
-One commented assertion documents a real open bug: an anonymous request returns 500 rather than 401, because handlers fail with `Error.Custom(ErrorCatalog.Unauthorized)` whose code doesn't match `nameof(ErrorType.Unauthorized)` in `BaseController.ToStatusCode`. Fix the switch before asserting 401.
+`Integration/Api/Auth/SignUpTest.cs` is the worked example. Only the sign-up slice is covered so far; the transaction routes have no integration coverage yet.

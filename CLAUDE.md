@@ -36,7 +36,7 @@ Dependency direction is strictly inward: `Api → Domain ← Infrastructure.Data
 | `src/Infrastructure.Data` | EF Core adapters for Domain's DataSource ports | [`src/Infrastructure.Data/CLAUDE.md`](src/Infrastructure.Data/CLAUDE.md) |
 | `src/CrossCutting.Exceptions` | `Result<T>`, `Error`/`Warning`, i18n error catalog | [`src/CrossCutting.Exceptions/CLAUDE.md`](src/CrossCutting.Exceptions/CLAUDE.md) |
 | `src/CrossCutting.Configuration` | `JwtService`, `PasswordHasher` | [`src/CrossCutting.Configuration/CLAUDE.md`](src/CrossCutting.Configuration/CLAUDE.md) |
-| `src/Tests` | Unit + (dormant) integration tests | [`src/Tests/CLAUDE.md`](src/Tests/CLAUDE.md) |
+| `src/Tests` | Unit + integration tests (Testcontainers) | [`src/Tests/CLAUDE.md`](src/Tests/CLAUDE.md) |
 | `src/Infrastructure.Service` | External service clients — **empty scaffold** (`Class1.cs`), not wired into DI | — |
 
 ## Cross-cutting rules
