@@ -1,3 +1,4 @@
+using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Enum;
 
 namespace Wallet.Organization.Domain.Models.v1;
@@ -45,32 +46,56 @@ public sealed class UserModel
     {
         if (string.IsNullOrWhiteSpace(email))
         {
-            throw new ArgumentException("Email é obrigatório.", nameof(email));
+            throw new ArgumentException(ErrorCatalog.UserEmailRequired, nameof(email));
         }
 
         if (string.IsNullOrWhiteSpace(username))
         {
-            throw new ArgumentException("Username é obrigatório.", nameof(username));
+            throw new ArgumentException(
+                ErrorCatalog.UserUsernameRequired,
+                nameof(username)
+            );
         }
 
         if (string.IsNullOrWhiteSpace(passwordHash) || string.IsNullOrWhiteSpace(salt))
         {
-            throw new ArgumentException("Credenciais inválidas.", nameof(passwordHash));
+            throw new ArgumentException(
+                ErrorCatalog.AuthInvalidCredentials,
+                nameof(passwordHash)
+            );
         }
 
         return new UserModel(email.Trim(), username.Trim(), passwordHash, salt, role);
     }
 
+    public static UserModel Restore(
+        Guid id,
+        string email,
+        string username,
+        string passwordHash,
+        string salt,
+        Role role,
+        DateTime createdAt
+    ) =>
+        new(email, username, passwordHash, salt, role)
+        {
+            Id = id,
+            CreatedAt = createdAt,
+        };
+
     public void UpdateProfile(string username, string email)
     {
         if (string.IsNullOrWhiteSpace(username))
         {
-            throw new ArgumentException("Username é obrigatório.", nameof(username));
+            throw new ArgumentException(
+                ErrorCatalog.UserUsernameRequired,
+                nameof(username)
+            );
         }
 
         if (string.IsNullOrWhiteSpace(email))
         {
-            throw new ArgumentException("Email é obrigatório.", nameof(email));
+            throw new ArgumentException(ErrorCatalog.UserEmailRequired, nameof(email));
         }
 
         Username = username.Trim();
@@ -81,7 +106,10 @@ public sealed class UserModel
     {
         if (string.IsNullOrWhiteSpace(passwordHash) || string.IsNullOrWhiteSpace(salt))
         {
-            throw new ArgumentException("Credenciais inválidas.", nameof(passwordHash));
+            throw new ArgumentException(
+                ErrorCatalog.AuthInvalidCredentials,
+                nameof(passwordHash)
+            );
         }
 
         PasswordHash = passwordHash;
