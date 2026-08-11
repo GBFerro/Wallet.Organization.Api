@@ -12,7 +12,6 @@
     "global.error.not-implemented": "Funcionalidade não implementada.",
     "global.error.session-expired": "Sua sessão expirou. Por favor, faça o login novamente.",
     "global.error.datasource.unexpected": "Não foi possível obter os dados necessários. Por favor, tente novamente.",
-
     "error.auth.unauthorized": "Você não está autenticado.",
     "error.auth.forbidden": "Você não tem permissão para acessar este recurso.",
     "error.auth.user-not-registered": "O usuário não está cadastrado.",
@@ -20,9 +19,7 @@
     "error.auth.invalid-credentials": "Não foi possível realizar o login. Por favor, verifique o email e a senha e tente novamente.",
     "error.auth.email-already-exists": "Este e-mail já está cadastrado.",
     "error.auth.invalid-refresh-token": "Token inválido.",
-
     "error.forecast.period-invalid": "Período de projeção inválido.",
-
     "error.transaction.not-found": "A transação não existe.",
     "error.transactions.empty": "Não foram encontradas transações.",
     "error.transaction.description-required": "A descrição é obrigatória.",
@@ -34,12 +31,31 @@
     "error.payment.currency-invalid": "A moeda deve ser um código ISO de 3 letras.",
     "error.payment.method-invalid": "Método de pagamento inválido.",
     "error.payment.frequency-invalid": "Tipo de recorrência inválido.",
-    "error.payment.installment-invalid": "O número de parcelas deve ser maior que zero.",
+    "error.payment.installment-invalid": "O número de parcelas deve ser maior que uma.",
+    "error.payment.installment-requires-monthly": "O parcelamento só é permitido em recorrência mensal.",
     "error.bank.name-required": "O nome do banco é obrigatório.",
     "error.bank.name-too-long": "O nome do banco não pode exceder 200 caracteres.",
     "error.bank.card-invalid": "Tipo de cartão inválido.",
-
     "error.external.timeout": "A operação excedeu o tempo limite. Tente novamente.",
     "error.external.failure": "Um serviço externo falhou ao processar a solicitação.",
-    "error.external.unreachable": "Não foi possível acessar um serviço necessário no momento."
+    "error.external.unreachable": "Não foi possível acessar um serviço necessário no momento.",
+    "error.auth.user-id-missing": "Não foi possível identificar o usuário a partir do token.",
+    "error.user.email-required": "O e-mail é obrigatório.",
+    "error.user.email-invalid": "Informe um e-mail válido.",
+    "error.user.username-required": "O nome de usuário é obrigatório.",
+    "error.user.username-too-long": "O nome de usuário deve ter no máximo 100 caracteres.",
+    "error.user.password-required": "A senha é obrigatória.",
+    "error.user.password-too-short": "A senha deve ter no mínimo 8 caracteres.",
+    "error.user.password-missing-uppercase": "A senha deve conter ao menos uma letra maiúscula.",
+    "error.user.password-missing-lowercase": "A senha deve conter ao menos uma letra minúscula.",
+    "error.user.password-missing-digit": "A senha deve conter ao menos um número.",
+    "error.transaction.user-required": "A transação precisa estar associada a um usuário.",
+    "error.transactions.not-found": "Nenhuma transação foi encontrada.",
+    "error.forecast.recurrence-not-supported": "Tipo de recorrência não suportado na projeção.",
+    "error.forecast.projection-count-mismatch": "A projeção não cobriu todos os dias do período.",
+    "error.forecast.payment-not-loaded": "A transação foi carregada sem os dados de pagamento.",
+    "error.date-range.invalid": "A data final deve ser posterior à inicial.",
+    "error.result.failure-requires-error": "Um resultado de falha exige ao menos um erro.",
+    "error.config.app-settings-missing": "As configurações da aplicação não foram encontradas.",
+    "error.config.connection-string-missing": "A string de conexão do Postgres não foi encontrada nas configurações."
 }

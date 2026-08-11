@@ -12,7 +12,6 @@
     "global.error.not-implemented": "Feature not implemented.",
     "global.error.session-expired": "Your session has expired. Please log in again.",
     "global.error.datasource.unexpected": "The required data could not be retrieved. Please try again.",
-
     "error.auth.unauthorized": "You are not authenticated.",
     "error.auth.forbidden": "You do not have permission to access this resource.",
     "error.auth.user-not-registered": "The user is not registered.",
@@ -20,9 +19,7 @@
     "error.auth.invalid-credentials": "Unable to log in. Please check your email and password and try again.",
     "error.auth.email-already-exists": "This email is already registered.",
     "error.auth.invalid-refresh-token": "Invalid token.",
-
     "error.forecast.period-invalid": "Invalid forecast period.",
-
     "error.transaction.not-found": "The transaction does not exist.",
     "error.transactions.empty": "No transactions were found.",
     "error.transaction.description-required": "Description is required.",
@@ -34,12 +31,31 @@
     "error.payment.currency-invalid": "Currency must be a 3-letter ISO code.",
     "error.payment.method-invalid": "Invalid payment method.",
     "error.payment.frequency-invalid": "Invalid recurrence type.",
-    "error.payment.installment-invalid": "Installment must be greater than zero.",
+    "error.payment.installment-invalid": "The number of instalments must be greater than one.",
+    "error.payment.installment-requires-monthly": "Instalments are only allowed with a monthly recurrence.",
     "error.bank.name-required": "Bank name is required.",
     "error.bank.name-too-long": "Bank name must not exceed 200 characters.",
     "error.bank.card-invalid": "Invalid card type.",
-
     "error.external.timeout": "The operation timed out. Please try again.",
     "error.external.failure": "An external service failed to process the request.",
-    "error.external.unreachable": "A required service could not be reached at this time."
+    "error.external.unreachable": "A required service could not be reached at this time.",
+    "error.auth.user-id-missing": "The user could not be identified from the token.",
+    "error.user.email-required": "Email is required.",
+    "error.user.email-invalid": "Enter a valid email address.",
+    "error.user.username-required": "Username is required.",
+    "error.user.username-too-long": "Username must be at most 100 characters long.",
+    "error.user.password-required": "Password is required.",
+    "error.user.password-too-short": "Password must be at least 8 characters long.",
+    "error.user.password-missing-uppercase": "Password must contain at least one uppercase letter.",
+    "error.user.password-missing-lowercase": "Password must contain at least one lowercase letter.",
+    "error.user.password-missing-digit": "Password must contain at least one digit.",
+    "error.transaction.user-required": "The transaction must belong to a user.",
+    "error.transactions.not-found": "No transactions were found.",
+    "error.forecast.recurrence-not-supported": "This recurrence type is not supported in projections.",
+    "error.forecast.projection-count-mismatch": "The projection did not cover every day in the period.",
+    "error.forecast.payment-not-loaded": "The transaction was loaded without its payment data.",
+    "error.date-range.invalid": "The end date must be later than the start date.",
+    "error.result.failure-requires-error": "A failure result requires at least one error.",
+    "error.config.app-settings-missing": "Application settings were not found.",
+    "error.config.connection-string-missing": "The Postgres connection string was not found in the settings."
 }

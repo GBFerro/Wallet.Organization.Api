@@ -23,8 +23,35 @@ public static class ErrorCatalog
     public const string AuthInvalidCredentials = "error.auth.invalid-credentials";
     public const string AuthEmailAlreadyExists = "error.auth.email-already-exists";
     public const string AuthInvalidRefreshToken = "error.auth.invalid-refresh-token";
+    public const string AuthUserIdMissing = "error.auth.user-id-missing";
+
+    public const string UserEmailRequired = "error.user.email-required";
+    public const string UserEmailInvalid = "error.user.email-invalid";
+    public const string UserUsernameRequired = "error.user.username-required";
+    public const string UserUsernameTooLong = "error.user.username-too-long";
+    public const string UserPasswordRequired = "error.user.password-required";
+    public const string UserPasswordTooShort = "error.user.password-too-short";
+    public const string UserPasswordMissingUppercase =
+        "error.user.password-missing-uppercase";
+    public const string UserPasswordMissingLowercase =
+        "error.user.password-missing-lowercase";
+    public const string UserPasswordMissingDigit = "error.user.password-missing-digit";
 
     public const string ForecastPeriodInvalid = "error.forecast.period-invalid";
+    public const string ForecastRecurrenceNotSupported =
+        "error.forecast.recurrence-not-supported";
+    public const string ForecastProjectionCountMismatch =
+        "error.forecast.projection-count-mismatch";
+    public const string ForecastPaymentNotLoaded = "error.forecast.payment-not-loaded";
+
+    public const string DateRangeInvalid = "error.date-range.invalid";
+
+    public const string ResultFailureRequiresError =
+        "error.result.failure-requires-error";
+
+    public const string ConfigAppSettingsMissing = "error.config.app-settings-missing";
+    public const string ConfigConnectionStringMissing =
+        "error.config.connection-string-missing";
 
     public const string TransactionsNotFound = "error.transactions.not-found";
     public const string TransactionNotFound = "error.transaction.not-found";
@@ -35,6 +62,7 @@ public static class ErrorCatalog
         "error.transaction.description-too-long";
     public const string TransactionDateRequired = "error.transaction.date-required";
     public const string TransactionTypeInvalid = "error.transaction.type-invalid";
+    public const string TransactionUserRequired = "error.transaction.user-required";
 
     public const string PaymentRequired = "error.payment.required";
     public const string PaymentAmountInvalid = "error.payment.amount-invalid";

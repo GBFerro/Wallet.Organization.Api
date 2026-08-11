@@ -1,9 +1,9 @@
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
-using Wallet.Organization.Domain.Entities;
 using Wallet.Organization.Domain.Enum;
 using Wallet.Organization.Domain.Interfaces.v1.DataSource;
 using Wallet.Organization.Domain.Interfaces.v1.ResultMediatr;
 using Wallet.Organization.Domain.Interfaces.v1.Security;
+using Wallet.Organization.Domain.Models.v1;
 
 namespace Wallet.Organization.Domain.Command.v1.SignUp;
 
@@ -17,31 +17,29 @@ public class SignUpHandler(
         CancellationToken cancellationToken
     )
     {
-        byte[] salt = Array.Empty<byte>();
-
-        var test = await authDataSource.IsEmailRegisteredAsync(request.Email);
+        byte[] salt = [];
 
         if (await authDataSource.IsEmailRegisteredAsync(request.Email))
         {
             return Result<SignUpResponse>.Failure(
-                Error.Conflict(ErrorCatalog.AuthEmailAlreadyExists)
+                Error.Conflict(
+                    code: nameof(ErrorType.Conflict),
+                    message: ErrorCatalog.AuthEmailAlreadyExists
+                )
             );
         }
 
         var hashPassword = passwordHasher.Hash(request.Password, ref salt);
-        User newUser = new User()
-        {
-            Email = request.Email,
-            PasswordHash = hashPassword,
-            Role = Role.User,
-            CreatedAt = DateTime.UtcNow,
-            Id = Guid.NewGuid(),
-            Salt = Convert.ToHexString(salt),
-            Username = request.Username,
-        };
+        UserModel newUser = UserModel.Create(
+            email: request.Email,
+            passwordHash: hashPassword,
+            role: Role.User,
+            salt: Convert.ToHexString(salt),
+            username: request.Username
+        );
 
         var user = await authDataSource.SignUpAsync(newUser);
 
-        return Result<SignUpResponse>.Success(null);
+        return Result<SignUpResponse>.Success(SignUpResponse.FromModel(user));
     }
 }
