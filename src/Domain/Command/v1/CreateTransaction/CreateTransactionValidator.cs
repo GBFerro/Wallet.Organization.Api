@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
+using Wallet.Organization.Domain.Enum;
 
 namespace Wallet.Organization.Domain.Command.v1.CreateTransaction;
 
@@ -49,9 +50,14 @@ public sealed class CreateTransactionValidator
                 .WithErrorCode(ErrorCatalog.PaymentFrequencyInvalid);
 
             RuleFor(x => x.Payment.Installment)
-                .GreaterThan(0)
+                .GreaterThan(1)
                 .When(x => x.Payment.Installment.HasValue)
                 .WithErrorCode(ErrorCatalog.PaymentInstallmentInvalid);
+
+            RuleFor(x => x.Payment.Installment)
+                .Null()
+                .When(x => x.Payment.Frequency is not RecurrenceType.Monthly)
+                .WithErrorCode(ErrorCatalog.PaymentInstallmentRequiresMonthly);
 
             When(x => x.Payment?.BankInfo is not null, ValidateBankInfo());
         };
