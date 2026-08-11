@@ -27,7 +27,7 @@ public class TransactionDataSource(AppDbContext context)
     }
 
     public async Task<IEnumerable<TransactionModel>> SearchTransactionsAsync(
-        TransactionFilters filters,
+        TransactionFilters filter,
         CancellationToken cancellationToken = default
     )
     {
@@ -37,14 +37,14 @@ public class TransactionDataSource(AppDbContext context)
             .AsNoTracking()
             .AsQueryable();
 
-        if (!filters.Type.Equals(TransactionType.None))
+        if (!filter.Type.Equals(TransactionType.None))
         {
-            query = query.Where(t => t.Type == filters.Type);
+            query = query.Where(t => t.Type == filter.Type);
         }
 
-        if (!filters.PaymentType.Equals(PaymentMethodType.None))
+        if (!filter.PaymentType.Equals(PaymentMethodType.None))
         {
-            query = query.Where(t => t.Payment!.Method == filters.PaymentType);
+            query = query.Where(t => t.Payment!.Method == filter.PaymentType);
         }
 
         var list = await query.ToListAsync(cancellationToken);
@@ -70,7 +70,7 @@ public class TransactionDataSource(AppDbContext context)
         return [.. entry.Select(TransactionMapper.ToDomain)];
     }
 
-    public async Task<TransactionModel> SearchTransactionByIdAsync(
+    public async Task<TransactionModel?> SearchTransactionByIdAsync(
         Guid id,
         CancellationToken cancellationToken = default
     )

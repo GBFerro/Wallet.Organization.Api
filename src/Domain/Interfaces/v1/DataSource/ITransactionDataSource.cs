@@ -14,13 +14,13 @@ public interface ITransactionDataSource
         CancellationToken cancellationToken = default
     );
 
-    Task<TransactionModel> SearchTransactionByIdAsync(
+    Task<TransactionModel?> SearchTransactionByIdAsync(
         Guid id,
         CancellationToken cancellationToken = default
     );
 
     Task<TransactionModel> CreateTransactionAsync(
-        TransactionModel transactionCommand,
+        TransactionModel transactionModel,
         CancellationToken cancellationToken = default
     );
 
