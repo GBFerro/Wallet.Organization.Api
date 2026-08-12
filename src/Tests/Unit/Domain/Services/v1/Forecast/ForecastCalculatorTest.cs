@@ -1,3 +1,4 @@
+using System.Globalization;
 using Shouldly;
 using Wallet.Organization.Domain.Enum;
 using Wallet.Organization.Domain.Models.v1;
@@ -82,8 +83,10 @@ public sealed class ForecastCalculatorTest
                 .Projections[i]
                 .OpeningBalance.ShouldBe(
                     forecast.Projections[i - 1].ClosingBalance,
-                    $"day {forecast.Projections[i].Date} should open with the "
-                        + "previous day's closing balance"
+                    string.Create(
+                        CultureInfo.InvariantCulture,
+                        $"day {forecast.Projections[i].Date} should open with the previous day's closing balance"
+                    )
                 );
         }
     }
