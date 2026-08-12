@@ -5,58 +5,48 @@ using Wallet.Organization.Domain.Models.v1;
 
 namespace Wallet.Organization.Tests.Unit.Builders;
 
-/// <summary>
-/// Fakers centralizados (Bogus) para gerar dados de teste realistas.
-/// OBS: os inicializadores abaixo assumem que CreateTransactionCommand e seus
-/// sub-objetos são records/classes com init/set. Se forem posicionais,
-/// troque para RuleFor + CustomInstantiator.
-/// </summary>
 public static class TransactionFakers
 {
-    public static Faker<CreateTransactionCommand> Command(bool withBankInfo = true) =>
-        new Faker<CreateTransactionCommand>("pt_BR").CustomInstantiator(
-            f => new CreateTransactionCommand
+    private const int Seed = 20260808;
+
+    public static Faker<CreateTransactionCommand> Command(
+        bool withBankInfo = true,
+        RecurrenceType frequency = RecurrenceType.OneTime
+    ) =>
+        new Faker<CreateTransactionCommand>("pt_BR")
+            .UseSeed(Seed)
+            .CustomInstantiator(f => new CreateTransactionCommand
             {
-                Type = Enum.TryParse<TransactionType>(
-                    f.PickRandom("Expense", "Income"),
-                    out var type
-                )
-                    ? type
-                    : TransactionType.Expense,
+                Type = f.PickRandom(TransactionType.Income, TransactionType.Expense),
                 Description = f.Commerce.ProductDescription(),
                 Date = DateOnly.FromDateTime(f.Date.RecentOffset(30).UtcDateTime),
                 Payment = new CreateTransactionCommand.PaymentCommand
                 {
                     Amount = f.Finance.Amount(1, 5_000),
-                    Frequency = Enum.TryParse<RecurrenceType>(
-                        f.PickRandom("Once", "Monthly"),
-                        out var frequency
-                    )
-                        ? frequency
-                        : RecurrenceType.OneTime,
-                    Installment = f.Random.Int(1, 12),
+                    Frequency = frequency,
+                    Installment = InstallmentFor(f, frequency),
                     Currency = "BRL",
-                    Method = Enum.TryParse<PaymentMethodType>(
-                        f.PickRandom("CreditCard", "Pix", "Debit"),
-                        out var method
-                    )
-                        ? method
-                        : PaymentMethodType.CreditCard,
+                    Method = f.PickRandom(
+                        PaymentMethodType.CreditCard,
+                        PaymentMethodType.Pix,
+                        PaymentMethodType.DebitCard
+                    ),
                     BankInfo = withBankInfo
                         ? new CreateTransactionCommand.BankCommand
                         {
                             Name = f.Company.CompanyName(),
-                            Card = Enum.TryParse<CardType>(
-                                f.PickRandom("Physical", "Virtual", "Debit"),
-                                out var card
-                            )
-                                ? card
-                                : CardType.Physical,
+                            Card = f.PickRandom(
+                                CardType.Physical,
+                                CardType.Virtual,
+                                CardType.Prepaid
+                            ),
                         }
                         : null,
                 },
-            }
-        );
+            });
+
+    private static int? InstallmentFor(Faker f, RecurrenceType frequency) =>
+        frequency is RecurrenceType.Monthly ? f.Random.Int(2, 12) : null;
 
     public static TransactionModel PersistedFrom(
         CreateTransactionCommand command,
