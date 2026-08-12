@@ -10,18 +10,17 @@ using Wallet.Organization.Tests.Unit.Builders;
 
 namespace Wallet.Organization.Tests.Unit.Domain.Command.v1.CreateTransaction;
 
-public class CreateTransactionHandlerTest
+public sealed class CreateTransactionHandlerTest
 {
+    private static readonly Guid UserId = Guid.NewGuid();
+
     private readonly ITransactionDataSource _dataSource =
         Substitute.For<ITransactionDataSource>();
     private readonly IUserContext _userContext = Substitute.For<IUserContext>();
-    private readonly CreateTransactionHandler _handler;
-    private static readonly Guid UserId = Guid.NewGuid();
+    private readonly CreateTransactionHandler _sut;
 
-    public CreateTransactionHandlerTest()
-    {
-        _handler = new CreateTransactionHandler(_dataSource, _userContext);
-    }
+    public CreateTransactionHandlerTest() =>
+        _sut = new CreateTransactionHandler(_dataSource, _userContext);
 
     private void AuthenticateUser(Guid? userId = null)
     {
@@ -29,13 +28,42 @@ public class CreateTransactionHandlerTest
         _userContext.UserId.Returns(userId ?? UserId);
     }
 
+    private void DataSourceReturns(TransactionModel persisted) =>
+        _dataSource
+            .CreateTransactionAsync(
+                Arg.Any<TransactionModel>(),
+                Arg.Any<CancellationToken>()
+            )
+            .Returns(persisted);
+
+    private void DataSourceReturnsNothing() =>
+        _dataSource
+            .CreateTransactionAsync(
+                Arg.Any<TransactionModel>(),
+                Arg.Any<CancellationToken>()
+            )
+            .ReturnsNull();
+
+    private TransactionModel? _submittedTransaction;
+
+    private void CaptureSubmittedTransaction() =>
+        _dataSource
+            .CreateTransactionAsync(
+                Arg.Do<TransactionModel>(model => _submittedTransaction = model),
+                Arg.Any<CancellationToken>()
+            )
+            .Returns(call => call.Arg<TransactionModel>()!);
+
+    private Task<Result<CreateTransactionResponse>> HandleAsync(
+        CreateTransactionCommand command
+    ) => _sut.Handle(command, TestContext.Current.CancellationToken);
+
     [Fact]
     public async Task Handle_WhenUserIsNotAuthenticated_ShouldReturnUnauthorizedFailure()
     {
         _userContext.IsAuthenticated.Returns(returnThis: false);
-        var command = TransactionFakers.Command().Generate();
 
-        var result = await _handler.Handle(command, CancellationToken.None);
+        var result = await HandleAsync(TransactionFakers.Command().Generate());
 
         result.IsSuccess.ShouldBeFalse();
         result.Errors.ShouldHaveSingleItem();
@@ -47,9 +75,8 @@ public class CreateTransactionHandlerTest
     {
         _userContext.IsAuthenticated.Returns(returnThis: true);
         _userContext.UserId.Returns((Guid?)null);
-        var command = TransactionFakers.Command().Generate();
 
-        var result = await _handler.Handle(command, CancellationToken.None);
+        var result = await HandleAsync(TransactionFakers.Command().Generate());
 
         result.IsSuccess.ShouldBeFalse();
         result.Errors[0].Code.ShouldBe(Error.Custom(ErrorCatalog.Unauthorized).Code);
@@ -59,9 +86,8 @@ public class CreateTransactionHandlerTest
     public async Task Handle_WhenUserIsNotAuthenticated_ShouldNotTouchDataSource()
     {
         _userContext.IsAuthenticated.Returns(returnThis: false);
-        var command = TransactionFakers.Command().Generate();
 
-        await _handler.Handle(command, CancellationToken.None);
+        await HandleAsync(TransactionFakers.Command().Generate());
 
         await _dataSource
             .DidNotReceiveWithAnyArgs()
@@ -74,59 +100,40 @@ public class CreateTransactionHandlerTest
         AuthenticateUser();
         var command = TransactionFakers.Command().Generate();
         var persisted = TransactionFakers.PersistedFrom(command, UserId);
-        _dataSource
-            .CreateTransactionAsync(
-                Arg.Any<TransactionModel>(),
-                Arg.Any<CancellationToken>()
-            )
-            .Returns(persisted);
+        DataSourceReturns(persisted);
 
-        var result = await _handler.Handle(command, CancellationToken.None);
+        var result = await HandleAsync(command);
 
         result.IsSuccess.ShouldBeTrue();
         result.Errors.ShouldBeEmpty();
-        var response = result.Match(
-            onSuccess: data => data,
-            onFailure: _ =>
-                throw new ShouldAssertException(
-                    "Esperava sucesso, mas o resultado foi falha."
-                )
+        result.Data.ShouldBeEquivalentTo(
+            CreateTransactionResponse.FromModel(persisted)
         );
-        response.ShouldNotBeNull();
-        response.ShouldBeEquivalentTo(CreateTransactionResponse.FromModel(persisted));
     }
 
     [Fact]
     public async Task Handle_ShouldMapCommandFieldsIntoTransactionModel()
     {
         AuthenticateUser();
+        CaptureSubmittedTransaction();
         var command = TransactionFakers.Command().Generate();
-        TransactionModel? captured = null;
-        _dataSource
-            .CreateTransactionAsync(
-                Arg.Do<TransactionModel>(m => captured = m),
-                Arg.Any<CancellationToken>()
-            )
-            .Returns(call => call.Arg<TransactionModel>()!);
 
-        await _handler.Handle(command, CancellationToken.None);
+        await HandleAsync(command);
 
-        captured.ShouldNotBeNull();
-        captured.Type.ShouldBe(command.Type);
-        captured.UserId.ShouldBe(UserId);
-        captured.Description.ShouldBe(command.Description);
-        captured.Date.ShouldBe(command.Date);
+        _submittedTransaction.ShouldNotBeNull();
+        _submittedTransaction.Type.ShouldBe(command.Type);
+        _submittedTransaction.UserId.ShouldBe(UserId);
+        _submittedTransaction.Description.ShouldBe(command.Description);
+        _submittedTransaction.Date.ShouldBe(command.Date);
 
-        captured.Payment.ShouldNotBeNull();
-        var payment = captured.Payment!;
+        var payment = _submittedTransaction.Payment.ShouldNotBeNull();
         payment.Amount.ShouldBe(command.Payment.Amount);
         payment.Frequency.ShouldBe(command.Payment.Frequency);
         payment.Installment.ShouldBe(command.Payment.Installment);
         payment.Currency.ShouldBe(command.Payment.Currency);
         payment.Method.ShouldBe(command.Payment.Method);
 
-        payment.BankInfo.ShouldNotBeNull();
-        var bankInfo = payment.BankInfo!;
+        var bankInfo = payment.BankInfo.ShouldNotBeNull();
         bankInfo.Name.ShouldBe(command.Payment.BankInfo!.Name);
         bankInfo.Card.ShouldBe(command.Payment.BankInfo!.Card);
     }
@@ -135,35 +142,25 @@ public class CreateTransactionHandlerTest
     public async Task Handle_WhenBankInfoIsNull_ShouldCreateTransactionWithoutBankInfo()
     {
         AuthenticateUser();
-        var command = TransactionFakers.Command(withBankInfo: false).Generate();
+        CaptureSubmittedTransaction();
 
-        TransactionModel? captured = null;
-        _dataSource
-            .CreateTransactionAsync(
-                Arg.Do<TransactionModel>(m => captured = m),
-                Arg.Any<CancellationToken>()
-            )
-            .Returns(call => call.Arg<TransactionModel>()!);
-
-        var result = await _handler.Handle(command, CancellationToken.None);
+        var result = await HandleAsync(
+            TransactionFakers.Command(withBankInfo: false).Generate()
+        );
 
         result.IsSuccess.ShouldBeTrue();
-        captured.ShouldNotBeNull();
-        captured.Payment.ShouldNotBeNull();
-        captured.Payment.BankInfo.ShouldBeNull();
+        _submittedTransaction.ShouldNotBeNull();
+        _submittedTransaction.Payment.ShouldNotBeNull().BankInfo.ShouldBeNull();
     }
 
     [Fact]
     public async Task Handle_ShouldForwardCancellationTokenToDataSource()
     {
         AuthenticateUser();
-        var command = TransactionFakers.Command().Generate();
+        CaptureSubmittedTransaction();
         using var cts = new CancellationTokenSource();
-        _dataSource
-            .CreateTransactionAsync(Arg.Any<TransactionModel>(), cts.Token)
-            .Returns(call => call.Arg<TransactionModel>()!);
 
-        await _handler.Handle(command, cts.Token);
+        await _sut.Handle(TransactionFakers.Command().Generate(), cts.Token);
 
         await _dataSource
             .Received(1)
@@ -174,15 +171,9 @@ public class CreateTransactionHandlerTest
     public async Task Handle_WhenDataSourceReturnsNull_ShouldReturnUnprocessableFailure()
     {
         AuthenticateUser();
-        var command = TransactionFakers.Command().Generate();
-        _dataSource
-            .CreateTransactionAsync(
-                Arg.Any<TransactionModel>(),
-                Arg.Any<CancellationToken>()
-            )
-            .ReturnsNull();
+        DataSourceReturnsNothing();
 
-        var result = await _handler.Handle(command, CancellationToken.None);
+        var result = await HandleAsync(TransactionFakers.Command().Generate());
 
         result.IsSuccess.ShouldBeFalse();
         result.Errors.ShouldHaveSingleItem();

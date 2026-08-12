@@ -1,182 +1,343 @@
+using System.Globalization;
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using Bogus;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
-using Wallet.Organization.Infrastructure.Data.Context;
-using Wallet.Organization.IntegrationTests.Fixtures;
+using Wallet.Organization.Domain.Enum;
+using Wallet.Organization.Tests.Common;
+using TransactionEntity = Wallet.Organization.Infrastructure.Data.Entities.Transaction;
 
 namespace Wallet.Organization.Tests.Integration.Api.Transaction;
 
-public class CreateTransactionTest(WalletApiFactory factory)
-    : IClassFixture<WalletApiFactory>
+public sealed class CreateTransactionTest(WalletApiFactory factory)
+    : IClassFixture<WalletApiFactory>,
+        IAsyncLifetime
 {
-    private const string Route = "/api/v1/transaction";
-    private readonly HttpClient _client = factory.CreateClient();
-    private readonly Faker _faker = new("pt_BR");
+    private const string Route = "api/transactions";
+    private const string SignUpRoute = "api/auth/sign-up";
+    private const string SignInRoute = "api/auth/sign-in";
+    private const string StrongPassword = "Sup3r-S3cretPwd";
 
-    private object ValidRequestBody(bool withBankInfo = true) =>
+    private static readonly DateOnly TransactionDate = new(2026, 3, 4);
+
+    private readonly WalletApiFactory _factory = factory;
+    private readonly HttpClient _client = factory.CreateClient();
+
+    private Guid _userId;
+
+    public async ValueTask InitializeAsync()
+    {
+        await _factory.ResetAsync();
+        _userId = await AuthenticateAsync();
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _client.Dispose();
+        return ValueTask.CompletedTask;
+    }
+
+    private async Task<Guid> AuthenticateAsync()
+    {
+        using var signUp = await _client.PostAsJsonAsync(
+            SignUpRoute,
+            new
+            {
+                email = "ada@wallet.dev",
+                username = "ada",
+                password = StrongPassword,
+            },
+            TestContext.Current.CancellationToken
+        );
+        signUp.StatusCode.ShouldBe(HttpStatusCode.Created);
+
+        var userId = (await ReadBodyAsync(signUp))
+            .GetProperty("data")
+            .GetProperty("id")
+            .GetGuid();
+
+        using var signIn = await _client.PostAsJsonAsync(
+            SignInRoute,
+            new { email = "ada@wallet.dev", password = StrongPassword },
+            TestContext.Current.CancellationToken
+        );
+        signIn.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        var accessToken = (await ReadBodyAsync(signIn))
+            .GetProperty("data")
+            .GetProperty("accessToken")
+            .GetString();
+
+        accessToken.ShouldNotBeNullOrWhiteSpace();
+        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+            "Bearer",
+            accessToken
+        );
+
+        return userId;
+    }
+
+    private static object Payload(
+        string description = "aluguel",
+        TransactionType type = TransactionType.Expense,
+        decimal amount = 149.90m,
+        string currency = "BRL",
+        RecurrenceType frequency = RecurrenceType.Monthly,
+        int? installment = 3,
+        PaymentMethodType method = PaymentMethodType.CreditCard,
+        bool withBankInfo = true
+    ) =>
         new
         {
-            type = "Expense",
-            description = _faker.Commerce.ProductDescription(),
-            date = DateTime.UtcNow,
+            type = type.ToString(),
+            description,
+            date = TransactionDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             payment = new
             {
-                amount = _faker.Finance.Amount(1, 5_000),
-                frequency = "Once",
-                installment = 1,
-                currency = "BRL",
-                method = "CreditCard",
+                amount,
+                currency,
+                frequency = frequency.ToString(),
+                installment,
+                method = method.ToString(),
                 bankInfo = withBankInfo
-                    ? new
-                    {
-                        name = _faker.Company.CompanyName(),
-                        card = _faker.Finance.CreditCardNumber(),
-                    }
+                    ? new { name = "Nubank", card = nameof(CardType.Virtual) }
                     : null,
             },
         };
 
-    [Fact]
-    public async Task Post_WithAuthenticatedUserAndValidPayload_ShouldReturn201()
-    {
-        // Arrange
-        var userId = Guid.NewGuid();
-        _factory.UserContext.AuthenticateAs(userId);
-        var body = ValidRequestBody();
+    private Task<HttpResponseMessage> PostAsync(object payload) =>
+        _client.PostAsJsonAsync(Route, payload, TestContext.Current.CancellationToken);
 
-        // Act
-        var response = await _client.PostAsJsonAsync(
-            Route,
-            body,
+    private static async Task<JsonElement> ReadBodyAsync(HttpResponseMessage response)
+    {
+        var json = await response.Content.ReadAsStringAsync(
             TestContext.Current.CancellationToken
         );
 
-        // Assert
-        response.StatusCode.ShouldBe(HttpStatusCode.Created);
-
-        var payload = await response.Content.ReadFromJsonAsync<
-            ApiResponseDto<CreateTransactionResponseDto>
-        >(TestContext.Current.CancellationToken);
-
-        payload.ShouldNotBeNull();
-        payload.Errors.ShouldBeEmpty();
-        payload.Data.ShouldNotBeNull();
-        payload.Data.Id.ShouldNotBe(Guid.Empty);
+        return JsonDocument.Parse(json).RootElement.Clone();
     }
 
-    [Fact]
-    public async Task Post_ShouldPersistTransactionInDatabase()
+    // The tenant filter keys off IUserContext, which is empty outside a request, so
+    // reading seeded rows back here has to opt out of it explicitly.
+    private Task<List<TransactionEntity>> StoredTransactionsAcrossTenantsAsync() =>
+        _factory.QueryAsync(db =>
+            db.Transactions.IgnoreQueryFilters()
+                .Include(t => t.Payment)
+                    .ThenInclude(p => p!.BankInfo)
+                .AsNoTracking()
+                .ToListAsync(TestContext.Current.CancellationToken)
+        );
+
+    private async Task<JsonElement> PostWithCultureAsync(object payload, string culture)
     {
-        // Arrange
-        var userId = Guid.NewGuid();
-        _factory.UserContext.AuthenticateAs(userId);
-        var description = $"integration-{Guid.NewGuid():N}";
-
-        var request = new
+        using var request = new HttpRequestMessage(HttpMethod.Post, Route)
         {
-            type = "Expense",
-            description,
-            date = DateTime.UtcNow,
-            payment = new
-            {
-                amount = 123.45m,
-                frequency = "Once",
-                installment = 1,
-                currency = "BRL",
-                method = "Pix",
-                bankInfo = (object?)null,
-            },
+            Content = JsonContent.Create(payload),
         };
+        request.Headers.Add("Accept-Language", culture);
 
-        // Act
-        var response = await _client.PostAsJsonAsync(
-            Route,
+        using var response = await _client.SendAsync(
             request,
             TestContext.Current.CancellationToken
         );
 
-        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        return await ReadBodyAsync(response);
+    }
+
+    private static List<string?> MessagesOf(JsonElement body) =>
+        [
+            .. body.GetProperty("errors")
+                .EnumerateArray()
+                .Select(error => error.GetProperty("message").GetString()),
+        ];
+
+    [Fact]
+    public async Task CreateTransaction_WhenPayloadIsValid_ShouldReturn201WithTheCreatedId()
+    {
+        using var response = await PostAsync(Payload());
+
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
 
-        await using var scope = _factory.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var body = await ReadBodyAsync(response);
+        body.GetProperty("isSuccess").GetBoolean().ShouldBeTrue();
+        body.GetProperty("errors").GetArrayLength().ShouldBe(0);
 
-        var saved = await db
-            .Transactions.AsNoTracking()
-            .SingleOrDefaultAsync(
-                t => t.Description == description,
-                TestContext.Current.CancellationToken
-            );
-
-        saved.ShouldNotBeNull();
-        saved.UserId.ShouldBe(userId);
+        var data = body.GetProperty("data");
+        data.GetProperty("id").GetGuid().ShouldNotBe(Guid.Empty);
+        data.GetProperty("description").GetString().ShouldBe("aluguel");
+        data.GetProperty("date").GetString().ShouldBe("2026-03-04");
     }
 
     [Fact]
-    public async Task Post_WithAnonymousUser_ShouldReturnErrorEnvelope()
+    public async Task CreateTransaction_WhenPayloadIsValid_ShouldPersistItAgainstTheCaller()
     {
-        // Arrange
-        _factory.UserContext.SignOut();
-        var body = ValidRequestBody();
+        using var response = await PostAsync(Payload(description: "conta de luz"));
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
 
-        // Act
-        var response = await _client.PostAsJsonAsync(
-            Route,
-            body,
-            TestContext.Current.CancellationToken
-        );
-
-        // Assert
-        // ATENÇÃO: hoje o ErrorCatalog.Unauthorized não tem case no switch
-        // ToStatusCode do BaseController, então cai no default (500).
-        // Provavelmente o desejado é 401/403 — este teste documenta o
-        // comportamento atual; ajuste quando adicionar o case no switch.
-        response.IsSuccessStatusCode.ShouldBeFalse();
-
-        var payload = await response.Content.ReadFromJsonAsync<
-            ApiResponseDto<CreateTransactionResponseDto>
-        >(TestContext.Current.CancellationToken);
-
-        payload.ShouldNotBeNull();
-        payload.Data.ShouldBeNull();
-        payload.Errors.ShouldNotBeEmpty();
+        var stored = (
+            await StoredTransactionsAcrossTenantsAsync()
+        ).ShouldHaveSingleItem();
+        stored.UserId.ShouldBe(_userId);
+        stored.Description.ShouldBe("conta de luz");
+        stored.Date.ShouldBe(TransactionDate);
+        stored.Type.ShouldBe(TransactionType.Expense);
     }
 
     [Fact]
-    public async Task Post_WithInvalidPayload_ShouldReturn400FromModelValidation()
+    public async Task CreateTransaction_ShouldPersistThePaymentAndItsBankInfo()
     {
-        // Arrange
-        _factory.UserContext.AuthenticateAs(Guid.NewGuid());
-        var invalidBody = new { }; // corpo vazio
+        using var response = await PostAsync(Payload());
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
 
-        // Act
-        var response = await _client.PostAsJsonAsync(
-            Route,
-            invalidBody,
+        var stored = (
+            await StoredTransactionsAcrossTenantsAsync()
+        ).ShouldHaveSingleItem();
+        var payment = stored.Payment.ShouldNotBeNull();
+        payment.Amount.ShouldBe(149.90m);
+        payment.Currency.ShouldBe("BRL");
+        payment.Frequency.ShouldBe(RecurrenceType.Monthly);
+        payment.Installment.ShouldBe(3);
+        payment.Method.ShouldBe(PaymentMethodType.CreditCard);
+
+        var bank = payment.BankInfo.ShouldNotBeNull();
+        bank.Name.ShouldBe("Nubank");
+        bank.Card.ShouldBe(CardType.Virtual);
+    }
+
+    [Fact]
+    public async Task CreateTransaction_WhenBankInfoIsAbsent_ShouldPersistThePaymentWithoutIt()
+    {
+        using var response = await PostAsync(Payload(withBankInfo: false));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+
+        var stored = (
+            await StoredTransactionsAcrossTenantsAsync()
+        ).ShouldHaveSingleItem();
+        stored.Payment.ShouldNotBeNull().BankInfo.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task CreateTransaction_ShouldMakeTheTransactionVisibleToTheSearchRoute()
+    {
+        using var created = await PostAsync(Payload(description: "mercado"));
+        var id = (await ReadBodyAsync(created))
+            .GetProperty("data")
+            .GetProperty("id")
+            .GetGuid();
+
+        using var found = await _client.GetAsync(
+            $"{Route}/{id}",
             TestContext.Current.CancellationToken
         );
 
-        // Assert
+        found.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await ReadBodyAsync(found))
+            .GetProperty("data")
+            .GetProperty("description")
+            .GetString()
+            .ShouldBe("mercado");
+    }
+
+    [Fact]
+    public async Task CreateTransaction_WhenAnonymous_ShouldReturn401AndPersistNothing()
+    {
+        using var anonymous = _factory.CreateClient();
+
+        using var response = await anonymous.PostAsJsonAsync(
+            Route,
+            Payload(),
+            TestContext.Current.CancellationToken
+        );
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        (await StoredTransactionsAcrossTenantsAsync()).ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task CreateTransaction_WhenDescriptionIsBlank_ShouldReturn400AsValidation(
+        string description
+    )
+    {
+        using var response = await PostAsync(Payload(description: description));
+
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        var body = await ReadBodyAsync(response);
+        body.GetProperty("isSuccess").GetBoolean().ShouldBeFalse();
+        body.GetProperty("errors")[0]
+            .GetProperty("code")
+            .GetString()
+            .ShouldBe(nameof(ErrorType.Validation));
+    }
+
+    [Theory]
+    [InlineData("pt-br", "A descrição é obrigatória.")]
+    [InlineData("en-us", "Description is required.")]
+    public async Task CreateTransaction_WhenDescriptionIsBlank_ShouldTranslateTheFieldMessage(
+        string culture,
+        string expectedMessage
+    )
+    {
+        var body = await PostWithCultureAsync(Payload(description: ""), culture);
+
+        MessagesOf(body).ShouldContain(expectedMessage);
+    }
+
+    [Theory]
+    [InlineData("pt-br", "O valor deve ser maior que zero.")]
+    [InlineData("en-us", "Amount must be greater than zero.")]
+    public async Task CreateTransaction_WhenAmountIsNotPositive_ShouldTranslateTheFieldMessage(
+        string culture,
+        string expectedMessage
+    )
+    {
+        var body = await PostWithCultureAsync(Payload(amount: 0m), culture);
+
+        MessagesOf(body).ShouldContain(expectedMessage);
+    }
+
+    [Theory]
+    [InlineData("pt-br", "A moeda deve ser um código ISO de 3 letras.")]
+    [InlineData("en-us", "Currency must be a 3-letter ISO code.")]
+    public async Task CreateTransaction_WhenCurrencyIsNotThreeLetters_ShouldTranslateTheFieldMessage(
+        string culture,
+        string expectedMessage
+    )
+    {
+        var body = await PostWithCultureAsync(Payload(currency: "BR"), culture);
+
+        MessagesOf(body).ShouldContain(expectedMessage);
+    }
+
+    [Theory]
+    [InlineData("pt-br", "O parcelamento só é permitido em recorrência mensal.")]
+    [InlineData("en-us", "Instalments are only allowed with a monthly recurrence.")]
+    public async Task CreateTransaction_WhenInstallmentIsSetOnNonMonthlyFrequency_ShouldTranslateTheFieldMessage(
+        string culture,
+        string expectedMessage
+    )
+    {
+        var body = await PostWithCultureAsync(
+            Payload(frequency: RecurrenceType.OneTime, installment: 6),
+            culture
+        );
+
+        MessagesOf(body).ShouldContain(expectedMessage);
+    }
+
+    [Fact]
+    public async Task CreateTransaction_WhenValidationFails_ShouldPersistNothing()
+    {
+        using var response = await PostAsync(Payload(amount: -1m));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await StoredTransactionsAcrossTenantsAsync()).ShouldBeEmpty();
     }
 }
-
-// -------------------------------------------------------------------
-// DTOs de leitura usados só nos testes (espelham o envelope da API).
-// Mantê-los separados evita acoplar os testes aos tipos internos.
-// -------------------------------------------------------------------
-
-public sealed record ApiResponseDto<T>(
-    T? Data,
-    List<ErrorDto> Errors,
-    List<WarningDto> Warnings
-);
-
-public sealed record ErrorDto(string Code, string Message);
-
-public sealed record WarningDto(string Code, string Message);
-
-public sealed record CreateTransactionResponseDto(Guid Id);

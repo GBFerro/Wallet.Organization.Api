@@ -46,13 +46,17 @@ public class CreateTransactionTest
         );
         MediatorReturns(Result<CreateTransactionResponse>.Success(response));
 
-        var actionResult = await _sut.CreateTransaction(command);
+        var actionResult = await _sut.CreateTransaction(
+            command,
+            TestContext.Current.CancellationToken
+        );
 
         var objectResult = actionResult.ShouldBeOfType<ObjectResult>();
         objectResult.StatusCode.ShouldBe((int)HttpStatusCode.Created);
         var body = objectResult.Value.ShouldBeOfType<
             ApiResponse<CreateTransactionResponse>
         >();
+        body.IsSuccess.ShouldBeTrue();
         body.Data.ShouldBe(response);
         body.Errors.ShouldBeEmpty();
         body.Warnings.ShouldBeEmpty();
@@ -70,7 +74,7 @@ public class CreateTransactionTest
             )
         );
 
-        await _sut.CreateTransaction(command);
+        await _sut.CreateTransaction(command, TestContext.Current.CancellationToken);
 
         await _mediator.Received(1).Send(command, Arg.Any<CancellationToken>());
     }
@@ -83,7 +87,7 @@ public class CreateTransactionTest
         nameof(ErrorType.Unprocessable),
         StatusCodes.Status422UnprocessableEntity
     )]
-    [InlineData("QualquerOutroCodigo", StatusCodes.Status500InternalServerError)]
+    [InlineData("AnyOtherCode", StatusCodes.Status500InternalServerError)]
     public async Task CreateTransaction_WhenHandlerFails_ShouldMapErrorCodeToStatus(
         string errorCode,
         int expectedStatus
@@ -93,13 +97,17 @@ public class CreateTransactionTest
         var error = TestErrors.WithCode(errorCode);
         MediatorReturns(Result<CreateTransactionResponse>.Failure(error));
 
-        var actionResult = await _sut.CreateTransaction(command);
+        var actionResult = await _sut.CreateTransaction(
+            command,
+            TestContext.Current.CancellationToken
+        );
 
         var objectResult = actionResult.ShouldBeOfType<ObjectResult>();
         objectResult.StatusCode.ShouldBe(expectedStatus);
         var body = objectResult.Value.ShouldBeOfType<
             ApiResponse<CreateTransactionResponse>
         >();
+        body.IsSuccess.ShouldBeFalse();
         body.Data.ShouldBeNull();
         body.Errors.ShouldHaveSingleItem();
         body.Errors[0].Code.ShouldBe(errorCode);
@@ -115,16 +123,19 @@ public class CreateTransactionTest
         );
         _messageProvider
             .GetMessage("error.validation.amount")
-            .Returns("O valor informado é inválido.");
+            .Returns("The amount provided is invalid.");
 
         MediatorReturns(Result<CreateTransactionResponse>.Failure(error));
 
-        var actionResult = await _sut.CreateTransaction(command);
+        var actionResult = await _sut.CreateTransaction(
+            command,
+            TestContext.Current.CancellationToken
+        );
 
         var body = ((ObjectResult)actionResult).Value.ShouldBeOfType<
             ApiResponse<CreateTransactionResponse>
         >();
-        body.Errors[0].Message.ShouldBe("O valor informado é inválido.");
+        body.Errors[0].Message.ShouldBe("The amount provided is invalid.");
         _messageProvider.Received(1).GetMessage("error.validation.amount");
     }
 }
