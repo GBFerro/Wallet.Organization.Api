@@ -21,6 +21,11 @@ csharpier check .             # CI gate — run from the repo root so .csharpier
 
 dotnet ef migrations add <Name> --project src/Infrastructure.Data --startup-project src/Api
 dotnet ef database update --project src/Infrastructure.Data --startup-project src/Api
+
+# Sample data for manual testing: migrates, seeds 3 users + 200 transactions, exits
+# without serving. Skips when users already exist; --reset wipes first.
+dotnet run --project src/Api -- --seed
+dotnet run --project src/Api -- --seed --reset
 ```
 
 A change is done only when build + tests + `csharpier check` all pass. These are computational feedback, not opinions — run them rather than predicting their result. See `src/Tests/CLAUDE.md` for what that implies day to day.

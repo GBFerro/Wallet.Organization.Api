@@ -35,6 +35,7 @@ This is why DataSource queries don't filter by user themselves. Consequences:
 | `Postgres/` | the `I*DataSource` implementations |
 | `Migrations/` | baseline `20260807004719_InitialMigration` + model snapshot |
 | `Shared/` | `DataSourceBase` |
+| `Seed/` | `DatabaseSeeder` — development sample data, reached only via `dotnet run --project src/Api -- --seed` |
 
 Entity *shape* (keys, lengths, relations) goes in `Configurations/`, never as attributes on the POCO.
 
