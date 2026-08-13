@@ -3,105 +3,133 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using Wallet.Organization.Domain.Interfaces.v1.Security;
+using Wallet.Organization.Domain.Models.v1;
 using Wallet.Organization.Domain.Models.v1.Settings;
+using Wallet.Organization.Domain.Shared.v1.Constants;
+using Wallet.Organization.Domain.Shared.v1.ValueObjects;
 
 namespace Wallet.Organization.CrossCutting.Configuration.Security;
 
-public class JwtService : IJwtService
+public class JwtService(AppSettings appSettings) : IJwtService
 {
-    private readonly AppSettings _appSettings;
+    private JwtConfig Config => appSettings!.JwtConfig!;
 
-    public JwtService(AppSettings appSettings)
+    public AuthTokens Issue(UserModel user, Guid sessionId)
     {
-        _appSettings = appSettings;
+        var session = sessionId.ToString();
+
+        var accessToken = WriteToken(
+            [
+                new Claim(JwtRegisteredClaimNames.Email, user.Email),
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+                new Claim(ClaimTypes.Role, user.Role.ToString()),
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(CustomClaimTypes.SessionId, session),
+            ],
+            TokenTypes.Access,
+            TimeSpan.FromMinutes(Config.ExpirationInMinutes)
+        );
+
+        var refreshToken = WriteToken(
+            [
+                new Claim(JwtRegisteredClaimNames.Email, user.Email),
+                new Claim(CustomClaimTypes.SessionId, session),
+            ],
+            TokenTypes.Refresh,
+            TimeSpan.FromDays(Config.RefreshTokenExpirationInDays)
+        );
+
+        return AuthTokens.Create(accessToken, refreshToken);
     }
 
-    public string GenerateAccessToken(IEnumerable<Claim> claims)
+    public RefreshTokenPrincipal? ValidateRefreshToken(string refreshToken)
     {
-        var tokenHandler = new JwtSecurityTokenHandler();
-        var secret = Encoding.UTF8.GetBytes(_appSettings!.JwtConfig!.SecretKey!);
+        if (string.IsNullOrWhiteSpace(refreshToken))
+        {
+            return null;
+        }
 
-        var tokenConfig = new SecurityTokenDescriptor()
+        try
+        {
+            new JwtSecurityTokenHandler().ValidateToken(
+                refreshToken,
+                RefreshValidationParameters(),
+                out var validatedToken
+            );
+
+            return validatedToken is JwtSecurityToken jwtToken
+                ? ToPrincipal(jwtToken)
+                : null;
+        }
+        catch (SecurityTokenException)
+        {
+            return null;
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
+    }
+
+    private string WriteToken(
+        IEnumerable<Claim> claims,
+        string tokenType,
+        TimeSpan lifetime
+    )
+    {
+        var handler = new JwtSecurityTokenHandler();
+
+        var descriptor = new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity(claims),
-            Expires = DateTime.UtcNow.AddMinutes(
-                _appSettings.JwtConfig.ExpirationInMinutes
-            ),
-            TokenType = "ACCESS",
-            Issuer = _appSettings.JwtConfig.Issuer,
-            Audience = _appSettings.JwtConfig.Audience,
+            Expires = DateTime.UtcNow.Add(lifetime),
+            TokenType = tokenType,
+            Issuer = Config.Issuer,
+            Audience = Config.Audience,
             SigningCredentials = new SigningCredentials(
-                new SymmetricSecurityKey(secret),
+                SigningKey(),
                 SecurityAlgorithms.HmacSha256Signature
             ),
         };
 
-        var tokenCreated = tokenHandler.CreateToken(tokenConfig);
-        return tokenHandler.WriteToken(tokenCreated);
+        return handler.WriteToken(handler.CreateToken(descriptor));
     }
 
-    public string GenerateRefreshToken(IEnumerable<Claim> claims)
-    {
-        var tokenHandler = new JwtSecurityTokenHandler();
-        var secret = Encoding.UTF8.GetBytes(_appSettings!.JwtConfig!.SecretKey!);
-
-        var tokenConfig = new SecurityTokenDescriptor()
+    private TokenValidationParameters RefreshValidationParameters() =>
+        new()
         {
-            Subject = new ClaimsIdentity(claims),
-            Expires = DateTime.UtcNow.AddDays(
-                _appSettings.JwtConfig.RefreshTokenExpirationInDays
-            ),
-            TokenType = "REFRESH",
-            Issuer = _appSettings.JwtConfig.Issuer,
-            Audience = _appSettings.JwtConfig.Audience,
-            SigningCredentials = new SigningCredentials(
-                new SymmetricSecurityKey(secret),
-                SecurityAlgorithms.HmacSha256Signature
-            ),
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = Config.Issuer,
+            ValidAudience = Config.Audience,
+            IssuerSigningKey = SigningKey(),
+            ClockSkew = TimeSpan.Zero,
+            ValidTypes = [TokenTypes.Refresh],
         };
 
-        var tokenCreated = tokenHandler.CreateToken(tokenConfig);
-        return tokenHandler.WriteToken(tokenCreated);
-    }
+    private SymmetricSecurityKey SigningKey() =>
+        new(Encoding.UTF8.GetBytes(Config.SecretKey!));
 
-    public IDictionary<string, Claim> ValidateRefreshToken(string refreshToken)
+    private static RefreshTokenPrincipal? ToPrincipal(JwtSecurityToken token)
     {
-        var tokenHandler = new JwtSecurityTokenHandler();
-        var secret = Encoding.UTF8.GetBytes(_appSettings!.JwtConfig!.SecretKey!);
+        var email = PayloadClaim(token, JwtRegisteredClaimNames.Email);
 
-        var principal = tokenHandler.ValidateToken(
-            refreshToken,
-            new TokenValidationParameters
-            {
-                ValidateIssuer = true,
-                ValidateAudience = true,
-                ValidateLifetime = true,
-                ValidateIssuerSigningKey = true,
-                ValidIssuer = _appSettings.JwtConfig.Issuer,
-                ValidAudience = _appSettings.JwtConfig.Audience,
-                IssuerSigningKey = new SymmetricSecurityKey(secret),
-                ClockSkew = TimeSpan.Zero,
-            },
-            out SecurityToken validatedToken
-        );
-
-        var jwtToken = validatedToken as JwtSecurityToken;
-
-        if (principal is { Identity.IsAuthenticated: false })
-        {
-            return null!;
-        }
-
-        if (
-            !jwtToken!.Header!.Typ.Equals("REFRESH", StringComparison.OrdinalIgnoreCase)
-        )
-        {
-            return null!;
-        }
-
-        return jwtToken.Claims.ToDictionary(
-            c => c.Type,
-            StringComparer.OrdinalIgnoreCase
-        );
+        return
+            !string.IsNullOrWhiteSpace(email)
+            && Guid.TryParse(
+                PayloadClaim(token, CustomClaimTypes.SessionId),
+                out var sessionId
+            )
+            ? new RefreshTokenPrincipal(email, sessionId)
+            : null;
     }
+
+    private static string? PayloadClaim(JwtSecurityToken token, string type) =>
+        token
+            .Claims.FirstOrDefault(claim =>
+                string.Equals(claim.Type, type, StringComparison.OrdinalIgnoreCase)
+            )
+            ?.Value;
 }

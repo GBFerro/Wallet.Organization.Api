@@ -1,12 +1,8 @@
-using System.Security.Claims;
-using Microsoft.IdentityModel.JsonWebTokens;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
+using Wallet.Organization.Domain.Enum;
 using Wallet.Organization.Domain.Interfaces.v1.DataSource;
 using Wallet.Organization.Domain.Interfaces.v1.ResultMediatr;
 using Wallet.Organization.Domain.Interfaces.v1.Security;
-using Wallet.Organization.Domain.Models.v1;
-using Wallet.Organization.Domain.Shared.v1.Constants;
-using Wallet.Organization.Domain.Shared.v1.ValueObjects;
 
 namespace Wallet.Organization.Domain.Command.v1.SignIn;
 
@@ -29,7 +25,10 @@ public class SignInHandler(
         if (user is null)
         {
             return Result<SignInResponse>.Failure(
-                Error.Unauthorized(ErrorCatalog.AuthUserNotRegistered)
+                Error.Unauthorized(
+                    code: nameof(ErrorType.Unauthorized),
+                    message: ErrorCatalog.AuthUserNotRegistered
+                )
             );
         }
 
@@ -42,36 +41,15 @@ public class SignInHandler(
         )
         {
             return Result<SignInResponse>.Failure(
-                Error.Unauthorized(ErrorCatalog.AuthInvalidCredentials)
+                Error.Unauthorized(
+                    code: nameof(ErrorType.Unauthorized),
+                    message: ErrorCatalog.AuthInvalidCredentials
+                )
             );
         }
 
-        var sessionId = Guid.NewGuid().ToString();
-
-        var tokens = AuthTokens.Create(
-            accessToken: jwtService.GenerateAccessToken(
-                GetAccessClaims(user, sessionId)
-            ),
-            refreshToken: jwtService.GenerateRefreshToken(
-                GetRefreshClaims(user, sessionId)
-            )
-        );
+        var tokens = jwtService.Issue(user, Guid.NewGuid());
 
         return Result<SignInResponse>.Success(SignInResponse.From(user, tokens));
     }
-
-    private static List<Claim> GetAccessClaims(UserModel user, string sessionId) =>
-        [
-            new(JwtRegisteredClaimNames.Email, user.Email),
-            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-            new(ClaimTypes.Role, user.Role.ToString()),
-            new(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new(CustomClaimTypes.SessionId, sessionId),
-        ];
-
-    private static List<Claim> GetRefreshClaims(UserModel user, string sessionId) =>
-        [
-            new(JwtRegisteredClaimNames.Email, user.Email),
-            new(CustomClaimTypes.SessionId, sessionId),
-        ];
 }
