@@ -39,6 +39,7 @@ public static class AuthenticationExtensions
                     ValidateLifetime = true,
                     ValidateIssuerSigningKey = true,
                     ClockSkew = TimeSpan.Zero,
+                    ValidTypes = [TokenTypes.Access],
                 };
 
                 opt.Events = new JwtBearerEvents
