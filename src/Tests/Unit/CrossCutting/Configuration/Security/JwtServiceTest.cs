@@ -2,6 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
+using NSubstitute;
 using Shouldly;
 using Wallet.Organization.CrossCutting.Configuration.Security;
 using Wallet.Organization.Domain.Enum;
@@ -16,7 +17,24 @@ public sealed class JwtServiceTest
         "99999999-8888-7777-6666-555555555555"
     );
 
-    private readonly JwtService _sut = new(JwtBuilders.Settings());
+    private static readonly DateTimeOffset Now = new(
+        2026,
+        8,
+        12,
+        9,
+        0,
+        0,
+        TimeSpan.Zero
+    );
+
+    private readonly JwtService _sut = new(JwtBuilders.Settings(), ClockAt(Now));
+
+    private static TimeProvider ClockAt(DateTimeOffset utcNow)
+    {
+        var clock = Substitute.For<TimeProvider>();
+        clock.GetUtcNow().Returns(utcNow);
+        return clock;
+    }
 
     private static JwtSecurityToken Read(string token) =>
         new JwtSecurityTokenHandler().ReadJwtToken(token);
@@ -100,6 +118,16 @@ public sealed class JwtServiceTest
     }
 
     [Fact]
+    public void Issue_ShouldReportTheRefreshTokenExpiryFromTheConfiguredLifetime()
+    {
+        var tokens = _sut.Issue(JwtBuilders.User(), Session);
+
+        tokens.RefreshTokenExpiresAt.ShouldBe(
+            Now.UtcDateTime.AddDays(JwtBuilders.RefreshTokenDays)
+        );
+    }
+
+    [Fact]
     public void Issue_ShouldGiveEachAccessTokenItsOwnJti()
     {
         var user = JwtBuilders.User();
@@ -114,6 +142,17 @@ public sealed class JwtServiceTest
         );
 
         first.ShouldNotBeNullOrWhiteSpace();
+        second.ShouldNotBe(first);
+    }
+
+    [Fact]
+    public void Issue_WhenCalledTwiceInTheSameInstant_ShouldStillDifferTheRefreshToken()
+    {
+        var user = JwtBuilders.User();
+
+        var first = _sut.Issue(user, Session).RefreshToken;
+        var second = _sut.Issue(user, Session).RefreshToken;
+
         second.ShouldNotBe(first);
     }
 

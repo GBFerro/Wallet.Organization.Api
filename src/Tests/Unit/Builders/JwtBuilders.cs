@@ -34,6 +34,26 @@ public static class JwtBuilders
             },
         };
 
+    public static RefreshTokenSessionModel Session(
+        Guid userId,
+        Guid sessionId,
+        string tokenHash,
+        DateTime createdAt,
+        DateTime? expiresAt = null,
+        DateTime? consumedAt = null,
+        DateTime? revokedAt = null
+    ) =>
+        RefreshTokenSessionModel.Restore(
+            id: Guid.NewGuid(),
+            userId: userId,
+            sessionId: sessionId,
+            tokenHash: tokenHash,
+            createdAt: createdAt,
+            expiresAt: expiresAt ?? createdAt.AddDays(RefreshTokenDays),
+            consumedAt: consumedAt,
+            revokedAt: revokedAt
+        );
+
     public static UserModel User(
         string email = "ada@wallet.dev",
         string username = "ada"

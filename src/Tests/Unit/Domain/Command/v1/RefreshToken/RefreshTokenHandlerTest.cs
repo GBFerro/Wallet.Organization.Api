@@ -6,6 +6,7 @@ using Wallet.Organization.Domain.Enum;
 using Wallet.Organization.Domain.Interfaces.v1.DataSource;
 using Wallet.Organization.Domain.Interfaces.v1.Security;
 using Wallet.Organization.Domain.Models.v1;
+using Wallet.Organization.Domain.Services.v1.Security;
 using Wallet.Organization.Domain.Shared.v1.ValueObjects;
 using Wallet.Organization.Tests.Unit.Builders;
 
@@ -21,69 +22,126 @@ public sealed class RefreshTokenHandlerTest
         "99999999-8888-7777-6666-555555555555"
     );
 
+    private static readonly DateTimeOffset Now = new(
+        2026,
+        8,
+        12,
+        9,
+        0,
+        0,
+        TimeSpan.Zero
+    );
+
+    private static DateTime UtcNow => Now.UtcDateTime;
+
+    private static string SubmittedHash => RefreshTokenHasher.Hash(SubmittedToken);
+
     private readonly IAuthDataSource _authDataSource =
         Substitute.For<IAuthDataSource>();
+    private readonly IRefreshTokenSessionDataSource _sessions =
+        Substitute.For<IRefreshTokenSessionDataSource>();
     private readonly IJwtService _jwtService = Substitute.For<IJwtService>();
+    private readonly TimeProvider _clock = Substitute.For<TimeProvider>();
+    private readonly UserModel _user = JwtBuilders.User();
     private readonly RefreshTokenHandler _handler;
 
     public RefreshTokenHandlerTest()
     {
+        _clock.GetUtcNow().Returns(Now);
+
+        _jwtService
+            .ValidateRefreshToken(Arg.Any<string>())
+            .Returns(new RefreshTokenPrincipal(_user.Email, Session));
+
         _jwtService
             .Issue(Arg.Any<UserModel>(), Arg.Any<Guid>())
-            .Returns(AuthTokens.Create(NewAccessToken, NewRefreshToken));
-
-        _handler = new RefreshTokenHandler(_authDataSource, _jwtService);
-    }
-
-    private static RefreshTokenCommand Command(string token = SubmittedToken) =>
-        new() { RefreshToken = token };
-
-    private void TokenIsValidFor(UserModel user)
-    {
-        _jwtService
-            .ValidateRefreshToken(Arg.Any<string>())
-            .Returns(new RefreshTokenPrincipal(user.Email, Session));
+            .Returns(
+                AuthTokens.Create(
+                    NewAccessToken,
+                    NewRefreshToken,
+                    UtcNow.AddDays(JwtBuilders.RefreshTokenDays)
+                )
+            );
 
         _authDataSource
-            .FindUserByEmailAsync(user.Email, Arg.Any<CancellationToken>())
-            .Returns(user);
-    }
+            .FindUserByEmailAsync(_user.Email, Arg.Any<CancellationToken>())
+            .Returns(_user);
 
-    private void TokenIsRejected() =>
-        _jwtService
-            .ValidateRefreshToken(Arg.Any<string>())
-            .Returns((RefreshTokenPrincipal?)null);
-
-    private void TokenIsValidButUserIsGone()
-    {
-        _jwtService
-            .ValidateRefreshToken(Arg.Any<string>())
-            .Returns(new RefreshTokenPrincipal("ghost@wallet.dev", Session));
-
-        _authDataSource
-            .FindUserByEmailAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns((UserModel?)null);
-    }
-
-    [Fact]
-    public async Task Handle_ShouldValidateTheSubmittedToken()
-    {
-        TokenIsValidFor(JwtBuilders.User());
-
-        await _handler.Handle(Command(), TestContext.Current.CancellationToken);
-
-        _jwtService.Received(1).ValidateRefreshToken(SubmittedToken);
-    }
-
-    [Fact]
-    public async Task Handle_WhenTokenIsValid_ShouldReturnTheNewlyIssuedPair()
-    {
-        TokenIsValidFor(JwtBuilders.User());
-
-        var result = await _handler.Handle(
-            Command(),
-            TestContext.Current.CancellationToken
+        _handler = new RefreshTokenHandler(
+            _authDataSource,
+            _sessions,
+            _jwtService,
+            _clock
         );
+    }
+
+    private static RefreshTokenCommand Command() =>
+        new() { RefreshToken = SubmittedToken };
+
+    private Task<Result<RefreshTokenResponse>> Act() =>
+        _handler.Handle(Command(), TestContext.Current.CancellationToken);
+
+    private void StoredSessionIs(RefreshTokenSessionModel? session) =>
+        _sessions
+            .FindByTokenHashAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(session);
+
+    private RefreshTokenSessionModel ActiveSession()
+    {
+        var session = JwtBuilders.Session(
+            userId: _user.Id,
+            sessionId: Session,
+            tokenHash: SubmittedHash,
+            createdAt: UtcNow.AddDays(-1)
+        );
+
+        StoredSessionIs(session);
+        return session;
+    }
+
+    private void ConsumedSession() =>
+        StoredSessionIs(
+            JwtBuilders.Session(
+                userId: _user.Id,
+                sessionId: Session,
+                tokenHash: SubmittedHash,
+                createdAt: UtcNow.AddDays(-1),
+                consumedAt: UtcNow.AddHours(-2)
+            )
+        );
+
+    private static void ShouldFailWith(
+        Result<RefreshTokenResponse> result,
+        string messageKey
+    )
+    {
+        result.IsSuccess.ShouldBeFalse();
+        result.Errors.ShouldHaveSingleItem();
+        result.Errors[0].Code.ShouldBe(nameof(ErrorType.Unauthorized));
+        result.Errors[0].Message.ShouldBe(messageKey);
+    }
+
+    [Fact]
+    public async Task Handle_ShouldLookTheSessionUpByHashNeverByTheRawToken()
+    {
+        ActiveSession();
+
+        await Act();
+
+        await _sessions
+            .Received(1)
+            .FindByTokenHashAsync(SubmittedHash, Arg.Any<CancellationToken>());
+        await _sessions
+            .DidNotReceive()
+            .FindByTokenHashAsync(SubmittedToken, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Handle_WhenSessionIsActive_ShouldReturnTheNewlyIssuedPair()
+    {
+        ActiveSession();
+
+        var result = await Act();
 
         result.IsSuccess.ShouldBeTrue();
         result.Data.AccessToken.ShouldBe(NewAccessToken);
@@ -91,95 +149,154 @@ public sealed class RefreshTokenHandlerTest
     }
 
     [Fact]
-    public async Task Handle_WhenTokenIsValid_ShouldFillTheResponseFromTheStoredUser()
+    public async Task Handle_WhenSessionIsActive_ShouldConsumeTheOldTokenAndStoreTheNew()
     {
-        var user = JwtBuilders.User(email: "ada@wallet.dev", username: "ada");
-        TokenIsValidFor(user);
+        var session = ActiveSession();
 
-        var result = await _handler.Handle(
-            Command(),
-            TestContext.Current.CancellationToken
-        );
+        await Act();
 
-        result.Data.Email.ShouldBe(user.Email);
-        result.Data.Username.ShouldBe(user.Username);
-    }
-
-    [Fact]
-    public async Task Handle_ShouldReissueUnderTheSessionCarriedByTheToken()
-    {
-        var user = JwtBuilders.User();
-        TokenIsValidFor(user);
-
-        await _handler.Handle(Command(), TestContext.Current.CancellationToken);
-
-        _jwtService.Received(1).Issue(user, Session);
-    }
-
-    [Fact]
-    public async Task Handle_ShouldLookTheUserUpByTheEmailInsideTheToken()
-    {
-        var user = JwtBuilders.User(email: "ada@wallet.dev");
-        TokenIsValidFor(user);
-
-        await _handler.Handle(Command(), TestContext.Current.CancellationToken);
-
-        await _authDataSource
+        await _sessions
             .Received(1)
-            .FindUserByEmailAsync(user.Email, Arg.Any<CancellationToken>());
+            .RotateAsync(
+                Arg.Is<RefreshTokenSessionModel>(s =>
+                    s.Id == session.Id && s.ConsumedAt == UtcNow
+                ),
+                Arg.Is<RefreshTokenSessionModel>(s =>
+                    s.TokenHash == RefreshTokenHasher.Hash(NewRefreshToken)
+                    && s.SessionId == Session
+                    && s.UserId == _user.Id
+                ),
+                Arg.Any<CancellationToken>()
+            );
     }
 
     [Fact]
-    public async Task Handle_WhenTokenIsRejected_ShouldReturnUnauthorizedFailure()
+    public async Task Handle_ShouldNeverStoreTheRefreshTokenItself()
     {
-        TokenIsRejected();
+        ActiveSession();
 
-        var result = await _handler.Handle(
-            Command(),
-            TestContext.Current.CancellationToken
-        );
+        await Act();
 
-        result.IsSuccess.ShouldBeFalse();
-        result.Errors.ShouldHaveSingleItem();
-        result.Errors[0].Code.ShouldBe(nameof(ErrorType.Unauthorized));
-        result.Errors[0].Message.ShouldBe(ErrorCatalog.AuthInvalidRefreshToken);
+        await _sessions
+            .Received(1)
+            .RotateAsync(
+                Arg.Any<RefreshTokenSessionModel>(),
+                Arg.Is<RefreshTokenSessionModel>(s => s.TokenHash != NewRefreshToken),
+                Arg.Any<CancellationToken>()
+            );
     }
 
     [Fact]
-    public async Task Handle_WhenTokenIsRejected_ShouldNotTouchThePersistenceNorReissue()
+    public async Task Handle_ShouldKeepTheRotatedTokenInTheSameSessionFamily()
     {
-        TokenIsRejected();
+        ActiveSession();
 
-        await _handler.Handle(Command(), TestContext.Current.CancellationToken);
+        await Act();
 
-        await _authDataSource
+        _jwtService.Received(1).Issue(_user, Session);
+    }
+
+    [Fact]
+    public async Task Handle_WhenTokenWasAlreadyConsumed_ShouldRevokeTheWholeFamily()
+    {
+        ConsumedSession();
+
+        await Act();
+
+        await _sessions
+            .Received(1)
+            .RevokeFamilyAsync(Session, UtcNow, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Handle_WhenTokenWasAlreadyConsumed_ShouldReportTheReuse()
+    {
+        ConsumedSession();
+
+        ShouldFailWith(await Act(), ErrorCatalog.AuthRefreshTokenReused);
+    }
+
+    [Fact]
+    public async Task Handle_WhenTokenWasAlreadyConsumed_ShouldNotIssueAnything()
+    {
+        ConsumedSession();
+
+        await Act();
+
+        _jwtService.DidNotReceiveWithAnyArgs().Issue(default!, default);
+        await _sessions
             .DidNotReceiveWithAnyArgs()
-            .FindUserByEmailAsync(default!, TestContext.Current.CancellationToken);
-        _jwtService.DidNotReceiveWithAnyArgs().Issue(default!, default);
+            .RotateAsync(default!, default!, TestContext.Current.CancellationToken);
     }
 
     [Fact]
-    public async Task Handle_WhenUserNoLongerExists_ShouldReturnUnauthorizedFailure()
+    public async Task Handle_WhenSessionWasRevoked_ShouldRejectWithoutReissuing()
     {
-        TokenIsValidButUserIsGone();
-
-        var result = await _handler.Handle(
-            Command(),
-            TestContext.Current.CancellationToken
+        StoredSessionIs(
+            JwtBuilders.Session(
+                userId: _user.Id,
+                sessionId: Session,
+                tokenHash: SubmittedHash,
+                createdAt: UtcNow.AddDays(-1),
+                revokedAt: UtcNow.AddMinutes(-5)
+            )
         );
 
-        result.IsSuccess.ShouldBeFalse();
-        result.Errors[0].Code.ShouldBe(nameof(ErrorType.Unauthorized));
-        result.Errors[0].Message.ShouldBe(ErrorCatalog.AuthUserNotFound);
+        ShouldFailWith(await Act(), ErrorCatalog.AuthInvalidRefreshToken);
+        _jwtService.DidNotReceiveWithAnyArgs().Issue(default!, default);
     }
 
     [Fact]
-    public async Task Handle_WhenUserNoLongerExists_ShouldNotIssueAnyToken()
+    public async Task Handle_WhenSessionHasExpired_ShouldRejectWithoutReissuing()
     {
-        TokenIsValidButUserIsGone();
+        StoredSessionIs(
+            JwtBuilders.Session(
+                userId: _user.Id,
+                sessionId: Session,
+                tokenHash: SubmittedHash,
+                createdAt: UtcNow.AddDays(-30),
+                expiresAt: UtcNow.AddMinutes(-1)
+            )
+        );
 
-        await _handler.Handle(Command(), TestContext.Current.CancellationToken);
-
+        ShouldFailWith(await Act(), ErrorCatalog.AuthInvalidRefreshToken);
         _jwtService.DidNotReceiveWithAnyArgs().Issue(default!, default);
+    }
+
+    [Fact]
+    public async Task Handle_WhenTokenIsSignedButUnknownToTheStore_ShouldReject()
+    {
+        StoredSessionIs(null);
+
+        ShouldFailWith(await Act(), ErrorCatalog.AuthInvalidRefreshToken);
+    }
+
+    [Fact]
+    public async Task Handle_WhenJwtIsRejected_ShouldNotEvenQueryTheStore()
+    {
+        _jwtService
+            .ValidateRefreshToken(Arg.Any<string>())
+            .Returns((RefreshTokenPrincipal?)null);
+
+        ShouldFailWith(await Act(), ErrorCatalog.AuthInvalidRefreshToken);
+
+        await _sessions
+            .DidNotReceiveWithAnyArgs()
+            .FindByTokenHashAsync(default!, TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task Handle_WhenUserNoLongerExists_ShouldRejectWithoutRotating()
+    {
+        ActiveSession();
+        _authDataSource
+            .FindUserByEmailAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns((UserModel?)null);
+
+        ShouldFailWith(await Act(), ErrorCatalog.AuthUserNotFound);
+
+        await _sessions
+            .DidNotReceiveWithAnyArgs()
+            .RotateAsync(default!, default!, TestContext.Current.CancellationToken);
     }
 }

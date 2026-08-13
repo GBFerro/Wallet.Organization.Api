@@ -50,7 +50,10 @@ public sealed class WalletApiFactory : WebApplicationFactory<Program>, IAsyncLif
     public async Task ResetAsync() =>
         await UseDbAsync(db =>
             db.Database.ExecuteSqlRawAsync(
-                """TRUNCATE "Users", "Transactions" RESTART IDENTITY CASCADE;"""
+                """
+                TRUNCATE "Users", "Transactions", "RefreshTokenSessions"
+                RESTART IDENTITY CASCADE;
+                """
             )
         );
 
