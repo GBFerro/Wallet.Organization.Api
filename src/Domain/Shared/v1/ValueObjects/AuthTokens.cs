@@ -8,11 +8,24 @@ public readonly record struct AuthTokens
 {
     public string AccessToken { get; }
     public string RefreshToken { get; }
+    public DateTime RefreshTokenExpiresAt { get; }
 
-    private AuthTokens(string accessToken, string refreshToken) =>
-        (AccessToken, RefreshToken) = (accessToken, refreshToken);
+    private AuthTokens(
+        string accessToken,
+        string refreshToken,
+        DateTime refreshTokenExpiresAt
+    ) =>
+        (AccessToken, RefreshToken, RefreshTokenExpiresAt) = (
+            accessToken,
+            refreshToken,
+            refreshTokenExpiresAt
+        );
 
-    public static AuthTokens Create(string accessToken, string refreshToken)
+    public static AuthTokens Create(
+        string accessToken,
+        string refreshToken,
+        DateTime refreshTokenExpiresAt
+    )
     {
         if (string.IsNullOrWhiteSpace(accessToken))
         {
@@ -30,6 +43,6 @@ public readonly record struct AuthTokens
             );
         }
 
-        return new AuthTokens(accessToken, refreshToken);
+        return new AuthTokens(accessToken, refreshToken, refreshTokenExpiresAt);
     }
 }

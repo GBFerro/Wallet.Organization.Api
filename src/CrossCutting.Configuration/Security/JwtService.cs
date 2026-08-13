@@ -10,13 +10,16 @@ using Wallet.Organization.Domain.Shared.v1.ValueObjects;
 
 namespace Wallet.Organization.CrossCutting.Configuration.Security;
 
-public class JwtService(AppSettings appSettings) : IJwtService
+public class JwtService(AppSettings appSettings, TimeProvider timeProvider)
+    : IJwtService
 {
     private JwtConfig Config => appSettings!.JwtConfig!;
 
     public AuthTokens Issue(UserModel user, Guid sessionId)
     {
         var session = sessionId.ToString();
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var refreshTokenExpiresAt = now.AddDays(Config.RefreshTokenExpirationInDays);
 
         var accessToken = WriteToken(
             [
@@ -27,19 +30,26 @@ public class JwtService(AppSettings appSettings) : IJwtService
                 new Claim(CustomClaimTypes.SessionId, session),
             ],
             TokenTypes.Access,
-            TimeSpan.FromMinutes(Config.ExpirationInMinutes)
+            now,
+            now.AddMinutes(Config.ExpirationInMinutes)
         );
 
         var refreshToken = WriteToken(
             [
                 new Claim(JwtRegisteredClaimNames.Email, user.Email),
+                // Rotation stores one row per refresh token, keyed by its hash. The
+                // other claims repeat across a rotation and `exp` only has second
+                // precision, so without this two rotations inside the same second
+                // would produce the same token.
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
                 new Claim(CustomClaimTypes.SessionId, session),
             ],
             TokenTypes.Refresh,
-            TimeSpan.FromDays(Config.RefreshTokenExpirationInDays)
+            now,
+            refreshTokenExpiresAt
         );
 
-        return AuthTokens.Create(accessToken, refreshToken);
+        return AuthTokens.Create(accessToken, refreshToken, refreshTokenExpiresAt);
     }
 
     public RefreshTokenPrincipal? ValidateRefreshToken(string refreshToken)
@@ -74,7 +84,8 @@ public class JwtService(AppSettings appSettings) : IJwtService
     private string WriteToken(
         IEnumerable<Claim> claims,
         string tokenType,
-        TimeSpan lifetime
+        DateTime issuedAt,
+        DateTime expiresAt
     )
     {
         var handler = new JwtSecurityTokenHandler();
@@ -82,7 +93,11 @@ public class JwtService(AppSettings appSettings) : IJwtService
         var descriptor = new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity(claims),
-            Expires = DateTime.UtcNow.Add(lifetime),
+            // Left unset, these two default to the system clock rather than the
+            // injected one, and the token disagrees with itself about "now".
+            IssuedAt = issuedAt,
+            NotBefore = issuedAt,
+            Expires = expiresAt,
             TokenType = tokenType,
             Issuer = Config.Issuer,
             Audience = Config.Audience,

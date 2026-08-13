@@ -19,6 +19,7 @@
     "error.auth.invalid-credentials": "Não foi possível realizar o login. Por favor, verifique o email e a senha e tente novamente.",
     "error.auth.email-already-exists": "Este e-mail já está cadastrado.",
     "error.auth.invalid-refresh-token": "Token inválido.",
+    "error.auth.refresh-token-reused": "Esta sessão foi encerrada por segurança. Faça login novamente.",
     "error.forecast.period-invalid": "Período de projeção inválido.",
     "error.transaction.not-found": "A transação não existe.",
     "error.transactions.empty": "Não foram encontradas transações.",

@@ -23,6 +23,7 @@ public static class ErrorCatalog
     public const string AuthInvalidCredentials = "error.auth.invalid-credentials";
     public const string AuthEmailAlreadyExists = "error.auth.email-already-exists";
     public const string AuthInvalidRefreshToken = "error.auth.invalid-refresh-token";
+    public const string AuthRefreshTokenReused = "error.auth.refresh-token-reused";
     public const string AuthUserIdMissing = "error.auth.user-id-missing";
     public const string AuthTokenRequired = "error.auth.token-required";
 

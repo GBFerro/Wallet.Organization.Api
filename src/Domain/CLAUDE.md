@@ -73,6 +73,8 @@ Always go through the factories — never `new` a model or mutate field-by-field
 - `RecurrenceExpander.Occurrences(...)` — lazily yields occurrence dates for a `RecurrenceType`, bounded by `installments` and `untilExclusive`.
 - `ForecastCalculator.Calculate(range, data)` — folds a dataset into the projection.
 
+`Services/v1/Security/RefreshTokenHasher.Hash` is the other one: refresh tokens are persisted only as a SHA-256 digest, so `SignIn` and `RefreshToken` both go through it and the raw token never reaches the database.
+
 `ForecastHandler` shows the intended orchestration: resolve "today" from `TimeProvider` → `ForecastWindow.For` → fetch via `IForecastDataSource` → `ForecastCalculator.Calculate` → `ForecastMapper.ToResponse`. Note it hardcodes `TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo")`.
 
 **Time always comes from the injected `TimeProvider`**, never `DateTime.Now` — that's what keeps forecast tests deterministic.
@@ -81,7 +83,7 @@ Always go through the factories — never `new` a model or mutate field-by-field
 
 | Namespace | Interfaces | Implemented in |
 |---|---|---|
-| `DataSource` | `ITransactionDataSource`, `IForecastDataSource`, `IAuthDataSource`, `IUserDataSource` | `Infrastructure.Data/Postgres` |
+| `DataSource` | `ITransactionDataSource`, `IForecastDataSource`, `IAuthDataSource`, `IRefreshTokenSessionDataSource`, `IUserDataSource` | `Infrastructure.Data/Postgres` |
 | `Context` | `IUserContext` | `Api/Infrastructure/UserContext.cs` |
 | `Security` | `IJwtService`, `IPasswordHasher` | `CrossCutting.Configuration/Security` |
 | `ResultMediatr` | `IResultRequest<T>`, `IResultHandler<TReq,TRes>` | (marker abstractions) |
@@ -93,7 +95,7 @@ Port methods exchange **domain models** (`UserModel`, `TransactionModel`), never
 ## Other folders
 
 - `Enum/` — `TransactionType`, `PaymentMethodType`, `CardType`, `RecurrenceType`, `Role`, `Period`, `ExpenseBucket`, `ErrorType`. **Persisted as strings** by `AppDbContext.ConfigureConventions`, so renaming a member is a data-breaking change; reordering is harmless. `ErrorType` names are what `BaseController.ToStatusCode` switches on.
-- `Shared/v1/Constants/` — `Policies` (`Admin`/`User`/`UserOrAdmin`), `CustomClaimTypes` (`SessionId`).
-- `Shared/v1/ValueObjects/` — `DateRange` (created via `DateRange.Create`, end-exclusive).
+- `Shared/v1/Constants/` — `Policies` (`Admin`/`User`/`UserOrAdmin`), `CustomClaimTypes` (`SessionId`), `TokenTypes` (`ACCESS`/`REFRESH`, written to the JWT `typ` header and validated on both sides).
+- `Shared/v1/ValueObjects/` — `DateRange` (created via `DateRange.Create`, end-exclusive), `AuthTokens` (the issued pair plus the refresh token's expiry), `RefreshTokenPrincipal` (what a validated refresh token yields).
 - `RequestDTO/v1/Data/` — filter DTOs passed *into* ports, e.g. `TransactionFilters`.
 - `Extensions/` — small enum helpers (`PaymentMethodTypeExtensions`).
