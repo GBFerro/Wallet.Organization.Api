@@ -30,4 +30,15 @@ public sealed class BankModel
     {
         return new BankModel(name.Trim(), card) { Id = id };
     }
+
+    public void UpdateDetails(string name, CardType card)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            throw new ArgumentException(ErrorCatalog.BankNameRequired, nameof(name));
+        }
+
+        Name = name.Trim();
+        Card = card;
+    }
 }

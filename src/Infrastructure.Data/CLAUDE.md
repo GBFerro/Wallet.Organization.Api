@@ -31,7 +31,7 @@ This is why DataSource queries don't filter by user themselves. Consequences:
 | `Entities/` | plain POCOs (`Transaction`, `Payment`, `Bank`, `User`) — no attributes, no behavior |
 | `Configurations/` | `IEntityTypeConfiguration<T>` per entity, applied by `ApplyConfigurationsFromAssembly` |
 | `Context/` | `AppDbContext` |
-| `Mapper/v1/` | hand-rolled entity ↔ domain-model mapping |
+| `Mapper/v1/` | hand-rolled entity ↔ domain-model mapping; `TransactionMapper.Apply` writes a model onto an already-tracked entity so an edit keeps its rows |
 | `Postgres/` | the `I*DataSource` implementations |
 | `Migrations/` | baseline `20260807004719_InitialMigration` + model snapshot |
 | `Shared/` | `DataSourceBase` |
@@ -69,5 +69,4 @@ dotnet ef migrations script --idempotent --project src/Infrastructure.Data --sta
 Verify before relying on any of these:
 
 - **`Postgres/UserDataSource.cs` carries no working implementation** of `IUserDataSource`, and the port is absent from `DataSourceExtensions`. Implementing it means writing it against `UserModel` plus a mapper — the port exchanges domain models, never entities — and then registering it.
-- **`TransactionDataSource.UpdateTransactionAsync`** loads the entity but never assigns to it: it calls `SaveChangesAsync` and returns `true` without applying any change.
 - **`TransactionDataSource.SearchTransactionsAsync(CancellationToken)`** has an inverted guard (`if (!entry.Count.Equals(0)) return [];`) — it returns empty precisely when rows were found.

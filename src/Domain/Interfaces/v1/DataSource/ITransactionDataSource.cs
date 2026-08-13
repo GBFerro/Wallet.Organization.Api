@@ -24,9 +24,8 @@ public interface ITransactionDataSource
         CancellationToken cancellationToken = default
     );
 
-    Task<bool> UpdateTransactionAsync(
-        Guid id,
-        TransactionModel transactionCommand,
+    Task<TransactionModel?> UpdateTransactionAsync(
+        TransactionModel transaction,
         CancellationToken cancellationToken = default
     );
 

@@ -46,6 +46,25 @@ public sealed class PaymentModel
         BankModel? bankInfo = null
     )
     {
+        Validate(amount, frequency, currency, installment);
+
+        return new PaymentModel(
+            amount,
+            frequency,
+            method,
+            currency.Trim().ToUpperInvariant(),
+            installment,
+            bankInfo
+        );
+    }
+
+    private static void Validate(
+        decimal amount,
+        RecurrenceType frequency,
+        string currency,
+        int? installment
+    )
+    {
         if (amount <= 0)
         {
             throw new ArgumentException(
@@ -77,15 +96,6 @@ public sealed class PaymentModel
                 nameof(installment)
             );
         }
-
-        return new PaymentModel(
-            amount,
-            frequency,
-            method,
-            currency.Trim().ToUpperInvariant(),
-            installment,
-            bankInfo
-        );
     }
 
     public static PaymentModel Restore(
@@ -112,4 +122,23 @@ public sealed class PaymentModel
 
         return payment;
     }
+
+    public void UpdateDetails(
+        decimal amount,
+        RecurrenceType frequency,
+        PaymentMethodType method,
+        string currency,
+        int? installment
+    )
+    {
+        Validate(amount, frequency, currency, installment);
+
+        Amount = amount;
+        Frequency = frequency;
+        Method = method;
+        Currency = currency.Trim().ToUpperInvariant();
+        Installment = installment;
+    }
+
+    public void SetBankInfo(BankModel? bankInfo) => BankInfo = bankInfo;
 }

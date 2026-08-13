@@ -58,7 +58,7 @@ public class TransactionController(
         );
 
     [HttpPut("{id}")]
-    [ProducesResponseType(typeof(NoContent), (int)HttpStatusCode.Accepted)]
+    [ProducesResponseType(typeof(UpdateTransactionResponse), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> UpdateTransaction(
         [FromRoute] Guid id,
         [FromBody] UpdateTransactionCommand input,
@@ -66,7 +66,7 @@ public class TransactionController(
     )
     {
         input.Id = id;
-        return await SendResultAsync(input, HttpStatusCode.Accepted, cancellationToken);
+        return await SendResultAsync(input, HttpStatusCode.OK, cancellationToken);
     }
 
     [HttpDelete("{id}")]

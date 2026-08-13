@@ -105,35 +105,27 @@ public class TransactionDataSource(AppDbContext context)
         return deletedCount > 0;
     }
 
-    public async Task<bool> UpdateTransactionAsync(
-        Guid id,
-        TransactionModel transactionCommand,
+    public async Task<TransactionModel?> UpdateTransactionAsync(
+        TransactionModel transaction,
         CancellationToken cancellationToken = default
     )
     {
         var entry = await context
             .Transactions.Include(t => t.Payment)
                 .ThenInclude(p => p!.BankInfo)
-            .FirstOrDefaultAsync(t => t.Id == id, cancellationToken: cancellationToken);
+            .SingleOrDefaultAsync(
+                t => t.Id == transaction.Id,
+                cancellationToken: cancellationToken
+            );
 
         if (entry is null)
         {
-            return false;
+            return null;
         }
 
-        // entry.Type = transactionCommand.Type;
-        // entry.Description = transactionCommand.Description;
-        // entry.Date = transactionCommand.Date;
-
-        // entry.Payment.Currency = transactionCommand.Payment.Currency;
-        // entry.Payment.Method = transactionCommand.Payment.Method;
-        // entry.Payment.Amount = transactionCommand.Payment.Amount;
-
-        // entry.Payment.BankInfo.Card = transactionCommand.Payment.BankInfo.Card;
-        // entry.Payment.BankInfo.Name = transactionCommand.Payment.BankInfo.Name;
-
+        TransactionMapper.Apply(transaction, entry);
         await context.SaveChangesAsync(cancellationToken);
 
-        return true;
+        return TransactionMapper.ToDomain(entry);
     }
 }
