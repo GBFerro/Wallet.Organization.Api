@@ -10,7 +10,7 @@ HTTP surface **and** the single composition root for the whole solution. See the
 |---|---|
 | `AppSettingsExtensions` | `AppSettings` (bound from config before the chain runs) |
 | `DatabaseExtensions` | `AppDbContext` / Npgsql |
-| `DataSourceExtensions` | `ITransactionDataSource`, `IForecastDataSource`, `IAuthDataSource` → Postgres impls |
+| `DataSourceExtensions` | `ITransactionDataSource`, `IForecastDataSource`, `IAuthDataSource`, `IRefreshTokenSessionDataSource` → Postgres impls |
 | `ContextExtensions` | `IUserContext` → `UserContext` |
 | `MediatrExtensions` | assembly scan from `CreateTransactionHandler.Assembly` |
 | `PipelineExtensions` | `ValidatorBehavior<,>` + assembly scan of `IValidator<>` |

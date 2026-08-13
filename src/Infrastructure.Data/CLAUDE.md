@@ -18,7 +18,7 @@ This is why DataSource queries don't filter by user themselves. Consequences:
 - A new entity that belongs to a user needs its own filter in `OnModelCreating` — otherwise it leaks across tenants.
 - `AppDbContext` is **Scoped** and depends on a Scoped `IUserContext`; never resolve it from a Singleton (use `IServiceScopeFactory`).
 
-`User` is deliberately unfiltered — auth needs to look up users before a tenant exists.
+`User` is deliberately unfiltered — auth needs to look up users before a tenant exists. **`RefreshTokenSession` is unfiltered for the same reason**, even though it carries a `UserId`: the refresh endpoint is anonymous, so `IUserContext.UserId` is still null when the lookup runs and a tenant filter would make every refresh miss.
 
 ## Enums are stored as strings
 
@@ -28,7 +28,7 @@ This is why DataSource queries don't filter by user themselves. Consequences:
 
 | Folder | Contents |
 |---|---|
-| `Entities/` | plain POCOs (`Transaction`, `Payment`, `Bank`, `User`) — no attributes, no behavior |
+| `Entities/` | plain POCOs (`Transaction`, `Payment`, `Bank`, `User`, `RefreshTokenSession`) — no attributes, no behavior |
 | `Configurations/` | `IEntityTypeConfiguration<T>` per entity, applied by `ApplyConfigurationsFromAssembly` |
 | `Context/` | `AppDbContext` |
 | `Mapper/v1/` | hand-rolled entity ↔ domain-model mapping |

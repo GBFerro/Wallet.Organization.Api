@@ -14,6 +14,8 @@ public sealed class AppDbContext(
 
     public DbSet<Transaction> Transactions => Set<Transaction>();
     public DbSet<User> Users => Set<User>();
+    public DbSet<RefreshTokenSession> RefreshTokenSessions =>
+        Set<RefreshTokenSession>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -31,6 +33,10 @@ public sealed class AppDbContext(
         modelBuilder
             .Entity<Bank>()
             .HasQueryFilter(b => b.Payment!.Transaction!.UserId == _userContext.UserId);
+
+        // RefreshTokenSession carries a UserId but must stay unfiltered, like User:
+        // the refresh endpoint is anonymous, so there is no UserId on the context yet
+        // and a tenant filter would make every lookup miss.
     }
 
     protected override void ConfigureConventions(
