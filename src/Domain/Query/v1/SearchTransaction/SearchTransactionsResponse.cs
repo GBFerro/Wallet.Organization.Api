@@ -13,7 +13,7 @@ public sealed record SearchTransactionsResponse
 
     public TransactionType Type { get; set; }
 
-    public required PaymentResponse? Payment { get; set; }
+    public required PaymentResponse Payment { get; set; }
 
     public sealed record PaymentResponse
     {
@@ -49,25 +49,23 @@ public sealed record SearchTransactionsResponse
             Description = model.Description,
             Date = model.Date,
             Type = model.Type,
-            Payment = model.Payment is null
-                ? null
-                : new PaymentResponse
-                {
-                    Id = model.Payment.Id,
-                    Amount = model.Payment.Amount,
-                    Currency = model.Payment.Currency,
-                    Frequency = model.Payment.Frequency,
-                    Installment = model.Payment.Installment,
-                    Method = model.Payment.Method,
-                    BankInfo = model.Payment.BankInfo is null
-                        ? null
-                        : new BankResponse
-                        {
-                            Id = model.Payment.BankInfo.Id,
-                            Name = model.Payment.BankInfo.Name,
-                            Card = model.Payment.BankInfo.Card,
-                        },
-                },
+            Payment = new PaymentResponse
+            {
+                Id = model.Payment.Id,
+                Amount = model.Payment.Amount,
+                Currency = model.Payment.Currency,
+                Frequency = model.Payment.Frequency,
+                Installment = model.Payment.Installment,
+                Method = model.Payment.Method,
+                BankInfo = model.Payment.BankInfo is null
+                    ? null
+                    : new BankResponse
+                    {
+                        Id = model.Payment.BankInfo.Id,
+                        Name = model.Payment.BankInfo.Name,
+                        Card = model.Payment.BankInfo.Card,
+                    },
+            },
         };
     }
 }

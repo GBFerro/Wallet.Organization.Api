@@ -55,12 +55,6 @@ public class UpdateTransactionHandler(
     {
         target.UpdateDetails(request.Type, request.Description, request.Date);
 
-        if (target.Payment is null)
-        {
-            target.SetPayment(NewPayment(request.Payment));
-            return;
-        }
-
         target.Payment.UpdateDetails(
             amount: request.Payment.Amount,
             frequency: request.Payment.Frequency,
@@ -91,18 +85,4 @@ public class UpdateTransactionHandler(
 
         target.BankInfo.UpdateDetails(request.Name, request.Card);
     }
-
-    private static PaymentModel NewPayment(
-        UpdateTransactionCommand.PaymentCommand request
-    ) =>
-        PaymentModel.Create(
-            amount: request.Amount,
-            frequency: request.Frequency,
-            installment: request.Installment,
-            currency: request.Currency,
-            method: request.Method,
-            bankInfo: request.BankInfo is null
-                ? null
-                : BankModel.Create(request.BankInfo.Name, request.BankInfo.Card)
-        );
 }

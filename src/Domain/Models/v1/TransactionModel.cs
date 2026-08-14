@@ -10,14 +10,14 @@ public sealed class TransactionModel
     public TransactionType Type { get; private set; }
     public string Description { get; private set; } = null!;
     public DateOnly Date { get; private set; }
-    public PaymentModel? Payment { get; private set; }
+    public PaymentModel Payment { get; private set; }
 
     private TransactionModel(
         TransactionType type,
         Guid userId,
         string description,
         DateOnly date,
-        PaymentModel? payment
+        PaymentModel payment
     )
     {
         Id = Guid.NewGuid();
@@ -33,7 +33,7 @@ public sealed class TransactionModel
         Guid userId,
         string description,
         DateOnly date,
-        PaymentModel? payment
+        PaymentModel payment
     )
     {
         if (userId == Guid.Empty)
@@ -52,6 +52,11 @@ public sealed class TransactionModel
             );
         }
 
+        if (payment is null)
+        {
+            throw new ArgumentException(ErrorCatalog.PaymentRequired, nameof(payment));
+        }
+
         return new TransactionModel(type, userId, description.Trim(), date, payment);
     }
 
@@ -61,7 +66,7 @@ public sealed class TransactionModel
         Guid userId,
         string description,
         DateOnly date,
-        PaymentModel? payment
+        PaymentModel payment
     )
     {
         var transaction = new TransactionModel(
@@ -92,5 +97,11 @@ public sealed class TransactionModel
         Date = date;
     }
 
-    public void SetPayment(PaymentModel? payment) => Payment = payment;
+    public void SetPayment(PaymentModel payment) =>
+        Payment =
+            payment
+            ?? throw new ArgumentException(
+                ErrorCatalog.PaymentRequired,
+                nameof(payment)
+            );
 }

@@ -1,3 +1,5 @@
+using Wallet.Organization.CrossCutting.Exceptions.Configuration;
+using Wallet.Organization.CrossCutting.Exceptions.Exceptions;
 using Wallet.Organization.Domain.Models.v1;
 using Wallet.Organization.Infrastructure.Data.Entities;
 
@@ -13,10 +15,8 @@ public static class TransactionMapper
             UserId = transaction.UserId,
             Description = transaction.Description,
             Date = transaction.Date,
-            PaymentId = transaction.Payment?.Id,
-            Payment = transaction.Payment is null
-                ? null
-                : ToPaymentEntity(transaction.Payment),
+            PaymentId = transaction.Payment.Id,
+            Payment = ToPaymentEntity(transaction.Payment),
         };
 
     public static TransactionModel ToDomain(Transaction entity) =>
@@ -26,7 +26,10 @@ public static class TransactionMapper
             entity.UserId,
             entity.Description,
             entity.Date,
-            entity.Payment is null ? null : ToPaymentDomain(entity.Payment)
+            ToPaymentDomain(
+                entity.Payment
+                    ?? throw new DatasourceException(ErrorCatalog.PaymentRequired)
+            )
         );
 
     public static void Apply(TransactionModel model, Transaction entity)
@@ -34,13 +37,6 @@ public static class TransactionMapper
         entity.Type = model.Type;
         entity.Description = model.Description;
         entity.Date = model.Date;
-
-        if (model.Payment is null)
-        {
-            entity.Payment = null;
-            entity.PaymentId = null;
-            return;
-        }
 
         if (entity.Payment is null || !entity.Payment.Id.Equals(model.Payment.Id))
         {

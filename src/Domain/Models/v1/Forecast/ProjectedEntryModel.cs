@@ -1,4 +1,3 @@
-using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Enum;
 
 namespace Wallet.Organization.Domain.Models.v1.Forecast;
@@ -12,22 +11,14 @@ public readonly record struct ProjectedEntryModel(
 {
     public decimal SignedAmount => Type == TransactionType.Income ? Amount : -Amount;
 
-    public static ProjectedEntryModel From(TransactionModel transaction, DateOnly date)
-    {
-        var payment =
-            transaction.Payment
-            ?? throw new InvalidOperationException(
-                ErrorCatalog.ForecastPaymentNotLoaded
-            )
-            {
-                Data = { ["transactionId"] = transaction.Id },
-            };
-
-        return new ProjectedEntryModel(
+    public static ProjectedEntryModel From(
+        TransactionModel transaction,
+        DateOnly date
+    ) =>
+        new(
             date,
             transaction.Type,
-            payment.Method,
-            payment.Amount
+            transaction.Payment.Method,
+            transaction.Payment.Amount
         );
-    }
 }

@@ -55,7 +55,6 @@
     "error.transactions.not-found": "No transactions were found.",
     "error.forecast.recurrence-not-supported": "This recurrence type is not supported in projections.",
     "error.forecast.projection-count-mismatch": "The projection did not cover every day in the period.",
-    "error.forecast.payment-not-loaded": "The transaction was loaded without its payment data.",
     "error.date-range.invalid": "The end date must be later than the start date.",
     "error.result.failure-requires-error": "A failure result requires at least one error.",
     "error.config.app-settings-missing": "Application settings were not found.",

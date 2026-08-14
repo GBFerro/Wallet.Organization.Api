@@ -1,4 +1,3 @@
-using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Models.v1;
 using Wallet.Organization.Domain.Models.v1.Forecast;
 using Wallet.Organization.Domain.Shared.v1.ValueObjects;
@@ -49,24 +48,13 @@ public static class ForecastCalculator
     private static IEnumerable<ProjectedEntryModel> Expand(
         TransactionModel template,
         DateOnly untilExclusive
-    )
-    {
-        var payment =
-            template.Payment
-            ?? throw new InvalidOperationException(
-                ErrorCatalog.ForecastPaymentNotLoaded
-            )
-            {
-                Data = { ["transactionId"] = template.Id },
-            };
-
-        return RecurrenceExpander
+    ) =>
+        RecurrenceExpander
             .Occurrences(
                 template.Date,
-                payment.Frequency,
-                payment.Installment,
+                template.Payment.Frequency,
+                template.Payment.Installment,
                 untilExclusive
             )
             .Select(date => ProjectedEntryModel.From(template, date));
-    }
 }

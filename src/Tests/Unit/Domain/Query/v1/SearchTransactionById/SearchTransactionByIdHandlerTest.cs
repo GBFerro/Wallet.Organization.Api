@@ -33,7 +33,7 @@ public sealed class SearchTransactionByIdHandlerTest
             bankInfo: bankInfo
         );
 
-    private static TransactionModel Transaction(Guid id, PaymentModel? payment) =>
+    private static TransactionModel Transaction(Guid id, PaymentModel payment) =>
         TransactionModel.Restore(
             id,
             TransactionType.Income,
@@ -124,17 +124,5 @@ public sealed class SearchTransactionByIdHandlerTest
         payment.Installment.ShouldBeNull();
         payment.Method.ShouldBe(PaymentMethodType.Pix);
         payment.BankInfo.ShouldNotBeNull().Card.ShouldBe(CardType.Physical);
-    }
-
-    [Fact]
-    public async Task Handle_WhenTransactionHasNoPayment_ShouldMapPaymentAsNull()
-    {
-        var id = Guid.NewGuid();
-        DataSourceReturns(Transaction(id, payment: null));
-
-        var result = await HandleAsync(id);
-
-        result.IsSuccess.ShouldBeTrue();
-        result.Data.Payment.ShouldBeNull();
     }
 }

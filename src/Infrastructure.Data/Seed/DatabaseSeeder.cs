@@ -165,15 +165,8 @@ public sealed class DatabaseSeeder(
         );
     }
 
-    private static PaymentModel? CreatePayment(Random random, TransactionType type)
+    private static PaymentModel CreatePayment(Random random, TransactionType type)
     {
-        // Roughly one row in twelve carries no payment, so the nullable branch of the
-        // read models shows up while clicking through Swagger instead of only in tests.
-        if (random.Next(12) == 0)
-        {
-            return null;
-        }
-
         var frequency =
             random.Next(4) == 0 ? RecurrenceType.Monthly : RecurrenceType.OneTime;
         var method = Methods[random.Next(Methods.Length)];

@@ -37,7 +37,7 @@ public sealed class SearchTransactionsHandlerTest
             bankInfo: bankInfo
         );
 
-    private static TransactionModel Transaction(PaymentModel? payment) =>
+    private static TransactionModel Transaction(PaymentModel payment) =>
         TransactionModel.Restore(
             Guid.NewGuid(),
             TransactionType.Expense,
@@ -165,16 +165,6 @@ public sealed class SearchTransactionsHandlerTest
         response.Description.ShouldBe("groceries");
         response.Date.ShouldBe(TransactionDate);
         response.Type.ShouldBe(TransactionType.Expense);
-    }
-
-    [Fact]
-    public async Task Handle_WhenTransactionHasNoPayment_ShouldMapPaymentAsNull()
-    {
-        DataSourceReturns(Transaction(payment: null));
-
-        var result = await HandleAsync();
-
-        result.Data.ShouldHaveSingleItem().Payment.ShouldBeNull();
     }
 
     [Fact]

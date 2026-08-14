@@ -55,7 +55,6 @@
     "error.transactions.not-found": "Nenhuma transação foi encontrada.",
     "error.forecast.recurrence-not-supported": "Tipo de recorrência não suportado na projeção.",
     "error.forecast.projection-count-mismatch": "A projeção não cobriu todos os dias do período.",
-    "error.forecast.payment-not-loaded": "A transação foi carregada sem os dados de pagamento.",
     "error.date-range.invalid": "A data final deve ser posterior à inicial.",
     "error.result.failure-requires-error": "Um resultado de falha exige ao menos um erro.",
     "error.config.app-settings-missing": "As configurações da aplicação não foram encontradas.",

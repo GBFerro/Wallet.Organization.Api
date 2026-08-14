@@ -43,7 +43,6 @@ public static class ErrorCatalog
         "error.forecast.recurrence-not-supported";
     public const string ForecastProjectionCountMismatch =
         "error.forecast.projection-count-mismatch";
-    public const string ForecastPaymentNotLoaded = "error.forecast.payment-not-loaded";
 
     public const string DateRangeInvalid = "error.date-range.invalid";
 
