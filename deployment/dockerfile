@@ -2,6 +2,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /app
 
 COPY src/Wallet.Organization.Api.sln ./
+COPY src/Directory.Build.props ./
 
 COPY ["src/Api/Wallet.Organization.Api.csproj", "./Api/"]
 COPY ["src/Domain/Wallet.Organization.Domain.csproj", "./Domain/"]
