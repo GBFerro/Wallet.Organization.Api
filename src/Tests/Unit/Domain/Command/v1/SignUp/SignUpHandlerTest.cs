@@ -81,8 +81,8 @@ public class SignUpHandlerTest
             TestContext.Current.CancellationToken
         );
 
-        result.Errors[0].Code.ShouldBe(nameof(ErrorType.Conflict));
-        result.Errors[0].Message.ShouldBe(ErrorCatalog.AuthEmailAlreadyExists);
+        result.Errors[0].Type.ShouldBe(nameof(ErrorType.Conflict));
+        result.Errors[0].Code.ShouldBe(ErrorCatalog.AuthEmailAlreadyExists);
     }
 
     [Fact]

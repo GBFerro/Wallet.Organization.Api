@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Shouldly;
+using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Enum;
 using Wallet.Organization.Tests.Common;
 using BankEntity = Wallet.Organization.Infrastructure.Data.Entities.Bank;
@@ -329,7 +330,10 @@ public sealed class SearchTransactionTest(WalletApiFactory factory)
 
         var errors = body.GetProperty("errors");
         errors.GetArrayLength().ShouldBe(1);
-        errors[0].GetProperty("code").GetString().ShouldBe(nameof(ErrorType.NotFound));
+        errors[0]
+            .GetProperty("code")
+            .GetString()
+            .ShouldBe(ErrorCatalog.TransactionNotFound);
     }
 
     [Fact]

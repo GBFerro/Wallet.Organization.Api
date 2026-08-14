@@ -20,7 +20,7 @@ public class CreateTransactionHandler(
         if (!userContext.IsAuthenticated || userContext.UserId is null)
         {
             return Result<CreateTransactionResponse>.Failure(
-                Error.Custom(ErrorCatalog.Unauthorized)
+                Error.Unauthorized(ErrorCatalog.Unauthorized)
             );
         }
 
@@ -52,7 +52,7 @@ public class CreateTransactionHandler(
         if (created is null)
         {
             return Result<CreateTransactionResponse>.Failure(
-                Error.Custom(ErrorCatalog.UnprocessableEntity)
+                Error.Unprocessable(ErrorCatalog.UnprocessableEntity)
             );
         }
 

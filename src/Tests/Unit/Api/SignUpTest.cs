@@ -9,7 +9,6 @@ using Wallet.Organization.Api.Shared;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 using Wallet.Organization.Domain.Command.v1.SignUp;
-using Wallet.Organization.Domain.Enum;
 using Wallet.Organization.Tests.Unit.Builders;
 
 namespace Wallet.Organization.Tests.Unit.Api;
@@ -89,13 +88,13 @@ public class SignUpTest
     [InlineData(nameof(ErrorType.Validation), StatusCodes.Status400BadRequest)]
     [InlineData(nameof(ErrorType.Unauthorized), StatusCodes.Status401Unauthorized)]
     [InlineData("AnyOtherCode", StatusCodes.Status500InternalServerError)]
-    public async Task SignUp_WhenHandlerFails_ShouldMapErrorCodeToStatus(
-        string errorCode,
+    public async Task SignUp_WhenHandlerFails_ShouldMapErrorTypeToStatus(
+        string errorType,
         int expectedStatus
     )
     {
         var command = AuthFakers.SignUp().Generate();
-        MediatorReturns(Result<SignUpResponse>.Failure(TestErrors.WithCode(errorCode)));
+        MediatorReturns(Result<SignUpResponse>.Failure(TestErrors.OfType(errorType)));
 
         var actionResult = await _sut.SignUp(
             command,
@@ -108,7 +107,7 @@ public class SignUpTest
         body.IsSuccess.ShouldBeFalse();
         body.Data.ShouldBeNull();
         body.Errors.ShouldHaveSingleItem();
-        body.Errors[0].Code.ShouldBe(errorCode);
+        body.Errors[0].Code.ShouldBe(ErrorCatalog.Generic);
     }
 
     [Fact]
@@ -120,9 +119,9 @@ public class SignUpTest
             .Returns("This email is already registered.");
         MediatorReturns(
             Result<SignUpResponse>.Failure(
-                TestErrors.WithCode(
+                TestErrors.OfType(
                     nameof(ErrorType.Conflict),
-                    messageKey: ErrorCatalog.AuthEmailAlreadyExists
+                    code: ErrorCatalog.AuthEmailAlreadyExists
                 )
             )
         );

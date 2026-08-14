@@ -1,5 +1,4 @@
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
-using Wallet.Organization.Domain.Enum;
 using Wallet.Organization.Domain.Interfaces.v1.DataSource;
 using Wallet.Organization.Domain.Interfaces.v1.ResultMediatr;
 
@@ -21,10 +20,7 @@ public class SearchTransactionByIdHandler(ITransactionDataSource transactionData
         if (transaction is null)
         {
             return Result<SearchTransactionByIdResponse>.Failure(
-                Error.NotFound(
-                    code: nameof(ErrorType.NotFound),
-                    message: ErrorCatalog.TransactionNotFound
-                )
+                Error.NotFound(ErrorCatalog.TransactionNotFound)
             );
         }
 

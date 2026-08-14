@@ -1,7 +1,6 @@
 using FluentValidation;
 using MediatR;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
-using Wallet.Organization.Domain.Enum;
 
 namespace Wallet.Organization.Api.Infrastructure;
 
@@ -36,8 +35,7 @@ public class ValidatorBehavior<TRequest, TResponse>(
         var errors = failures
             .Select(f =>
                 Error.BadRequest(
-                    code: nameof(ErrorType.Validation),
-                    message: string.IsNullOrWhiteSpace(f.ErrorCode)
+                    string.IsNullOrWhiteSpace(f.ErrorCode)
                         ? f.ErrorMessage
                         : f.ErrorCode
                 )

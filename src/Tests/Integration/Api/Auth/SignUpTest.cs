@@ -5,6 +5,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
+using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Enum;
 using Wallet.Organization.Domain.Interfaces.v1.Security;
 using Wallet.Organization.Tests.Common;
@@ -198,7 +199,10 @@ public sealed class SignUpTest(WalletApiFactory factory)
 
         var errors = body.GetProperty("errors");
         errors.GetArrayLength().ShouldBe(1);
-        errors[0].GetProperty("code").GetString().ShouldBe(nameof(ErrorType.Conflict));
+        errors[0]
+            .GetProperty("code")
+            .GetString()
+            .ShouldBe(ErrorCatalog.AuthEmailAlreadyExists);
     }
 
     [Fact]
@@ -257,20 +261,46 @@ public sealed class SignUpTest(WalletApiFactory factory)
     }
 
     [Theory]
-    [InlineData("", "ada", StrongPassword)]
-    [InlineData("   ", "ada", StrongPassword)]
-    [InlineData("not-an-email", "ada", StrongPassword)]
-    [InlineData("ada@wallet.dev", "", StrongPassword)]
-    [InlineData("ada@wallet.dev", "   ", StrongPassword)]
-    [InlineData("ada@wallet.dev", "ada", "")]
-    [InlineData("ada@wallet.dev", "ada", "Ab1")]
-    [InlineData("ada@wallet.dev", "ada", "alllowercase1")]
-    [InlineData("ada@wallet.dev", "ada", "ALLUPPERCASE1")]
-    [InlineData("ada@wallet.dev", "ada", "NoDigitsAtAll")]
-    public async Task SignUp_WhenAFieldIsInvalid_ShouldReturn400AndPersistNothing(
+    [InlineData("", "ada", StrongPassword, ErrorCatalog.UserEmailRequired)]
+    [InlineData("   ", "ada", StrongPassword, ErrorCatalog.UserEmailRequired)]
+    [InlineData("not-an-email", "ada", StrongPassword, ErrorCatalog.UserEmailInvalid)]
+    [InlineData(
+        "ada@wallet.dev",
+        "",
+        StrongPassword,
+        ErrorCatalog.UserUsernameRequired
+    )]
+    [InlineData(
+        "ada@wallet.dev",
+        "   ",
+        StrongPassword,
+        ErrorCatalog.UserUsernameRequired
+    )]
+    [InlineData("ada@wallet.dev", "ada", "", ErrorCatalog.UserPasswordRequired)]
+    [InlineData("ada@wallet.dev", "ada", "Ab1", ErrorCatalog.UserPasswordTooShort)]
+    [InlineData(
+        "ada@wallet.dev",
+        "ada",
+        "alllowercase1",
+        ErrorCatalog.UserPasswordMissingUppercase
+    )]
+    [InlineData(
+        "ada@wallet.dev",
+        "ada",
+        "ALLUPPERCASE1",
+        ErrorCatalog.UserPasswordMissingLowercase
+    )]
+    [InlineData(
+        "ada@wallet.dev",
+        "ada",
+        "NoDigitsAtAll",
+        ErrorCatalog.UserPasswordMissingDigit
+    )]
+    public async Task SignUp_WhenAFieldIsInvalid_ShouldReturn400WithTheCatalogCode(
         string email,
         string username,
-        string password
+        string password,
+        string expectedCode
     )
     {
         var response = await PostAsync(
@@ -285,7 +315,7 @@ public sealed class SignUpTest(WalletApiFactory factory)
         body.GetProperty("errors")[0]
             .GetProperty("code")
             .GetString()
-            .ShouldBe(nameof(ErrorType.Validation));
+            .ShouldBe(expectedCode);
     }
 
     [Theory]

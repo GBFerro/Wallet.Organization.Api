@@ -185,8 +185,8 @@ public sealed class UpdateTransactionHandlerTest
         var result = await HandleAsync();
 
         result.IsSuccess.ShouldBeFalse();
-        result.Errors[0].Code.ShouldBe(nameof(ErrorType.NotFound));
-        result.Errors[0].Message.ShouldBe(ErrorCatalog.TransactionNotFound);
+        result.Errors[0].Type.ShouldBe(nameof(ErrorType.NotFound));
+        result.Errors[0].Code.ShouldBe(ErrorCatalog.TransactionNotFound);
     }
 
     [Fact]
@@ -215,7 +215,7 @@ public sealed class UpdateTransactionHandlerTest
         var result = await HandleAsync();
 
         result.IsSuccess.ShouldBeFalse();
-        result.Errors[0].Code.ShouldBe(nameof(ErrorType.NotFound));
+        result.Errors[0].Type.ShouldBe(nameof(ErrorType.NotFound));
     }
 
     [Fact]
@@ -226,7 +226,7 @@ public sealed class UpdateTransactionHandlerTest
         var result = await HandleAsync();
 
         result.IsSuccess.ShouldBeFalse();
-        result.Errors[0].Code.ShouldBe(nameof(ErrorType.Unauthorized));
+        result.Errors[0].Type.ShouldBe(nameof(ErrorType.Unauthorized));
 
         await _dataSource
             .DidNotReceiveWithAnyArgs()

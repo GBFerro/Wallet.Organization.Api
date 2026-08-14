@@ -1,5 +1,4 @@
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
-using Wallet.Organization.Domain.Enum;
 using Wallet.Organization.Domain.Interfaces.v1.Context;
 using Wallet.Organization.Domain.Interfaces.v1.DataSource;
 using Wallet.Organization.Domain.Interfaces.v1.ResultMediatr;
@@ -20,10 +19,7 @@ public class UpdateTransactionHandler(
         if (!userContext.IsAuthenticated || userContext.UserId is null)
         {
             return Result<UpdateTransactionResponse>.Failure(
-                Error.Unauthorized(
-                    code: nameof(ErrorType.Unauthorized),
-                    message: ErrorCatalog.AuthUnauthorized
-                )
+                Error.Unauthorized(ErrorCatalog.AuthUnauthorized)
             );
         }
 
@@ -35,10 +31,7 @@ public class UpdateTransactionHandler(
         if (existing is null)
         {
             return Result<UpdateTransactionResponse>.Failure(
-                Error.NotFound(
-                    code: nameof(ErrorType.NotFound),
-                    message: ErrorCatalog.TransactionNotFound
-                )
+                Error.NotFound(ErrorCatalog.TransactionNotFound)
             );
         }
 
@@ -51,10 +44,7 @@ public class UpdateTransactionHandler(
 
         return updated is null
             ? Result<UpdateTransactionResponse>.Failure(
-                Error.NotFound(
-                    code: nameof(ErrorType.NotFound),
-                    message: ErrorCatalog.TransactionNotFound
-                )
+                Error.NotFound(ErrorCatalog.TransactionNotFound)
             )
             : Result<UpdateTransactionResponse>.Success(
                 UpdateTransactionResponse.FromModel(updated)

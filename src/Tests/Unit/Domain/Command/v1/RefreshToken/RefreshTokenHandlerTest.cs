@@ -2,7 +2,6 @@ using NSubstitute;
 using Shouldly;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Command.v1.RefreshToken;
-using Wallet.Organization.Domain.Enum;
 using Wallet.Organization.Domain.Interfaces.v1.DataSource;
 using Wallet.Organization.Domain.Interfaces.v1.Security;
 using Wallet.Organization.Domain.Models.v1;
@@ -141,8 +140,8 @@ public sealed class RefreshTokenHandlerTest
 
         result.IsSuccess.ShouldBeFalse();
         result.Errors.ShouldHaveSingleItem();
-        result.Errors[0].Code.ShouldBe(nameof(ErrorType.Unauthorized));
-        result.Errors[0].Message.ShouldBe(ErrorCatalog.AuthInvalidRefreshToken);
+        result.Errors[0].Type.ShouldBe(nameof(ErrorType.Unauthorized));
+        result.Errors[0].Code.ShouldBe(ErrorCatalog.AuthInvalidRefreshToken);
     }
 
     [Fact]
@@ -169,8 +168,8 @@ public sealed class RefreshTokenHandlerTest
         );
 
         result.IsSuccess.ShouldBeFalse();
-        result.Errors[0].Code.ShouldBe(nameof(ErrorType.Unauthorized));
-        result.Errors[0].Message.ShouldBe(ErrorCatalog.AuthUserNotFound);
+        result.Errors[0].Type.ShouldBe(nameof(ErrorType.Unauthorized));
+        result.Errors[0].Code.ShouldBe(ErrorCatalog.AuthUserNotFound);
     }
 
     [Fact]

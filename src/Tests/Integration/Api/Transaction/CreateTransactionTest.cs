@@ -5,6 +5,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Shouldly;
+using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.Domain.Enum;
 using Wallet.Organization.Tests.Common;
 using TransactionEntity = Wallet.Organization.Infrastructure.Data.Entities.Transaction;
@@ -274,7 +275,7 @@ public sealed class CreateTransactionTest(WalletApiFactory factory)
         body.GetProperty("errors")[0]
             .GetProperty("code")
             .GetString()
-            .ShouldBe(nameof(ErrorType.Validation));
+            .ShouldBe(ErrorCatalog.TransactionDescriptionRequired);
     }
 
     [Theory]

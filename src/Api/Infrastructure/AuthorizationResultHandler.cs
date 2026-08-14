@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Policy;
+using Wallet.Organization.Api.Shared;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 
@@ -22,11 +23,18 @@ public sealed class AuthorizationResultHandler(IErrorMessageProvider errorMessag
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
             context.Response.ContentType = "application/json";
 
-            var result = Result.Failure(
-                Error.Forbidden(errorMessage.GetMessage(ErrorCatalog.AuthForbidden))
+            var response = new ApiResponse<object?>(
+                null,
+                [
+                    new ErrorResponse(
+                        ErrorCatalog.AuthForbidden,
+                        errorMessage.GetMessage(ErrorCatalog.AuthForbidden)
+                    ),
+                ],
+                []
             );
 
-            await context.Response.WriteAsJsonAsync(result, context.RequestAborted);
+            await context.Response.WriteAsJsonAsync(response, context.RequestAborted);
 
             return;
         }

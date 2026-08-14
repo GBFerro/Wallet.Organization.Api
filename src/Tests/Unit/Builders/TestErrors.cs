@@ -4,6 +4,6 @@ namespace Wallet.Organization.Tests.Unit.Builders;
 
 public static class TestErrors
 {
-    public static Error WithCode(string code, string messageKey = "error.generic") =>
-        new(code, messageKey);
+    public static Error OfType(string type, string code = ErrorCatalog.Generic) =>
+        new(type, code);
 }

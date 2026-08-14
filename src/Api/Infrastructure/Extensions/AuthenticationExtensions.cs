@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Wallet.Organization.Api.Shared;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 using Wallet.Organization.Domain.Enum;
@@ -42,33 +43,37 @@ public static class AuthenticationExtensions
                     ValidTypes = [TokenTypes.Access],
                 };
 
-                opt.Events = new JwtBearerEvents
-                {
-                    OnChallenge = context =>
-                    {
-                        context.HandleResponse();
-
-                        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                        context.Response.ContentType = "application/json";
-
-                        var errorCatalog =
-                            context.HttpContext.RequestServices.GetRequiredService<IErrorMessageProvider>();
-
-                        var result = Result.Failure(
-                            Error.Unauthorized(
-                                errorCatalog.GetMessage(ErrorCatalog.AuthUnauthorized)
-                            )
-                        );
-
-                        return context.Response.WriteAsJsonAsync(
-                            result,
-                            context.HttpContext.RequestAborted
-                        );
-                    },
-                };
+                opt.Events = new JwtBearerEvents { OnChallenge = WriteUnauthorized };
             });
 
         return services;
+    }
+
+    private static Task WriteUnauthorized(JwtBearerChallengeContext context)
+    {
+        context.HandleResponse();
+
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        context.Response.ContentType = "application/json";
+
+        var errorCatalog =
+            context.HttpContext.RequestServices.GetRequiredService<IErrorMessageProvider>();
+
+        var response = new ApiResponse<object?>(
+            null,
+            [
+                new ErrorResponse(
+                    ErrorCatalog.AuthUnauthorized,
+                    errorCatalog.GetMessage(ErrorCatalog.AuthUnauthorized)
+                ),
+            ],
+            []
+        );
+
+        return context.Response.WriteAsJsonAsync(
+            response,
+            context.HttpContext.RequestAborted
+        );
     }
 
     public static IServiceCollection AddAuthorizationPolicy(

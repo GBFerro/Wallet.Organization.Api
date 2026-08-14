@@ -1,5 +1,4 @@
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
-using Wallet.Organization.Domain.Enum;
 using Wallet.Organization.Domain.Interfaces.v1.DataSource;
 using Wallet.Organization.Domain.Interfaces.v1.ResultMediatr;
 using Wallet.Organization.Domain.Interfaces.v1.Security;
@@ -17,10 +16,7 @@ public class RefreshTokenHandler(IUserDataSource userDataSource, IJwtService jwt
         if (jwtService.ValidateRefreshToken(request.RefreshToken) is not { } principal)
         {
             return Result<RefreshTokenResponse>.Failure(
-                Error.Unauthorized(
-                    code: nameof(ErrorType.Unauthorized),
-                    message: ErrorCatalog.AuthInvalidRefreshToken
-                )
+                Error.Unauthorized(ErrorCatalog.AuthInvalidRefreshToken)
             );
         }
 
@@ -32,10 +28,7 @@ public class RefreshTokenHandler(IUserDataSource userDataSource, IJwtService jwt
         if (user is null)
         {
             return Result<RefreshTokenResponse>.Failure(
-                Error.Unauthorized(
-                    code: nameof(ErrorType.Unauthorized),
-                    message: ErrorCatalog.AuthUserNotFound
-                )
+                Error.Unauthorized(ErrorCatalog.AuthUserNotFound)
             );
         }
 

@@ -1,5 +1,4 @@
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
-using Wallet.Organization.Domain.Enum;
 using Wallet.Organization.Domain.Interfaces.v1.DataSource;
 using Wallet.Organization.Domain.Interfaces.v1.ResultMediatr;
 using Wallet.Organization.Domain.Interfaces.v1.Security;
@@ -25,10 +24,7 @@ public class SignInHandler(
         if (user is null)
         {
             return Result<SignInResponse>.Failure(
-                Error.Unauthorized(
-                    code: nameof(ErrorType.Unauthorized),
-                    message: ErrorCatalog.AuthUserNotRegistered
-                )
+                Error.Unauthorized(ErrorCatalog.AuthUserNotRegistered)
             );
         }
 
@@ -41,10 +37,7 @@ public class SignInHandler(
         )
         {
             return Result<SignInResponse>.Failure(
-                Error.Unauthorized(
-                    code: nameof(ErrorType.Unauthorized),
-                    message: ErrorCatalog.AuthInvalidCredentials
-                )
+                Error.Unauthorized(ErrorCatalog.AuthInvalidCredentials)
             );
         }
 

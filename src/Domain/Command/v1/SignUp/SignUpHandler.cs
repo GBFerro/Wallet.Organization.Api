@@ -21,10 +21,7 @@ public class SignUpHandler(
         if (await userDataSource.UserExistsAsync(request.Email, cancellationToken))
         {
             return Result<SignUpResponse>.Failure(
-                Error.Conflict(
-                    code: nameof(ErrorType.Conflict),
-                    message: ErrorCatalog.AuthEmailAlreadyExists
-                )
+                Error.Conflict(ErrorCatalog.AuthEmailAlreadyExists)
             );
         }
 

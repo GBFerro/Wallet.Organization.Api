@@ -67,7 +67,8 @@ public sealed class CreateTransactionHandlerTest
 
         result.IsSuccess.ShouldBeFalse();
         result.Errors.ShouldHaveSingleItem();
-        result.Errors[0].Code.ShouldBe(Error.Custom(ErrorCatalog.Unauthorized).Code);
+        result.Errors[0].Type.ShouldBe(nameof(ErrorType.Unauthorized));
+        result.Errors[0].Code.ShouldBe(ErrorCatalog.Unauthorized);
     }
 
     [Fact]
@@ -79,7 +80,8 @@ public sealed class CreateTransactionHandlerTest
         var result = await HandleAsync(TransactionFakers.Command().Generate());
 
         result.IsSuccess.ShouldBeFalse();
-        result.Errors[0].Code.ShouldBe(Error.Custom(ErrorCatalog.Unauthorized).Code);
+        result.Errors[0].Type.ShouldBe(nameof(ErrorType.Unauthorized));
+        result.Errors[0].Code.ShouldBe(ErrorCatalog.Unauthorized);
     }
 
     [Fact]
@@ -177,8 +179,7 @@ public sealed class CreateTransactionHandlerTest
 
         result.IsSuccess.ShouldBeFalse();
         result.Errors.ShouldHaveSingleItem();
-        result
-            .Errors[0]
-            .Code.ShouldBe(Error.Custom(ErrorCatalog.UnprocessableEntity).Code);
+        result.Errors[0].Type.ShouldBe(nameof(ErrorType.Unprocessable));
+        result.Errors[0].Code.ShouldBe(ErrorCatalog.UnprocessableEntity);
     }
 }

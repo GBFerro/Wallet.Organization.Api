@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using Wallet.Organization.Api.Shared;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
-using Wallet.Organization.Domain.Enum;
 
 namespace Wallet.Organization.Api.Infrastructure;
 
@@ -56,7 +55,7 @@ public class BaseController(
         var translatedErrors = result
             .Errors.Select(error => new ErrorResponse(
                 error.Code,
-                _errorMessageProvider.GetMessage(error.Message)
+                _errorMessageProvider.GetMessage(error.Code)
             ))
             .ToList();
 
@@ -68,7 +67,7 @@ public class BaseController(
                 ),
             onFailure: errors =>
                 StatusCode(
-                    ToStatusCode(errors[0].Code),
+                    ToStatusCode(errors[0].Type),
                     new ApiResponse<T>(default, translatedErrors, translatedWarnings)
                 )
         );

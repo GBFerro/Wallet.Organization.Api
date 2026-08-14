@@ -1,4 +1,4 @@
-namespace Wallet.Organization.Domain.Enum;
+namespace Wallet.Organization.CrossCutting.Exceptions.Configuration;
 
 public enum ErrorType
 {

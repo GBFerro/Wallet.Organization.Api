@@ -9,7 +9,6 @@ using Wallet.Organization.Api.Shared;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration;
 using Wallet.Organization.CrossCutting.Exceptions.Configuration.Interface;
 using Wallet.Organization.Domain.Command.v1.CreateTransaction;
-using Wallet.Organization.Domain.Enum;
 using Wallet.Organization.Tests.Unit.Builders;
 
 namespace Wallet.Organization.Tests.Unit.Api;
@@ -88,13 +87,13 @@ public class CreateTransactionTest
         StatusCodes.Status422UnprocessableEntity
     )]
     [InlineData("AnyOtherCode", StatusCodes.Status500InternalServerError)]
-    public async Task CreateTransaction_WhenHandlerFails_ShouldMapErrorCodeToStatus(
-        string errorCode,
+    public async Task CreateTransaction_WhenHandlerFails_ShouldMapErrorTypeToStatus(
+        string errorType,
         int expectedStatus
     )
     {
         var command = TransactionFakers.Command().Generate();
-        var error = TestErrors.WithCode(errorCode);
+        var error = TestErrors.OfType(errorType);
         MediatorReturns(Result<CreateTransactionResponse>.Failure(error));
 
         var actionResult = await _sut.CreateTransaction(
@@ -110,16 +109,16 @@ public class CreateTransactionTest
         body.IsSuccess.ShouldBeFalse();
         body.Data.ShouldBeNull();
         body.Errors.ShouldHaveSingleItem();
-        body.Errors[0].Code.ShouldBe(errorCode);
+        body.Errors[0].Code.ShouldBe(ErrorCatalog.Generic);
     }
 
     [Fact]
     public async Task CreateTransaction_WhenHandlerFails_ShouldTranslateErrorMessages()
     {
         var command = TransactionFakers.Command().Generate();
-        var error = TestErrors.WithCode(
+        var error = TestErrors.OfType(
             nameof(ErrorType.Validation),
-            messageKey: "error.validation.amount"
+            code: "error.validation.amount"
         );
         _messageProvider
             .GetMessage("error.validation.amount")

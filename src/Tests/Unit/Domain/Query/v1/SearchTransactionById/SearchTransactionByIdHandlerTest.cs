@@ -79,8 +79,8 @@ public sealed class SearchTransactionByIdHandlerTest
 
         result.IsSuccess.ShouldBeFalse();
         result.Errors.ShouldHaveSingleItem();
-        result.Errors[0].Code.ShouldBe(nameof(ErrorType.NotFound));
-        result.Errors[0].Message.ShouldBe(ErrorCatalog.TransactionNotFound);
+        result.Errors[0].Type.ShouldBe(nameof(ErrorType.NotFound));
+        result.Errors[0].Code.ShouldBe(ErrorCatalog.TransactionNotFound);
     }
 
     [Fact]
