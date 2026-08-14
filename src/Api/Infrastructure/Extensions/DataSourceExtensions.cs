@@ -10,6 +10,7 @@ public static class DataSourceExtensions
         services.AddScoped<ITransactionDataSource, TransactionDataSource>();
         services.AddScoped<IForecastDataSource, ForecastDataSource>();
         services.AddScoped<IAuthDataSource, AuthDataSource>();
+        services.AddScoped<IUserDataSource, UserDataSource>();
 
         return services;
     }
