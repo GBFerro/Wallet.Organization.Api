@@ -15,7 +15,10 @@ public class DeleteTransactionHandler(
         CancellationToken cancellationToken
     )
     {
-        var deleted = await transactionDataSource.DeleteTransactionAsync(request.Id);
+        var deleted = await transactionDataSource.DeleteTransactionAsync(
+            request.Id,
+            cancellationToken
+        );
 
         return Result<DeleteTransactionResponse>.Success(
             DeleteTransactionResponse.FromEntity(deleted)
