@@ -7,7 +7,7 @@ using Wallet.Organization.Domain.Interfaces.v1.Security;
 namespace Wallet.Organization.Domain.Command.v1.SignIn;
 
 public class SignInHandler(
-    IAuthDataSource authDataSource,
+    IUserDataSource userDataSource,
     IPasswordHasher passwordHasher,
     IJwtService jwtService
 ) : IResultHandler<SignInCommand, SignInResponse>
@@ -17,7 +17,7 @@ public class SignInHandler(
         CancellationToken cancellationToken
     )
     {
-        var user = await authDataSource.FindUserByEmailAsync(
+        var user = await userDataSource.FindUserByEmailAsync(
             request.Email,
             cancellationToken
         );

@@ -21,8 +21,8 @@ public sealed class RefreshTokenHandlerTest
         "99999999-8888-7777-6666-555555555555"
     );
 
-    private readonly IAuthDataSource _authDataSource =
-        Substitute.For<IAuthDataSource>();
+    private readonly IUserDataSource _userDataSource =
+        Substitute.For<IUserDataSource>();
     private readonly IJwtService _jwtService = Substitute.For<IJwtService>();
     private readonly RefreshTokenHandler _handler;
 
@@ -32,7 +32,7 @@ public sealed class RefreshTokenHandlerTest
             .Issue(Arg.Any<UserModel>(), Arg.Any<Guid>())
             .Returns(AuthTokens.Create(NewAccessToken, NewRefreshToken));
 
-        _handler = new RefreshTokenHandler(_authDataSource, _jwtService);
+        _handler = new RefreshTokenHandler(_userDataSource, _jwtService);
     }
 
     private static RefreshTokenCommand Command(string token = SubmittedToken) =>
@@ -44,7 +44,7 @@ public sealed class RefreshTokenHandlerTest
             .ValidateRefreshToken(Arg.Any<string>())
             .Returns(new RefreshTokenPrincipal(user.Email, Session));
 
-        _authDataSource
+        _userDataSource
             .FindUserByEmailAsync(user.Email, Arg.Any<CancellationToken>())
             .Returns(user);
     }
@@ -60,7 +60,7 @@ public sealed class RefreshTokenHandlerTest
             .ValidateRefreshToken(Arg.Any<string>())
             .Returns(new RefreshTokenPrincipal("ghost@wallet.dev", Session));
 
-        _authDataSource
+        _userDataSource
             .FindUserByEmailAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns((UserModel?)null);
     }
@@ -124,7 +124,7 @@ public sealed class RefreshTokenHandlerTest
 
         await _handler.Handle(Command(), TestContext.Current.CancellationToken);
 
-        await _authDataSource
+        await _userDataSource
             .Received(1)
             .FindUserByEmailAsync(user.Email, Arg.Any<CancellationToken>());
     }
@@ -152,7 +152,7 @@ public sealed class RefreshTokenHandlerTest
 
         await _handler.Handle(Command(), TestContext.Current.CancellationToken);
 
-        await _authDataSource
+        await _userDataSource
             .DidNotReceiveWithAnyArgs()
             .FindUserByEmailAsync(default!, TestContext.Current.CancellationToken);
         _jwtService.DidNotReceiveWithAnyArgs().Issue(default!, default);

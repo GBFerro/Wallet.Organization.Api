@@ -6,7 +6,7 @@ using Wallet.Organization.Domain.Interfaces.v1.Security;
 
 namespace Wallet.Organization.Domain.Command.v1.RefreshToken;
 
-public class RefreshTokenHandler(IAuthDataSource authDataSource, IJwtService jwtService)
+public class RefreshTokenHandler(IUserDataSource userDataSource, IJwtService jwtService)
     : IResultHandler<RefreshTokenCommand, RefreshTokenResponse>
 {
     public async Task<Result<RefreshTokenResponse>> Handle(
@@ -24,7 +24,7 @@ public class RefreshTokenHandler(IAuthDataSource authDataSource, IJwtService jwt
             );
         }
 
-        var user = await authDataSource.FindUserByEmailAsync(
+        var user = await userDataSource.FindUserByEmailAsync(
             principal.Email,
             cancellationToken
         );

@@ -9,6 +9,7 @@ namespace Wallet.Organization.Domain.Command.v1.SignUp;
 
 public class SignUpHandler(
     IAuthDataSource authDataSource,
+    IUserDataSource userDataSource,
     IPasswordHasher passwordHasher
 ) : IResultHandler<SignUpCommand, SignUpResponse>
 {
@@ -17,12 +18,7 @@ public class SignUpHandler(
         CancellationToken cancellationToken
     )
     {
-        if (
-            await authDataSource.IsEmailRegisteredAsync(
-                request.Email,
-                cancellationToken
-            )
-        )
+        if (await userDataSource.UserExistsAsync(request.Email, cancellationToken))
         {
             return Result<SignUpResponse>.Failure(
                 Error.Conflict(

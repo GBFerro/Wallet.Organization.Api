@@ -14,6 +14,8 @@ public class SignUpHandlerTest
 {
     private readonly IAuthDataSource _authDataSource =
         Substitute.For<IAuthDataSource>();
+    private readonly IUserDataSource _userDataSource =
+        Substitute.For<IUserDataSource>();
     private readonly IPasswordHasher _passwordHasher =
         Substitute.For<IPasswordHasher>();
     private readonly SignUpHandler _handler;
@@ -27,12 +29,12 @@ public class SignUpHandlerTest
             .Hash(Arg.Any<string>())
             .Returns((Hash: GeneratedHash, Salt: GeneratedSalt));
 
-        _handler = new SignUpHandler(_authDataSource, _passwordHasher);
+        _handler = new SignUpHandler(_authDataSource, _userDataSource, _passwordHasher);
     }
 
     private void EmailIsAlreadyRegistered() =>
-        _authDataSource
-            .IsEmailRegisteredAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+        _userDataSource
+            .UserExistsAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(returnThis: true);
 
     private UserModel PersistenceReturns(UserModel persisted)
@@ -105,9 +107,9 @@ public class SignUpHandlerTest
 
         await _handler.Handle(command, TestContext.Current.CancellationToken);
 
-        await _authDataSource
+        await _userDataSource
             .Received(1)
-            .IsEmailRegisteredAsync(command.Email, Arg.Any<CancellationToken>());
+            .UserExistsAsync(command.Email, Arg.Any<CancellationToken>());
     }
 
     [Fact]
