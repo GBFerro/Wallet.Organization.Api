@@ -78,6 +78,15 @@ public static class ErrorCatalog
     public const string BankNameTooLong = "error.bank.name-too-long";
     public const string BankCardInvalid = "error.bank.card-invalid";
 
+    public const string CardUserRequired = "error.card.user-required";
+    public const string CardIssuerRequired = "error.card.issuer-required";
+    public const string CardNicknameRequired = "error.card.nickname-required";
+    public const string CardNicknameTooLong = "error.card.nickname-too-long";
+    public const string CardLastFourDigitsInvalid =
+        "error.card.last-four-digits-invalid";
+    public const string CardClosingDayInvalid = "error.card.closing-day-invalid";
+    public const string CardDueDayInvalid = "error.card.due-day-invalid";
+
     public const string ExternalTimeout = "error.external.timeout";
     public const string ExternalFailure = "error.external.failure";
     public const string ExternalUnreachable = "error.external.unreachable";
